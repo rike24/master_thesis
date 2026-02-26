@@ -21,7 +21,6 @@ def binomial_state(n_truncate):
 
 
 def exp_cat_state(n_truncate, amplitude):
-    amplitude = np.sqrt(2)
     out = qt.coherent(n_truncate, amplitude) - qt.coherent(n_truncate, -1.0 * amplitude)
     return qt.ket2dm(out.unit())
 
