@@ -13,7 +13,16 @@ import qutip as qt
 import scipy as sp
 import random as rnd
 import heapq
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib import cm
 
+
+####################################################################################
+# 
+#  Section to define classes of states
+# 
+# ##################################################################################
 
 def binomial_state(n_truncate):
     out = qt.fock(n_truncate, 0) + qt.fock(n_truncate, 4)
@@ -74,6 +83,12 @@ def fock_2(n_truncate):
     out = qt.fock(n_truncate, 2)
     return qt.ket2dm(out.unit())
 
+
+####################################################################################
+# 
+#  Section for constructing the witness with displaced parity measure
+# 
+# ##################################################################################
 
 def parity(n_truncate):
     par = np.diag([1, -1] * int(np.ceil(n_truncate / 2)))
@@ -196,3 +211,130 @@ def opt_wit(state, delta):
         opt_dis, initial_guess, args=(state, delta), method="L-BFGS-B", bounds=bound
     )  # delta is defined as displacement +delta - delta, so 0.05d
     return [(-1.0) * opt_dis(result.x, state, delta), result.x]
+
+
+####################################################################################
+# 
+#  Add section to select point sample for class of states
+# 
+# ##################################################################################
+
+def select_points_cat(W):
+    
+    # find global minimum of Wigner function, which is the central minimum of the cat state
+    central_minima = np.unravel_index(W.argmin(), W.shape)
+    if central_minima[0] != central_minima[1]:
+        print("Warning: The global minimum of the Wigner function is not located at the center. This may lead to incorrect point selection.")
+    
+    # get both gaussian maxima, assuming no rotation of the cat state
+    gaussian_max_1 = W[central_minima[0], 0:central_minima[1]].argmax()  
+    gaussian_max_2 = W[central_minima[0], central_minima[1]:-1].argmax() 
+    gaussian_max_2 += central_minima[1] 
+    
+    # get the maximum along the column of the central minimum  
+    interference_max_1 = W[0:central_minima[0] , central_minima[1]].argmax()  
+    interference_max_2 = W[central_minima[0]:-1, central_minima[1]].argmax()
+    interference_max_2 += central_minima[0] 
+    
+    # get the second minimum along the column of the central minimum  
+    interference_min_1 = W[0:interference_max_1,  central_minima[1]].argmin() 
+    interference_min_2 = W[interference_max_2:-1, central_minima[1]].argmin() 
+    interference_min_2 += interference_max_2 
+
+    indices = [
+        [central_minima[0], central_minima[1]],     # point I
+        [central_minima[0], gaussian_max_1],        # point II
+        [central_minima[0], gaussian_max_2],        # point III
+        [interference_max_1, central_minima[1]],    # point IV
+        [interference_max_2, central_minima[1]],    # point V
+        [interference_min_1, central_minima[1]],    # point VI
+        [interference_min_2, central_minima[1]],    # point VII
+    ]
+
+    return indices
+
+
+def get_complex_coordinates(indices, xvec):
+    alpha = []
+    for i in range(len(indices)):
+        x = xvec[indices[i][1]]
+        y = xvec[indices[i][0]]
+        alpha.append(x + 1.0j * y)
+    return np.array(alpha)
+
+
+def get_weights(W, indices):
+    wigner_points = np.array([W[indices[i][0], indices[i][1]] for i in range(len(indices))])
+    a = np.array(np.sign(wigner_points))
+    a = a / np.linalg.norm(a, 1)    # normalized weights of points 
+    return a
+
+
+####################################################################################
+# 
+#  Add some useful testing and plotting functions
+# 
+# ##################################################################################
+
+def test_point_selection(W, indices):
+    
+    # inverse indexing of Wigner function to get the correct coordinates of the selected points!!!
+    plt.figure()
+    plt.plot(xvec, W[W.shape[0]//2, :], label="Wigner function along x-axis")
+    plt.plot(xvec, W[:, W.shape[1]//2], label="Wigner function along y-axis")
+    plt.legend()
+    plt.show()
+
+    nrm = mpl.colors.Normalize(-W.max(), W.max())
+    fig, ax = plt.subplots(1, 1, figsize=(5, 4))
+    plt_wigner  = ax.contourf(xvec, xvec, W, 100, cmap=cm.RdBu, norm=nrm)
+    a = get_weights(W, indices)
+
+    for i in range(len(indices)):
+        x = xvec[indices[i][1]]
+        y = xvec[indices[i][0]]
+        ax.scatter(x, y, color="k", marker="x", s=100)
+        #ax.annotate(str(i+1), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
+        #ax.annotate("{0:.2f}".format(W[indices[i][0], indices[i][1]]), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
+        ax.annotate("{0:.2f}".format(a[i]), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
+        
+    ax.set_title("Theoretical Wigner Function")
+    fig.colorbar(plt_wigner, ax=ax)
+
+    fig.tight_layout()
+    plt.show()
+    
+    return
+
+
+def compute_thresholds(indices, g):
+    
+    alpha = get_complex_coordinates(indices, xvec)
+    a = get_weights(W, indices)
+    
+    threshold_k = []
+    for k in range(0, 4):
+        temp_threshold_1 = 0
+        for rep in range(100):
+            temp_threshold_2 = find_threshold(k, a, alpha, g)
+            if temp_threshold_1 < temp_threshold_2:
+                temp_threshold_1 = temp_threshold_2
+        print("k = {}, threshold = {}".format(k, temp_threshold_1))
+        threshold_k.append(temp_threshold_1)
+    
+    return threshold_k
+
+
+
+# some testing code for the point selection, not to be included in the final version
+psi = exp_cat_state(16, amplitude=3)
+phase_space_limit = 6
+n_points = 1000
+xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+W = qt.wigner(psi, xvec, xvec)
+
+indices = select_points_cat(W)
+test_point_selection(W, indices)
+
+
+
