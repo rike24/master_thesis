@@ -279,11 +279,11 @@ def get_weights(W, indices):
 def test_point_selection(W, indices):
     
     # inverse indexing of Wigner function to get the correct coordinates of the selected points!!!
-    plt.figure()
-    plt.plot(xvec, W[W.shape[0]//2, :], label="Wigner function along x-axis")
-    plt.plot(xvec, W[:, W.shape[1]//2], label="Wigner function along y-axis")
-    plt.legend()
-    plt.show()
+    #plt.figure()
+    #plt.plot(xvec, W[W.shape[0]//2, :], label="Wigner function along x-axis")
+    #plt.plot(xvec, W[:, W.shape[1]//2], label="Wigner function along y-axis")
+    #plt.legend()
+    #plt.show()
 
     nrm = mpl.colors.Normalize(-W.max(), W.max())
     fig, ax = plt.subplots(1, 1, figsize=(5, 4))
@@ -294,9 +294,9 @@ def test_point_selection(W, indices):
         x = xvec[indices[i][1]]
         y = xvec[indices[i][0]]
         ax.scatter(x, y, color="k", marker="x", s=100)
-        #ax.annotate(str(i+1), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
+        ax.annotate(str(i+1), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
         #ax.annotate("{0:.2f}".format(W[indices[i][0], indices[i][1]]), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
-        ax.annotate("{0:.2f}".format(a[i]), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
+        #ax.annotate("{0:.2f}".format(a[i]), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
         
     ax.set_title("Theoretical Wigner Function")
     fig.colorbar(plt_wigner, ax=ax)
@@ -334,7 +334,7 @@ xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 W = qt.wigner(psi, xvec, xvec)
 
 indices = select_points_cat(W)
-test_point_selection(W, indices)
+#test_point_selection(W, indices)
 
 
 
