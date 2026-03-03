@@ -219,7 +219,7 @@ def opt_wit(state, delta):
 # ##################################################################################
 
 
-def select_points_cat(W):
+def select_indices_cat(W):
     
     # find global minimum of Wigner function, which is the central minimum of the cat state
     central_minima = np.unravel_index(W.argmin(), W.shape)
@@ -253,6 +253,27 @@ def select_points_cat(W):
 
     return indices
 
+def select_alpha_cat(psi, xvec):
+    
+    W_x = qt.wigner(psi, 0, xvec)
+    W_y = qt.wigner(psi, xvec, 0)
+    W_shape = (len(xvec), len(xvec))
+
+    max_ind=np.unravel_index(W_y.argmax(), W_shape)
+    max_ind_p=np.unravel_index(W_x.argmax(), W_shape)
+    min_ind=np.unravel_index(W_y.argmin(), W_shape)
+    
+    alpha = []
+    alpha.append(xvec[min_ind[0]]+1.0j* xvec[min_ind[1]])   # point I
+    alpha.append(-xvec[max_ind[1]])                         # point II
+    alpha.append(-1.0j*xvec[max_ind_p[1]])                  # point III
+    alpha.append(xvec[max_ind[1]])                          # point IV
+    alpha.append(1.0j*xvec[max_ind_p[1]])                   # point V
+    
+    alpha = np.array(alpha)
+    alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
+
+    return alpha
 
 def get_complex_coordinates(indices, xvec, g=np.sqrt(2)):
     alpha = []
@@ -334,7 +355,7 @@ n_points = 1000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 W = qt.wigner(psi, xvec, xvec)
 
-indices = select_points_cat(W)
+indices = select_indices_cat(W)
 #test_point_selection(W, indices)
 
 
