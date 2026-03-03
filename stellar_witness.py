@@ -175,10 +175,9 @@ def eig_pi(opt_p, k, a, alpha):
     return np.real(f) * (-1)  #!!!!!
 
 
-def find_threshold(k, a, alpha, g):
+def find_threshold(k, a, alpha):
 
     dmax = 4
-    alpha = alpha / g  # rescaling to match the definition of the Wigner function
     initial_guess = [rnd.uniform(-4, 4), rnd.uniform(-4, 4), rnd.uniform(0, 2)]
     # initial_guess =[1,1,1]
     # bound=((-dmax,dmax),(-dmax,dmax),(0,10))
@@ -219,6 +218,7 @@ def opt_wit(state, delta):
 # 
 # ##################################################################################
 
+
 def select_points_cat(W):
     
     # find global minimum of Wigner function, which is the central minimum of the cat state
@@ -242,24 +242,25 @@ def select_points_cat(W):
     interference_min_2 += interference_max_2 
 
     indices = [
-        [central_minima[0], central_minima[1]],     # point I
-        [central_minima[0], gaussian_max_1],        # point II
-        [central_minima[0], gaussian_max_2],        # point III
-        [interference_max_1, central_minima[1]],    # point IV
-        [interference_max_2, central_minima[1]],    # point V
-        [interference_min_1, central_minima[1]],    # point VI
-        [interference_min_2, central_minima[1]],    # point VII
+        [central_minima[0],  central_minima[1]],     # point I
+        [central_minima[0],  gaussian_max_1],        # point II
+        [interference_max_2, central_minima[1]],     # point III
+        [central_minima[0],  gaussian_max_2],        # point IV
+        [interference_max_1, central_minima[1]],     # point V
+        [interference_min_2, central_minima[1]],     # point VI
+        [interference_min_1, central_minima[1]],     # point VII
     ]
 
     return indices
 
 
-def get_complex_coordinates(indices, xvec):
+def get_complex_coordinates(indices, xvec, g=np.sqrt(2)):
     alpha = []
     for i in range(len(indices)):
         x = xvec[indices[i][1]]
         y = xvec[indices[i][0]]
         alpha.append(x + 1.0j * y)
+    alpha = alpha / g  # rescaling to match the definition of the Wigner function
     return np.array(alpha)
 
 
@@ -316,7 +317,7 @@ def compute_thresholds(indices, g):
     for k in range(0, 4):
         temp_threshold_1 = 0
         for rep in range(100):
-            temp_threshold_2 = find_threshold(k, a, alpha, g)
+            temp_threshold_2 = find_threshold(k, a, alpha)
             if temp_threshold_1 < temp_threshold_2:
                 temp_threshold_1 = temp_threshold_2
         print("k = {}, threshold = {}".format(k, temp_threshold_1))
