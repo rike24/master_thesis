@@ -221,20 +221,23 @@ def opt_wit(state, delta):
 
 def select_alpha_cat(psi, xvec):
     
-    W_x = qt.wigner(psi, 0, xvec)
-    W_y = qt.wigner(psi, xvec, 0)
-    W_shape = (len(xvec), len(xvec))
+    W_x = qt.wigner(psi, xvec, 0)
+    W_y = qt.wigner(psi, 0, xvec)
 
-    max_ind=np.unravel_index(W_y.argmax(), W_shape)
-    max_ind_p=np.unravel_index(W_x.argmax(), W_shape)
-    min_ind=np.unravel_index(W_y.argmin(), W_shape)
+    max_ind_x = W_x.argmax()
+    max_ind_y = W_y.argmax()
+    min_ind_x = W_x.argmin()
+    min_ind_y = W_y[0:max_ind_y].argmin()
+    print("max_ind_y: {}\n max_ind_x: {}\n min_ind_y: {}\n min_ind_x_2: {}".format(max_ind_x, max_ind_y, min_ind_x, min_ind_y))
     
     alpha = []
-    alpha.append(xvec[min_ind[1]]+1.0j* xvec[min_ind[1]])   # point I
-    alpha.append(-xvec[max_ind[1]])                         # point II
-    alpha.append(-1.0j*xvec[max_ind_p[1]])                  # point III
-    alpha.append(xvec[max_ind[1]])                          # point IV
-    alpha.append(1.0j*xvec[max_ind_p[1]])                   # point V
+    alpha.append(xvec[min_ind_x]+1.0j* xvec[min_ind_x])     # point I
+    alpha.append(-xvec[max_ind_x])                          # point II
+    alpha.append(-1.0j*xvec[max_ind_y])                     # point III
+    alpha.append(xvec[max_ind_x])                           # point IV
+    alpha.append(1.0j*xvec[max_ind_y])                      # point V
+    alpha.append(-1.0j*xvec[min_ind_y])                     # point VI
+    alpha.append(1.0j*xvec[min_ind_y])                      # point VII
 
     alpha = np.array(alpha)
     alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
@@ -248,7 +251,7 @@ def select_alpha_cat(psi, xvec):
 # 
 # ##################################################################################
 
-def test_point_selection(W, indices, xvec):
+def test_point_selection(W, alpha, xvec):
     
     # inverse indexing of Wigner function to get the correct coordinates of the selected points!!!
     #plt.figure()
@@ -256,15 +259,16 @@ def test_point_selection(W, indices, xvec):
     #plt.plot(xvec, W[:, W.shape[1]//2], label="Wigner function along y-axis")
     #plt.legend()
     #plt.show()
+    
+    alpha = alpha * np.sqrt(2)  # rescaling to match the definition of the Wigner function
 
     nrm = mpl.colors.Normalize(-W.max(), W.max())
     fig, ax = plt.subplots(1, 1, figsize=(5, 4))
     plt_wigner  = ax.contourf(xvec, xvec, W, 100, cmap=cm.RdBu, norm=nrm)
-    #a = get_weights(W, indices)
 
-    for i in range(len(indices)):
-        x = xvec[indices[i][1]]
-        y = xvec[indices[i][0]]
+    for i in range(len(alpha)):
+        x = alpha[i].real
+        y = alpha[i].imag
         ax.scatter(x, y, color="k", marker="x", s=100)
         ax.annotate(str(i+1), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
         #ax.annotate("{0:.2f}".format(W[indices[i][0], indices[i][1]]), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
@@ -281,9 +285,6 @@ def test_point_selection(W, indices, xvec):
 
 def compute_thresholds(alpha, a):
     
-    #alpha = get_complex_coordinates(indices, xvec)
-    #a = get_weights(W, indices)
-    
     threshold_k = []
     for k in range(0, 4):
         temp_threshold_1 = 0
@@ -299,7 +300,18 @@ def compute_thresholds(alpha, a):
 
 
 # some testing code for the point selection, not to be included in the final version
+cwd = os.getcwd()
 
+rho_cat_reconstructed = qt.Qobj(
+    np.load(os.path.join(cwd, "data", "rho_reconstructed_cat.npy"), allow_pickle=True)
+)
+rho = rho_cat_reconstructed
 
+phase_space_limit = 6
+n_points = 1000
+xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+W_exp = qt.wigner(rho, xvec, xvec)
+
+test_point_selection(W_exp, select_alpha_cat(rho, xvec), xvec)
 
 
