@@ -219,40 +219,6 @@ def opt_wit(state, delta):
 # ##################################################################################
 
 
-def select_indices_cat(W):
-    
-    # find global minimum of Wigner function, which is the central minimum of the cat state
-    central_minima = np.unravel_index(W.argmin(), W.shape)
-    if central_minima[0] != central_minima[1]:
-        print("Warning: The global minimum of the Wigner function is not located at the center. This may lead to incorrect point selection.")
-    
-    # get both gaussian maxima, assuming no rotation of the cat state
-    gaussian_max_1 = W[central_minima[0], 0:central_minima[1]].argmax()  
-    gaussian_max_2 = W[central_minima[0], central_minima[1]:-1].argmax() 
-    gaussian_max_2 += central_minima[1] 
-    
-    # get the maximum along the column of the central minimum  
-    interference_max_1 = W[0:central_minima[0] , central_minima[1]].argmax()  
-    interference_max_2 = W[central_minima[0]:-1, central_minima[1]].argmax()
-    interference_max_2 += central_minima[0] 
-    
-    # get the second minimum along the column of the central minimum  
-    interference_min_1 = W[0:interference_max_1,  central_minima[1]].argmin() 
-    interference_min_2 = W[interference_max_2:-1, central_minima[1]].argmin() 
-    interference_min_2 += interference_max_2 
-
-    indices = [
-        [central_minima[0],  central_minima[1]],     # point I
-        [central_minima[0],  gaussian_max_1],        # point II
-        [interference_max_2, central_minima[1]],     # point III
-        [central_minima[0],  gaussian_max_2],        # point IV
-        [interference_max_1, central_minima[1]],     # point V
-        [interference_min_2, central_minima[1]],     # point VI
-        [interference_min_1, central_minima[1]],     # point VII
-    ]
-
-    return indices
-
 def select_alpha_cat(psi, xvec):
     
     W_x = qt.wigner(psi, 0, xvec)
@@ -264,32 +230,16 @@ def select_alpha_cat(psi, xvec):
     min_ind=np.unravel_index(W_y.argmin(), W_shape)
     
     alpha = []
-    alpha.append(xvec[min_ind[0]]+1.0j* xvec[min_ind[1]])   # point I
+    alpha.append(xvec[min_ind[1]]+1.0j* xvec[min_ind[1]])   # point I
     alpha.append(-xvec[max_ind[1]])                         # point II
     alpha.append(-1.0j*xvec[max_ind_p[1]])                  # point III
     alpha.append(xvec[max_ind[1]])                          # point IV
     alpha.append(1.0j*xvec[max_ind_p[1]])                   # point V
-    
+
     alpha = np.array(alpha)
     alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
 
     return alpha
-
-def get_complex_coordinates(indices, xvec, g=np.sqrt(2)):
-    alpha = []
-    for i in range(len(indices)):
-        x = xvec[indices[i][1]]
-        y = xvec[indices[i][0]]
-        alpha.append(x + 1.0j * y)
-    alpha = alpha / g  # rescaling to match the definition of the Wigner function
-    return np.array(alpha)
-
-
-def get_weights(W, indices):
-    wigner_points = np.array([W[indices[i][0], indices[i][1]] for i in range(len(indices))])
-    a = np.array(np.sign(wigner_points))
-    a = a / np.linalg.norm(a, 1)    # normalized weights of points 
-    return a
 
 
 ####################################################################################
@@ -298,7 +248,7 @@ def get_weights(W, indices):
 # 
 # ##################################################################################
 
-def test_point_selection(W, indices):
+def test_point_selection(W, indices, xvec):
     
     # inverse indexing of Wigner function to get the correct coordinates of the selected points!!!
     #plt.figure()
@@ -310,7 +260,7 @@ def test_point_selection(W, indices):
     nrm = mpl.colors.Normalize(-W.max(), W.max())
     fig, ax = plt.subplots(1, 1, figsize=(5, 4))
     plt_wigner  = ax.contourf(xvec, xvec, W, 100, cmap=cm.RdBu, norm=nrm)
-    a = get_weights(W, indices)
+    #a = get_weights(W, indices)
 
     for i in range(len(indices)):
         x = xvec[indices[i][1]]
@@ -329,10 +279,10 @@ def test_point_selection(W, indices):
     return
 
 
-def compute_thresholds(indices, g):
+def compute_thresholds(alpha, a):
     
-    alpha = get_complex_coordinates(indices, xvec)
-    a = get_weights(W, indices)
+    #alpha = get_complex_coordinates(indices, xvec)
+    #a = get_weights(W, indices)
     
     threshold_k = []
     for k in range(0, 4):
@@ -349,14 +299,7 @@ def compute_thresholds(indices, g):
 
 
 # some testing code for the point selection, not to be included in the final version
-psi = exp_cat_state(16, amplitude=3)
-phase_space_limit = 6
-n_points = 1000
-xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
-W = qt.wigner(psi, xvec, xvec)
 
-indices = select_indices_cat(W)
-#test_point_selection(W, indices)
 
 
 
