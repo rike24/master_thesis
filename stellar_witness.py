@@ -96,9 +96,8 @@ def parity(n_truncate):
     return par_op
 
 
-def disp_parity(a, alpha, g, n_truncate):
+def disp_parity(a, alpha, n_truncate):
     
-    alpha = alpha / g  # rescaling to match the definition of the Wigner function
     par = parity(n_truncate)
     witness = 0
 
@@ -197,8 +196,8 @@ def opt_dis(displacement, state, delta, n_trunc=32):
     alpha = x + 1.0j * y
     witness = disp_parity(np.array([0.5, -0.5]), np.array([delta, -delta]))
     # does this line do anything? No assignment of optimized witness?
-    witness - qt.displace(n_trunc, alpha) * witness * qt.displace(n_trunc, alpha).dag()
-    #witness = witness - qt.displace(n_trunc, alpha) * witness * qt.displace(n_trunc, alpha).dag()
+    #witness - qt.displace(n_trunc, alpha) * witness * qt.displace(n_trunc, alpha).dag()
+    witness = witness - qt.displace(n_trunc, alpha) * witness * qt.displace(n_trunc, alpha).dag()
     return np.real((-1) * (state * witness).tr())
 
 
@@ -228,13 +227,12 @@ def select_alpha_cat(psi, xvec):
     max_ind_y = W_y.argmax()
     min_ind_x = W_x.argmin()
     min_ind_y = W_y[0:max_ind_y].argmin()
-    print("max_ind_y: {}\n max_ind_x: {}\n min_ind_y: {}\n min_ind_x_2: {}".format(max_ind_x, max_ind_y, min_ind_x, min_ind_y))
     
     alpha = []
     alpha.append(xvec[min_ind_x]+1.0j* xvec[min_ind_x])     # point I
-    alpha.append(-xvec[max_ind_x])                          # point II
+    alpha.append(xvec[max_ind_x])                           # point II
     alpha.append(-1.0j*xvec[max_ind_y])                     # point III
-    alpha.append(xvec[max_ind_x])                           # point IV
+    alpha.append(-xvec[max_ind_x])                          # point IV
     alpha.append(1.0j*xvec[max_ind_y])                      # point V
     alpha.append(-1.0j*xvec[min_ind_y])                     # point VI
     alpha.append(1.0j*xvec[min_ind_y])                      # point VII
@@ -283,10 +281,10 @@ def test_point_selection(W, alpha, xvec):
     return
 
 
-def compute_thresholds(alpha, a):
+def compute_thresholds(alpha, a, k_max=3):
     
     threshold_k = []
-    for k in range(0, 4):
+    for k in range(0, k_max+1):
         temp_threshold_1 = 0
         for rep in range(100):
             temp_threshold_2 = find_threshold(k, a, alpha)
@@ -300,18 +298,13 @@ def compute_thresholds(alpha, a):
 
 
 # some testing code for the point selection, not to be included in the final version
-cwd = os.getcwd()
-
-rho_cat_reconstructed = qt.Qobj(
-    np.load(os.path.join(cwd, "data", "rho_reconstructed_cat.npy"), allow_pickle=True)
-)
-rho = rho_cat_reconstructed
-
-phase_space_limit = 6
-n_points = 1000
-xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
-W_exp = qt.wigner(rho, xvec, xvec)
-
-test_point_selection(W_exp, select_alpha_cat(rho, xvec), xvec)
-
+#n_trunc = 32
+#rho = exp_cat_state(n_trunc, amplitude=3)
+#
+#phase_space_limit = 6
+#n_points = 1000
+#xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+#W_exp = qt.wigner(rho, xvec, xvec)
+#
+#test_point_selection(W_exp, select_alpha_cat(rho, xvec), xvec)
 
