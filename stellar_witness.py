@@ -295,12 +295,12 @@ def compute_thresholds(alpha, a, k_max=3):
     
     return threshold_k
 
-def compute_thresholds(alpha, a, k_max=3):
+def compute_thresholds(alpha, a, k_min=0, k_max=3, n_runs=100):
     
     threshold_k = []
-    for k in range(0, k_max+1):
+    for k in range(k_min, k_max+1):
         temp_threshold_1 = 0
-        for rep in range(100):
+        for rep in range(n_runs):
             temp_threshold_2 = find_threshold(k, a, alpha)
             if temp_threshold_1 < temp_threshold_2:
                 temp_threshold_1 = temp_threshold_2
