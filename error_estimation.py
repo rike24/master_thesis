@@ -37,7 +37,7 @@ print("Distance between points: ", point_distance)
 print("Grid spacing of Wigner function: ", grid_spacing)
 
 # run batch evaluation of thresholds for randomly displaced points
-n_samples = 10
+n_samples = 100
 k_max = 4
 r_displacement = np.random.uniform(0, 5*grid_spacing, size=(n_samples, 2))
 phi_displacement = np.random.uniform(0, 2*np.pi, size=(n_samples, 2))
@@ -47,10 +47,10 @@ for i in range(n_samples):
 
     displaced_alpha_list = reduced_alpha_list + random_displacement[i]
 
-    threshold_k = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=k_max, n_runs=200)
+    threshold_k = compute_thresholds(displaced_alpha_list, reduced_a_list, k_max=k_max, n_runs=200)
 
     save_thresholds(os.path.join(out_dir, f"thresholds_{i}.npz"), 
-                    reduced_alpha_list, 
+                    displaced_alpha_list, 
                     reduced_a_list, 
                     threshold_k, 
                     k_min=0, 
