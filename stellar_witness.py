@@ -281,7 +281,13 @@ def test_point_selection(W, alpha, xvec):
     return
 
 
-def compute_thresholds(alpha, a, k_min=0, k_max=3, n_runs=100):
+####################################################################################
+# 
+#  Add some useful run and data handling functions
+# 
+# ##################################################################################
+
+def compute_thresholds(alpha, a, k_min=0, k_max=3, n_runs=100, output=True):
     
     threshold_k = []
     for k in range(k_min, k_max+1):
@@ -290,7 +296,8 @@ def compute_thresholds(alpha, a, k_min=0, k_max=3, n_runs=100):
             temp_threshold_2 = find_threshold(k, a, alpha)
             if temp_threshold_1 < temp_threshold_2:
                 temp_threshold_1 = temp_threshold_2
-        print("k = {}, threshold = {}".format(k, temp_threshold_1))
+        if output:
+            print("k = {}, threshold = {}".format(k, temp_threshold_1))
         threshold_k.append(temp_threshold_1)
     
     return threshold_k
@@ -320,7 +327,32 @@ def compute_stellar_rank(alpha, a, psi, n_runs=100, k_max=6):
             stellar_rank = k
             break
     
-    return stellar_rank, threshold_k
+    return stellar_rank, np.array(threshold_k)
+
+
+def save_thresholds(file, alpha, a, thresholds, k_min=0, k_max=3):
+
+    data_dict = {
+        "alpha": alpha,
+        "weights": a,
+        "thresholds": thresholds,
+        "k": np.arange(k_min, k_max+1)
+    }
+
+    np.savez(file, **data_dict)
+
+    return
+
+
+def open_thresholds(file):
+
+    data = np.load(file)
+    alpha = data["alpha"]
+    a = data["weights"]
+    thresholds = data["thresholds"]
+    k = data["k"]
+
+    return alpha, a, thresholds, k
 
 
 
