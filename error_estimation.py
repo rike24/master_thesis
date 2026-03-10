@@ -3,32 +3,61 @@ import qutip as qt
 
 from stellar_witness import *
 
+# set parameters for hilbertspace and complex coordinate definition
 n_trunc = 32    # even dimension
 g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
 
+# set output directory
 cwd = os.getcwd()
 out_dir = os.path.join(cwd, "data", "thresholds")
 if not os.path.exists(out_dir):
     os.makedirs(out_dir)
 
+# set state to analyze
 psi = exp_cat_state(n_trunc, amplitude=3)
 
+# define phase space grid sample
 phase_space_limit = 6
 n_points = 1000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 
-W = qt.wigner(psi, xvec, xvec)
-
+# sample points in complex phase space for witness
 alpha = select_alpha_cat(psi, xvec)
 a = np.array([-1,1,1,1,1,-1,-1])
 a = a / np.linalg.norm(a, 1)
 
-print("Thresholds for witness with points I, III: ")
+# decide on small scale subset of points for descent witness
+print("Calculating thresholds for witness with points I, III: ")
 reduced_alpha_list = [alpha[0], alpha[2]]
 reduced_a_list = [a[0], a[2]]
 reduced_a_list = np.array(reduced_a_list) / np.linalg.norm(reduced_a_list, 1)
-threshold_k = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=5)
-print()
-witness = disp_parity(reduced_a_list, reduced_alpha_list, n_trunc)
-print("Tr[psi W] = ", np.abs((psi * witness).tr()))
+point_distance = np.abs(reduced_alpha_list[0] - reduced_alpha_list[1])
+grid_spacing = xvec[1] - xvec[0]
+print("Distance between points: ", point_distance)
+print("Grid spacing of Wigner function: ", grid_spacing)
+
+# run batch evaluation of thresholds for randomly displaced points
+n_samples = 10
+k_max = 4
+ 
+
+
+
+
+#witness = disp_parity(reduced_a_list, reduced_alpha_list, n_trunc)
+#print("Tr[psi W] = ", np.abs((psi * witness).tr()))
+
+#alpha, a, thresholds, k = open_thresholds(os.path.join(out_dir, "thresholds.npz"))
+
+
+# implement deviation sample
+
+# some testing for functioning
+
+# implement long batch run
+
+# save data
+
+# plot results
+
 
