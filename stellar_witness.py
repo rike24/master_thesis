@@ -281,20 +281,6 @@ def test_point_selection(W, alpha, xvec):
     return
 
 
-def compute_thresholds(alpha, a, k_max=3):
-    
-    threshold_k = []
-    for k in range(0, k_max+1):
-        temp_threshold_1 = 0
-        for rep in range(100):
-            temp_threshold_2 = find_threshold(k, a, alpha)
-            if temp_threshold_1 < temp_threshold_2:
-                temp_threshold_1 = temp_threshold_2
-        print("k = {}, threshold = {}".format(k, temp_threshold_1))
-        threshold_k.append(temp_threshold_1)
-    
-    return threshold_k
-
 def compute_thresholds(alpha, a, k_min=0, k_max=3, n_runs=100):
     
     threshold_k = []
@@ -308,6 +294,33 @@ def compute_thresholds(alpha, a, k_min=0, k_max=3, n_runs=100):
         threshold_k.append(temp_threshold_1)
     
     return threshold_k
+
+
+def compute_stellar_rank(alpha, a, psi, n_runs=100, k_max=6):
+    
+    n_trunc = np.shape(psi)[0]
+    witness = disp_parity(a, alpha, n_trunc)
+    measure = np.abs((psi * witness).tr())
+    print("Tr[psi W] = ", measure)
+    print()
+    
+    stellar_rank = 0
+    threshold_k = []
+    
+    for k in range(0, k_max+1):
+        temp_threshold_1 = 0
+        for rep in range(n_runs):
+            temp_threshold_2 = find_threshold(k, a, alpha)
+            if temp_threshold_1 < temp_threshold_2:
+                temp_threshold_1 = temp_threshold_2
+        print("k = {}, threshold = {}".format(k, temp_threshold_1))
+        threshold_k.append(temp_threshold_1)
+
+        if temp_threshold_1<measure:
+            stellar_rank = k
+            break
+    
+    return stellar_rank, threshold_k
 
 
 
