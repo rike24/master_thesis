@@ -295,6 +295,20 @@ def compute_thresholds(alpha, a, k_max=3):
     
     return threshold_k
 
+def compute_thresholds(alpha, a, k_max=3):
+    
+    threshold_k = []
+    for k in range(0, k_max+1):
+        temp_threshold_1 = 0
+        for rep in range(100):
+            temp_threshold_2 = find_threshold(k, a, alpha)
+            if temp_threshold_1 < temp_threshold_2:
+                temp_threshold_1 = temp_threshold_2
+        print("k = {}, threshold = {}".format(k, temp_threshold_1))
+        threshold_k.append(temp_threshold_1)
+    
+    return threshold_k
+
 
 
 # some testing code for the point selection, not to be included in the final version
