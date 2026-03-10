@@ -67,14 +67,5 @@ for i in range(n_samples):
 #alpha, a, thresholds, k = open_thresholds(os.path.join(out_dir, "thresholds.npz"))
 
 
-# implement deviation sample
-
-# some testing for functioning
-
-# implement long batch run
-
-# save data
-
-# plot results
 
 
