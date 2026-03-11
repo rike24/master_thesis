@@ -7,4 +7,3 @@ __pycache__/
 
 # ignore local conda environment
 .conda
-data
