@@ -77,6 +77,8 @@ witness = disp_parity(reduced_a_list, reduced_alpha_list, n_trunc)
 witness_measurements = np.abs((psi * witness).tr())
 data.append([0, 0, witness_measurements])
 data = np.array(data)
+# sort data by distance to original points
+data = data[np.argsort(data[:,0])]
 
 plt.figure()
 plt.scatter(data[:,0], data[:,1], c=data[:,2], cmap="viridis")
@@ -84,6 +86,20 @@ plt.colorbar(label=r"$|\mathrm{Tr}[\psi W]|$")
 plt.xlabel(r"$|\alpha - \alpha_I|$")
 plt.ylabel(r"$|\alpha - \alpha_{III}|$")
 plt.title("Witness measurement values for displaced points")
+plt.show()
+
+plt.figure()
+plt.scatter(data[:,0] + data[:,1], data[:,2], marker="o")
+for i in range(2, len(thresholds)):
+    plt.fill_between(x=[0, np.max(data[:,0]+data[:,1])], 
+                     y1=[thresholds[i-1], thresholds[i-1]], 
+                     y2=[thresholds[i], thresholds[i]], 
+                     alpha=0.2, label=f"k={i}")
+    # plt.axhline(y=thresholds[i], color="black", linestyle="--")
+plt.xlabel(r"$\sum_{\alpha}|\alpha - \alpha_i|$")
+plt.ylabel(r"$|\mathrm{Tr}[\psi W]|$")
+plt.title("Witness measurement values vs. distance to original point")
+plt.legend()
 plt.show()
 
 # plot results
