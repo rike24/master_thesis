@@ -58,6 +58,15 @@ for i in range(n_samples):
     
     print("Run {}".format(i))
 
+# compute witness value for original state and original points
+threshold_k = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=k_max, n_runs=200)
+
+save_thresholds(os.path.join(out_dir, f"thresholds.npz"), 
+                reduced_alpha_list, 
+                reduced_a_list, 
+                threshold_k, 
+                k_min=0, 
+                k_max=k_max)
 
 
 
