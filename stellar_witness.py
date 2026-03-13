@@ -382,13 +382,13 @@ def open_thresholds(file):
 
 
 # some testing code for the point selection, not to be included in the final version
-n_trunc = 32
-rho = GKP(mu=0, Delta=0.25, n_max=15, n_truncate=n_trunc)
-
-phase_space_limit = 3
-n_points = 1000
-xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
-W_exp = qt.wigner(rho, xvec, xvec)
-
-test_point_selection(W_exp, select_alpha_gkp(W_exp, xvec), xvec)
+#n_trunc = 32
+#rho = GKP(mu=0, Delta=0.25, n_max=15, n_truncate=n_trunc)
+#
+#phase_space_limit = 3
+#n_points = 1000
+#xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+#W_exp = qt.wigner(rho, xvec, xvec)
+#
+#test_point_selection(W_exp, select_alpha_gkp(W_exp, xvec), xvec)
 
