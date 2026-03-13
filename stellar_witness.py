@@ -268,7 +268,7 @@ def select_alpha_gkp(W, xvec):
     return alpha
 
 
-def select_alpha_fock(psi, xvec):
+def select_alpha_fock(psi, xvec, n_fock):
     
     W_x = qt.wigner(psi, xvec, 0)
 
