@@ -228,19 +228,22 @@ def select_alpha_cat(psi, xvec):
     min_ind_x = W_x.argmin()
     min_ind_y = W_y[0:max_ind_y].argmin()
     
-    alpha = []
-    alpha.append(xvec[min_ind_x]+1.0j* xvec[min_ind_x])     # point I
-    alpha.append(xvec[max_ind_x])                           # point II
-    alpha.append(-1.0j*xvec[max_ind_y])                     # point III
-    alpha.append(-xvec[max_ind_x])                          # point IV
-    alpha.append(1.0j*xvec[max_ind_y])                      # point V
-    alpha.append(-1.0j*xvec[min_ind_y])                     # point VI
-    alpha.append(1.0j*xvec[min_ind_y])                      # point VII
+    alpha = np.array(
+        [
+            xvec[min_ind_x]+1.0j* xvec[min_ind_x],     # point I
+            xvec[max_ind_x],                           # point II
+            -1.0j*xvec[max_ind_y],                     # point III
+            -xvec[max_ind_x],                          # point IV
+            1.0j*xvec[max_ind_y],                      # point V
+            -1.0j*xvec[min_ind_y],                     # point VI
+            1.0j*xvec[min_ind_y],                      # point VII
+        ]
+    )
 
-    alpha = np.array(alpha)
     alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
 
     return alpha
+
 
 def select_alpha_gkp(W, xvec):
     
@@ -263,6 +266,25 @@ def select_alpha_gkp(W, xvec):
         ]
     )
 
+    alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
+
+    return alpha
+
+
+def select_alpha_fock(psi, xvec):
+    
+    W_x = qt.wigner(psi, xvec, 0)
+
+    max_ind_x = W_x.argmax()
+    min_ind_x = W_x.argmin()
+    
+    alpha = np.array([
+        xvec[max_ind_x],
+        -1.0j*xvec[min_ind_x],
+        -xvec[max_ind_x],
+        1.0j*xvec[min_ind_x]
+    ])
+    
     alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
 
     return alpha
@@ -382,13 +404,13 @@ def open_thresholds(file):
 
 
 # some testing code for the point selection, not to be included in the final version
-#n_trunc = 32
-#rho = GKP(mu=0, Delta=0.25, n_max=15, n_truncate=n_trunc)
-#
-#phase_space_limit = 3
-#n_points = 1000
-#xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
-#W_exp = qt.wigner(rho, xvec, xvec)
-#
-#test_point_selection(W_exp, select_alpha_gkp(W_exp, xvec), xvec)
+n_trunc = 32
+rho = GKP(mu=0, Delta=0.25, n_max=15, n_truncate=n_trunc)
+
+phase_space_limit = 3
+n_points = 1000
+xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+W_exp = qt.wigner(rho, xvec, xvec)
+
+test_point_selection(W_exp, select_alpha_gkp(W_exp, xvec), xvec)
 
