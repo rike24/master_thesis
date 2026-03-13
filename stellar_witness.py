@@ -251,9 +251,6 @@ def select_alpha_gkp(W, xvec):
     min_ind = np.unravel_index(W.argmin(), W.shape)
     max_ind_2 = W[:min_ind[0],min_ind[1]].argmax()    # get addtional row of gkp maxima
 
-
-    print("max_ind = {}, min_ind = {}".format(max_ind, min_ind))
-
     alpha = np.array(
         [
             (xvec[min_ind[1]] - 1.0j * xvec[max_ind[1]]),    # point I
