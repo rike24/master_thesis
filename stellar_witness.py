@@ -341,6 +341,30 @@ def test_point_selection(W, alpha, xvec):
     
     return
 
+def plot_point_selection(W, alpha, xvec):
+    
+    alpha = alpha * np.sqrt(2)  # rescaling to match the definition of the Wigner function
+
+    nrm = mpl.colors.Normalize(-W.max(), W.max())
+    fig, ax = plt.subplots(1, 1, figsize=(5, 4))
+    plt_wigner  = ax.contourf(xvec, xvec, W, 100, cmap=cm.RdBu, norm=nrm)
+
+    for i in range(len(alpha)):
+        x = alpha[i].real
+        y = alpha[i].imag
+        ax.scatter(x, y, color="k", marker="x", s=100)
+        ax.annotate(str(i+1), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
+        #ax.annotate("{0:.2f}".format(W[indices[i][0], indices[i][1]]), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
+        #ax.annotate("{0:.2f}".format(a[i]), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
+        
+    ax.set_title("Theoretical Wigner Function")
+    fig.colorbar(plt_wigner, ax=ax)
+
+    fig.tight_layout()
+    plt.show()
+    
+    return
+
 
 ####################################################################################
 # 
