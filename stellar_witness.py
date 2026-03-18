@@ -239,10 +239,12 @@ def select_alpha_cat(psi, xvec):
             1.0j*xvec[min_ind_y],                      # point VII
         ]
     )
+    a = np.array([-1,1,1,1,1,-1,-1])
+    a = a / np.linalg.norm(a, 1)
 
     alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
 
-    return alpha
+    return alpha, a
 
 
 def select_alpha_gkp(W, xvec):
@@ -262,10 +264,13 @@ def select_alpha_gkp(W, xvec):
             #(-xvec[min_ind[1]] - 1.0j * xvec[max_ind_2]),    # point VII
         ]
     )
+    a = np.array([1,1,-1,1,-1])
+    #a = np.array([1,1,-1,1,-1,1,1])
+    a = a / np.linalg.norm(a, 1)
 
     alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
 
-    return alpha
+    return alpha, a
 
 
 def select_alpha_fock(psi, xvec, n_fock):
@@ -273,10 +278,12 @@ def select_alpha_fock(psi, xvec, n_fock):
     W_x = qt.wigner(psi, xvec, 0)
 
     alpha = [0]
+    a = []
 
     if n_fock%2 == 0:
 
         max_ind_x = W_x.shape[1]//2
+        a.append(1)
 
         for i in range(n_fock//2):
             min_ind_x = W_x[:,0:max_ind_x].argmin()
@@ -284,6 +291,8 @@ def select_alpha_fock(psi, xvec, n_fock):
 
             alpha.append(-1.0*xvec[min_ind_x])
             alpha.append(-1.0*xvec[max_ind_x])
+            a.append(-1)
+            a.append(1)
 
     else:
 
@@ -291,6 +300,8 @@ def select_alpha_fock(psi, xvec, n_fock):
         max_ind_x = W_x[:,0:min_ind_x].argmax()
 
         alpha.append(-1.0*xvec[max_ind_x])
+        a.append(-1)
+        a.append(1)
 
         for i in range((n_fock-1)//2):
             min_ind_x = W_x[:,0:max_ind_x].argmin()
@@ -298,10 +309,13 @@ def select_alpha_fock(psi, xvec, n_fock):
 
             alpha.append(-1.0*xvec[min_ind_x])
             alpha.append(-1.0*xvec[max_ind_x])
+            a.append(-1)
+            a.append(1)
 
+    a = np.array(a) / np.linalg.norm(a, 1)
     alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
 
-    return alpha
+    return alpha, a
 
 
 ####################################################################################
