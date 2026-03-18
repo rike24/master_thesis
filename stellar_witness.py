@@ -278,16 +278,31 @@ def select_alpha_fock(psi, xvec, n_fock):
     W_x = qt.wigner(psi, xvec, 0)
 
     alpha = [0]
+    max_ind = []
+    min_ind = []
     a = []
 
     if n_fock%2 == 0:
 
         max_ind_x = W_x.shape[1]//2
+        max_ind.append(max_ind_x)
         a.append(1)
 
         for i in range(n_fock//2):
+            print("select alpha fock. iteration {0} for n_fock%2==0".format(i))
             min_ind_x = W_x[:,0:max_ind_x].argmin()
-            max_ind_x = W_x[:,0:min_ind_x].argmax()
+
+            if min_ind_x==0:
+                max_ind_x_estimate = min_ind[-1]+np.abs(min_ind[0]-max_ind[0]) # assume equidistant minima and maxima here
+                min_ind_x = W_x[:,max_ind_x:max_ind_x_estimate].argmax()
+                max_ind_x = W_x[:,min_ind_x:min_ind[-1]].argmax()
+                break # assume only the last maximum to be larger than the others that are decreasing
+
+            else:
+                max_ind_x = W_x[:,0:min_ind_x].argmax()
+
+            min_ind.append(min_ind_x)
+            max_ind.append(max_ind_x)
 
             alpha.append(-1.0*xvec[min_ind_x])
             alpha.append(-1.0*xvec[max_ind_x])
@@ -456,7 +471,8 @@ def open_thresholds(file):
 
 
 # some testing code for the point selection, not to be included in the final version
-#n_trunc = 32
+n_trunc = 32
+n_fock = 6
 #rho = fock_1(n_trunc)
 #
 #phase_space_limit = 3
@@ -465,4 +481,28 @@ def open_thresholds(file):
 #W_exp = qt.wigner(rho, xvec, xvec)
 #
 #test_point_selection(W_exp, select_alpha_fock(rho, xvec, 1), xvec)
+
+
+
+psi = qt.fock_dm(n_trunc, n_fock)
+
+xvec = np.linspace(-5, 5, 1000)
+
+#W = qt.wigner(psi, xvec, xvec)
+#plt.figure()
+#plt.plot(xvec, W[W.shape[0]//2, :], label="Wigner function along x-axis")
+##plt.plot(xvec, W[:, W.shape[1]//2], label="Wigner function along y-axis")
+#plt.legend()
+#plt.show()
+
+psi = qt.fock_dm(n_trunc, 10)
+W = qt.wigner(psi, xvec, xvec)
+plt.figure()
+plt.plot(xvec, W[W.shape[0]//2, :], label="Wigner function along x-axis")
+#plt.plot(xvec, W[:, W.shape[1]//2], label="Wigner function along y-axis")
+plt.legend()
+plt.show()
+alpha_radii, a_radii = select_alpha_fock(psi=psi, xvec=xvec, n_fock=10)
+
+plot_point_selection(W, alpha_radii, xvec)
 
