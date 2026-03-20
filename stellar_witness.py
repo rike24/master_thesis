@@ -273,64 +273,52 @@ def select_alpha_gkp(W, xvec):
     return alpha, a
 
 
-def select_alpha_fock(psi, xvec, n_fock):
+def wigner_x_axis_fock(n, x):
+    """Wigner function W_n(x,0) (up to constant factor, chosen to align with qutip default). """
+    return (1/np.pi) * (-1)**n * np.exp(-x**2) * sp.special.eval_laguerre(n, 2*x**2)
+
+def find_positive_root_wigner(n, x_max=5.0, num_points=10000):
+    """
+    Find the smallest positive root of Wigner function along x-axis for Fock state n.
+    """
+    xs = np.linspace(0, x_max, num_points)
+    ys = wigner_x_axis_fock(n, xs)
+
+    # Find intervals where sign changes
+    for i in range(len(xs) - 1):
+        if ys[i] == 0:
+            return xs[i]
+        if ys[i] * ys[i+1] < 0:
+            # Root bracket found
+            return sp.optimize.brentq(lambda x: wigner_x_axis_fock(n, x), xs[i], xs[i+1])
+
+    raise ValueError("No root found in the specified range. Increase x_max.")
+
+def find_extrema_wigner(n, x_max=5.0, num_points=20000):
+    """
+    Find minima and maxima of Wigner function along x-axis.
     
-    W_x = qt.wigner(psi, xvec, 0)
+    Returns:
+        maxima: list of (x, value)
+        minima: list of (x, value)
+    """
+    xs = np.linspace(0, x_max, num_points)
+    ys = wigner_x_axis_fock(n, xs)
 
-    alpha = [0]
-    max_ind = []
-    min_ind = []
-    a = []
+    # First derivative (finite difference)
+    dy = np.gradient(ys, xs)
 
-    if n_fock%2 == 0:
+    maxima = []
+    minima = []
 
-        max_ind_x = W_x.shape[1]//2
-        max_ind.append(max_ind_x)
-        a.append(1)
+    for i in range(1, len(xs)-1):
+        # sign change in derivative
+        if dy[i-1] > 0 and dy[i] < 0:
+            maxima.append((xs[i], ys[i]))
+        elif dy[i-1] < 0 and dy[i] > 0:
+            minima.append((xs[i], ys[i]))
 
-        for i in range(n_fock//2):
-            print("select alpha fock. iteration {0} for n_fock%2==0".format(i))
-            min_ind_x = W_x[:,0:max_ind_x].argmin()
-
-            if min_ind_x==0:
-                max_ind_x_estimate = min_ind[-1]+np.abs(min_ind[0]-max_ind[0]) # assume equidistant minima and maxima here
-                min_ind_x = W_x[:,max_ind_x:max_ind_x_estimate].argmax()
-                max_ind_x = W_x[:,min_ind_x:min_ind[-1]].argmax()
-                break # assume only the last maximum to be larger than the others that are decreasing
-
-            else:
-                max_ind_x = W_x[:,0:min_ind_x].argmax()
-
-            min_ind.append(min_ind_x)
-            max_ind.append(max_ind_x)
-
-            alpha.append(-1.0*xvec[min_ind_x])
-            alpha.append(-1.0*xvec[max_ind_x])
-            a.append(-1)
-            a.append(1)
-
-    else:
-
-        min_ind_x = W_x.shape[1]//2
-        max_ind_x = W_x[:,0:min_ind_x].argmax()
-
-        alpha.append(-1.0*xvec[max_ind_x])
-        a.append(-1)
-        a.append(1)
-
-        for i in range((n_fock-1)//2):
-            min_ind_x = W_x[:,0:max_ind_x].argmin()
-            max_ind_x = W_x[:,0:min_ind_x].argmax()
-
-            alpha.append(-1.0*xvec[min_ind_x])
-            alpha.append(-1.0*xvec[max_ind_x])
-            a.append(-1)
-            a.append(1)
-
-    a = np.array(a) / np.linalg.norm(a, 1)
-    alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
-
-    return alpha, a
+    return np.array(maxima), np.array(minima)
 
 
 ####################################################################################
@@ -497,12 +485,15 @@ xvec = np.linspace(-5, 5, 1000)
 
 psi = qt.fock_dm(n_trunc, 10)
 W = qt.wigner(psi, xvec, xvec)
+maxima, minima = find_extrema_wigner(n=10)
+
 plt.figure()
 plt.plot(xvec, W[W.shape[0]//2, :], label="Wigner function along x-axis")
-#plt.plot(xvec, W[:, W.shape[1]//2], label="Wigner function along y-axis")
+plt.plot(xvec, wigner_x_axis_fock(10, xvec), label="Wigner function theory")
+plt.plot(maxima[:,0], maxima[:,1], marker="o", linestyle="", label="max")
+plt.plot(minima[:,0], minima[:,1], marker="o", linestyle="", label="min")
 plt.legend()
 plt.show()
-alpha_radii, a_radii = select_alpha_fock(psi=psi, xvec=xvec, n_fock=10)
 
-plot_point_selection(W, alpha_radii, xvec)
+
 
