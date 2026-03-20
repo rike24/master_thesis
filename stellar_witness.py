@@ -338,7 +338,14 @@ def select_alpha_fock(n, xvec, n_points=20000):
     alpha.sort()
     alpha = np.array(alpha) / np.sqrt(2)
 
-    return alpha
+    if n%2 == 0:
+        a = [(-1)**i for i in range(n+1)]
+    else:
+        a = [(-1)**i for i in range(1,n+2)]
+
+    a = np.array(a) / np.linalg.norm(a, 1)
+
+    return alpha, a
 
 
 ####################################################################################
