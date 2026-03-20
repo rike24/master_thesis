@@ -330,10 +330,10 @@ def select_alpha_fock(n, xvec, n_points=20000):
     maxima, minima = find_extrema_wigner(n=n, x_max=np.max(xvec), num_points=n_points)
 
     for i in range(len(maxima)):
-        alpha.append(maxima[i])
+        alpha.append(maxima[i,0])
     
     for i in range(len(minima)):
-        alpha.append(minima[i])
+        alpha.append(minima[i,0])
 
     alpha.sort()
     alpha = np.array(alpha) / np.sqrt(2)
