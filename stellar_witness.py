@@ -320,6 +320,26 @@ def find_extrema_wigner(n, x_max=5.0, num_points=20000):
 
     return np.array(maxima), np.array(minima)
 
+def select_alpha_fock(n, xvec, n_points=20000):
+
+    alpha = [0]
+
+    if n_points < np.max(xvec)/(xvec[1]-xvec[0]):
+        n_points = int( np.max(xvec)/(xvec[1]-xvec[0]) + 0.5)
+
+    maxima, minima = find_extrema_wigner(n=n, x_max=np.max(xvec), num_points=n_points)
+
+    for i in range(len(maxima)):
+        alpha.append(maxima[i])
+    
+    for i in range(len(minima)):
+        alpha.append(minima[i])
+
+    alpha.sort()
+    alpha = np.array(alpha) / np.sqrt(2)
+
+    return alpha
+
 
 ####################################################################################
 # 
