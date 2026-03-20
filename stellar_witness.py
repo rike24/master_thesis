@@ -480,7 +480,7 @@ def open_thresholds(file):
 
 # some testing code for the point selection, not to be included in the final version
 n_trunc = 32
-n_fock = 6
+
 #rho = fock_1(n_trunc)
 #
 #phase_space_limit = 3
@@ -492,10 +492,6 @@ n_fock = 6
 
 
 
-psi = qt.fock_dm(n_trunc, n_fock)
-
-xvec = np.linspace(-5, 5, 1000)
-
 #W = qt.wigner(psi, xvec, xvec)
 #plt.figure()
 #plt.plot(xvec, W[W.shape[0]//2, :], label="Wigner function along x-axis")
@@ -503,17 +499,18 @@ xvec = np.linspace(-5, 5, 1000)
 #plt.legend()
 #plt.show()
 
-psi = qt.fock_dm(n_trunc, 10)
-W = qt.wigner(psi, xvec, xvec)
-maxima, minima = find_extrema_wigner(n=10)
-
-plt.figure()
-plt.plot(xvec, W[W.shape[0]//2, :], label="Wigner function along x-axis")
-plt.plot(xvec, wigner_x_axis_fock(10, xvec), label="Wigner function theory")
-plt.plot(maxima[:,0], maxima[:,1], marker="o", linestyle="", label="max")
-plt.plot(minima[:,0], minima[:,1], marker="o", linestyle="", label="min")
-plt.legend()
-plt.show()
+#xvec = np.linspace(-5, 5, 1000)
+#psi = qt.fock_dm(n_trunc, 10)
+#W = qt.wigner(psi, xvec, xvec)
+#maxima, minima = find_extrema_wigner(n=10)
+#
+#plt.figure()
+#plt.plot(xvec, W[W.shape[0]//2, :], label="Wigner function along x-axis")
+#plt.plot(xvec, wigner_x_axis_fock(10, xvec), label="Wigner function theory")
+#plt.plot(maxima[:,0], maxima[:,1], marker="o", linestyle="", label="max")
+#plt.plot(minima[:,0], minima[:,1], marker="o", linestyle="", label="min")
+#plt.legend()
+#plt.show()
 
 
 
