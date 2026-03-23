@@ -509,8 +509,7 @@ def open_thresholds(file):
 def measure_witness(psi, alpha, a, n_samples=50, sigma=0.01):
 
     r_displacement = np.random.normal(0, sigma, size=(n_samples, 2))
-    r_displacement = np.abs(r_displacement)
-    phi_displacement = np.random.uniform(0, 2*np.pi, size=(n_samples, 2))
+    phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, 2))
     random_displacement = r_displacement * np.exp(1j * phi_displacement)
     displaced_alpha = alpha + random_displacement
 
