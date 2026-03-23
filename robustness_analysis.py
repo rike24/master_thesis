@@ -25,20 +25,18 @@ xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 alpha, a = select_alpha_cat(psi, xvec)
 
 # decide on small scale subset of points for descent witness
-print("Calculating thresholds for witness with points I, III: ")
-reduced_alpha_list = [alpha[0], alpha[2]]
-reduced_a_list = [a[0], a[2]]
+print("Calculating thresholds for witness with points I, III, V: ")
+reduced_alpha_list = [alpha[0], alpha[2], alpha[4]]
+reduced_a_list = [a[0], a[2], a[4]]
 reduced_a_list = np.array(reduced_a_list) / np.linalg.norm(reduced_a_list, 1)
-point_distance = np.abs(reduced_alpha_list[0] - reduced_alpha_list[1])
 grid_spacing = xvec[1] - xvec[0]
-print("Distance between points: ", point_distance)
 print("Grid spacing of Wigner function: ", grid_spacing)
 
 # run batch evaluation of thresholds for randomly displaced points
 n_samples = 500
 k_max = 4
-r_displacement = np.random.normal(0, grid_spacing, size=(n_samples, 2))
-phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, 2))
+r_displacement = np.random.normal(0, grid_spacing, size=(n_samples, 3))
+phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, 3))
 random_displacement = r_displacement * np.exp(1j * phi_displacement)
 displaced_alpha_list = reduced_alpha_list + random_displacement
 
@@ -51,15 +49,15 @@ for i in range(n_samples):
 np.array(witness_measurements)
 
 # compute witness value for original state and original points
-#threshold_k = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=k_max, n_runs=200)
-#save_thresholds(os.path.join(out_dir, f"thresholds_cat3_.npz"), 
-#                reduced_alpha_list, 
-#                reduced_a_list, 
-#                threshold_k, 
-#                k_min=0, 
-#                k_max=k_max)
+thresholds = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=k_max, n_runs=200)
+save_thresholds(os.path.join(out_dir, f"thresholds_cat3_135.npz"), 
+                reduced_alpha_list, 
+                reduced_a_list, 
+                thresholds, 
+                k_min=0, 
+                k_max=k_max)
 
-alpha, a, thresholds, k = open_thresholds(os.path.join(cwd, "data", "thresholds", "thresholds.npz"))
+#alpha, a, thresholds, k = open_thresholds(os.path.join(cwd, "data", "thresholds", "thresholds.npz"))
 
 # plot results for single check
 
