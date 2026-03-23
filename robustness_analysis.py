@@ -38,6 +38,7 @@ print("Grid spacing of Wigner function: ", grid_spacing)
 n_samples = 50
 k_max = 4
 r_displacement = np.random.normal(0, grid_spacing, size=(n_samples, 2))
+r_displacement = np.abs(r_displacement)
 phi_displacement = np.random.uniform(0, 2*np.pi, size=(n_samples, 2))
 random_displacement = r_displacement * np.exp(1j * phi_displacement)
 displaced_alpha_list = reduced_alpha_list + random_displacement
@@ -54,9 +55,9 @@ np.array(witness_measurements)
 # compute witness value for original state and original points
 #threshold_k = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=k_max, n_runs=200)
 
-#alpha, a, thresholds, k = open_thresholds(os.path.join(out_dir, "thresholds.npz"))
+alpha, a, thresholds, k = open_thresholds(os.path.join(cwd, "data", "thresholds", "thresholds.npz"))
 
-# plot results
+# plot results for single check
 
 plt.figure()
 plt.plot(phase_space_limit,  phase_space_limit,  marker='.', color='white')
@@ -67,6 +68,21 @@ plt.colorbar(label=r"$|\mathrm{Tr}[\psi W]|$")
 plt.xlabel(r"$\alpha_I$")
 plt.ylabel(r"$\alpha_{III}$")
 plt.title("Witness measurement values for displaced points")
+plt.show()
+
+total_displacement = np.sum(np.abs(r_displacement), axis=1)
+plt.figure()
+plt.scatter(total_displacement, witness_measurements, marker="o")
+for i in range(2, len(thresholds)):
+    plt.fill_between(x=[0, np.max(total_displacement)], 
+                     y1=[thresholds[i-1], thresholds[i-1]], 
+                     y2=[thresholds[i], thresholds[i]], 
+                     alpha=0.2, label=f"k={i}")
+    # plt.axhline(y=thresholds[i], color="black", linestyle="--")
+plt.xlabel(r"$\sum_{\alpha}|\alpha - \alpha_i|$")
+plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
+plt.title("Witness measurement values vs. distance to original point")
+plt.legend()
 plt.show()
 
 
