@@ -35,7 +35,7 @@ print("Distance between points: ", point_distance)
 print("Grid spacing of Wigner function: ", grid_spacing)
 
 # run batch evaluation of thresholds for randomly displaced points
-n_samples = 50
+n_samples = 500
 k_max = 4
 r_displacement = np.random.normal(0, grid_spacing, size=(n_samples, 2))
 phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, 2))
@@ -50,9 +50,14 @@ for i in range(n_samples):
 
 np.array(witness_measurements)
 
-    
 # compute witness value for original state and original points
 #threshold_k = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=k_max, n_runs=200)
+#save_thresholds(os.path.join(out_dir, f"thresholds_cat3_.npz"), 
+#                reduced_alpha_list, 
+#                reduced_a_list, 
+#                threshold_k, 
+#                k_min=0, 
+#                k_max=k_max)
 
 alpha, a, thresholds, k = open_thresholds(os.path.join(cwd, "data", "thresholds", "thresholds.npz"))
 
@@ -64,8 +69,8 @@ plt.plot(-phase_space_limit,  -phase_space_limit,  marker='.', color='white')
 plt.scatter(displaced_alpha_list[:,0].real, displaced_alpha_list[:,0].imag, c=witness_measurements, cmap="viridis")
 plt.scatter(displaced_alpha_list[:,1].real, displaced_alpha_list[:,1].imag, c=witness_measurements, cmap="viridis")
 plt.colorbar(label=r"$|\mathrm{Tr}[\psi W]|$")
-plt.xlabel(r"$\alpha_I$")
-plt.ylabel(r"$\alpha_{III}$")
+plt.xlabel(r"Re($\alpha$)")
+plt.ylabel(r"Im($\alpha$)")
 plt.title("Witness measurement values for displaced points")
 plt.show()
 
@@ -84,4 +89,31 @@ plt.title("Witness measurement values vs. distance to original point")
 plt.legend()
 plt.show()
 
+
+sigma = np.linspace(10**(-6), 5*grid_spacing, 10)
+
+data = []
+for i in range(len(sigma)):
+    mean_measurement, std_measurement = measure_witness(psi, reduced_alpha_list, reduced_a_list, n_samples=100, sigma=sigma[i])
+    data.append([sigma[i], mean_measurement, std_measurement])
+data = np.array(data)
+
+colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
+
+plt.figure()
+plt.errorbar(x=data[:,0], y=data[:,1], yerr=data[:,2], marker='o')
+for i in range(2, len(thresholds)):
+    plt.fill_between(
+        x=[0, sigma[-1]], 
+        y1=[thresholds[i-1], thresholds[i-1]], 
+        y2=[thresholds[i], thresholds[i]],
+        color=colors[i-1],  # force color
+        alpha=0.2,
+        label=f"k={i}"
+    )
+plt.xlabel(r"$\sigma_\alpha$")
+plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
+plt.title("Witness measurement")
+plt.legend()
+plt.show()
 
