@@ -17,17 +17,17 @@ if not os.path.exists(out_dir):
 psi = exp_cat_state(n_trunc, amplitude=3)
 
 # define phase space grid sample
-phase_space_limit = 3
-n_points = 1000
+phase_space_limit = 6
+n_points = 2000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 
 # sample points in complex phase space for witness
 alpha, a = select_alpha_cat(psi, xvec)
 
 # decide on small scale subset of points for descent witness
-print("Calculating thresholds for witness with points I, III, V: ")
-reduced_alpha_list = [alpha[0], alpha[2], alpha[4]]
-reduced_a_list = [a[0], a[2], a[4]]
+print("Calculating thresholds for witness with points I, III, VI: ")
+reduced_alpha_list = alpha[:5]
+reduced_a_list = a[:5]
 reduced_a_list = np.array(reduced_a_list) / np.linalg.norm(reduced_a_list, 1)
 grid_spacing = xvec[1] - xvec[0]
 print("Grid spacing of Wigner function: ", grid_spacing)
@@ -35,8 +35,8 @@ print("Grid spacing of Wigner function: ", grid_spacing)
 # run batch evaluation of thresholds for randomly displaced points
 n_samples = 500
 k_max = 4
-r_displacement = np.random.normal(0, grid_spacing, size=(n_samples, 3))
-phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, 3))
+r_displacement = np.random.normal(0, grid_spacing, size=(n_samples, len(reduced_alpha_list)))
+phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, len(reduced_alpha_list)))
 random_displacement = r_displacement * np.exp(1j * phi_displacement)
 displaced_alpha_list = reduced_alpha_list + random_displacement
 
@@ -50,7 +50,7 @@ np.array(witness_measurements)
 
 # compute witness value for original state and original points
 thresholds = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=k_max, n_runs=200)
-save_thresholds(os.path.join(out_dir, f"thresholds_cat3_135.npz"), 
+save_thresholds(os.path.join(out_dir, f"thresholds_cat3_12345.npz"), 
                 reduced_alpha_list, 
                 reduced_a_list, 
                 thresholds, 
@@ -64,8 +64,8 @@ save_thresholds(os.path.join(out_dir, f"thresholds_cat3_135.npz"),
 plt.figure()
 plt.plot(phase_space_limit,  phase_space_limit,  marker='.', color='white')
 plt.plot(-phase_space_limit,  -phase_space_limit,  marker='.', color='white')
-plt.scatter(displaced_alpha_list[:,0].real, displaced_alpha_list[:,0].imag, c=witness_measurements, cmap="viridis")
-plt.scatter(displaced_alpha_list[:,1].real, displaced_alpha_list[:,1].imag, c=witness_measurements, cmap="viridis")
+for i in range(len(reduced_alpha_list)):
+    plt.scatter(displaced_alpha_list[:,i].real, displaced_alpha_list[:,i].imag, c=witness_measurements, cmap="viridis")
 plt.colorbar(label=r"$|\mathrm{Tr}[\psi W]|$")
 plt.xlabel(r"Re($\alpha$)")
 plt.ylabel(r"Im($\alpha$)")
