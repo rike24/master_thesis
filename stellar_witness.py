@@ -431,6 +431,52 @@ def plot_point_selection(W, alpha, xvec):
     
     return
 
+def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples = 500):
+
+    # run batch evaluation of thresholds for randomly displaced points
+    grid_spacing = xvec[1]-xvec[0]
+    phase_space_limit = xvec[-1]
+    r_displacement = np.random.normal(0, grid_spacing, size=(n_samples, len(alpha)))
+    phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, len(alpha)))
+    random_displacement = r_displacement * np.exp(1j * phi_displacement)
+    displaced_alpha_list = alpha + random_displacement
+
+    witness_measurements = []
+    for i in range(n_samples):
+
+        witness = disp_parity(a, displaced_alpha_list[i], n_trunc)
+        witness_measurements.append(np.abs((psi * witness).tr()))
+
+    np.array(witness_measurements)
+
+    # plot results for single check
+
+    plt.figure()
+    plt.plot(phase_space_limit,  phase_space_limit,  marker='.', color='white')
+    plt.plot(-phase_space_limit,  -phase_space_limit,  marker='.', color='white')
+    for i in range(len(alpha)):
+        plt.scatter(displaced_alpha_list[:,i].real, displaced_alpha_list[:,i].imag, c=witness_measurements, cmap="viridis")
+    plt.colorbar(label=r"$|\mathrm{Tr}[\psi W]|$")
+    plt.xlabel(r"Re($\alpha$)")
+    plt.ylabel(r"Im($\alpha$)")
+    plt.title("Witness measurement values for displaced points")
+    plt.show()
+
+    total_displacement = np.sum(np.abs(r_displacement), axis=1)
+    plt.figure()
+    plt.scatter(total_displacement, witness_measurements, marker="o")
+    for i in range(2, len(thresholds)):
+        plt.fill_between(x=[0, np.max(total_displacement)], 
+                         y1=[thresholds[i-1], thresholds[i-1]], 
+                         y2=[thresholds[i], thresholds[i]], 
+                         alpha=0.2, label=f"k={i}")
+        # plt.axhline(y=thresholds[i], color="black", linestyle="--")
+    plt.xlabel(r"$\sum_{\alpha}|\alpha - \alpha_i|$")
+    plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
+    plt.title("Witness measurement values vs. distance to original point")
+    plt.legend()
+    plt.show()
+
 
 ####################################################################################
 # 
