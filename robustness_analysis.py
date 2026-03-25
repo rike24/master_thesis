@@ -18,13 +18,15 @@ if not os.path.exists(out_dir):
 
 # set state to analyze
 psi = exp_cat_state(n_trunc, amplitude=3)
+name = "cat3_12"
+state_name = "cat3"
 
 # define phase space grid sample
 phase_space_limit = 6
 n_points = 2000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 
-alpha, a, thresholds, k = open_thresholds(os.path.join(out_dir, "thresholds_cat3_12.npz"))
+alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, "thresholds_"+name+".npz"))
 
 sigma = np.linspace(10**(-6), 5*(xvec[1] - xvec[0]), 10)
 
@@ -51,5 +53,6 @@ plt.xlabel(r"$\sigma_\alpha$")
 plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
 plt.title("Witness measurement")
 plt.legend()
+plt.savefig(os.path.join(out_dir, "robustness_"+name+".png"))
 plt.show()
 
