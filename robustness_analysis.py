@@ -7,11 +7,14 @@ from stellar_witness import *
 n_trunc = 32    # even dimension
 g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
 
-# set output directory
+# handle file and directory paths
 cwd = os.getcwd()
-out_dir = os.path.join(cwd, "data", "measure")
+out_dir = os.path.join(cwd, "data", "figures")
+in_dir  = os.path.join(cwd, "data", "measure")
 if not os.path.exists(out_dir):
     os.makedirs(out_dir)
+if not os.path.exists(out_dir):
+    os.makedirs(in_dir)
 
 # set state to analyze
 psi = exp_cat_state(n_trunc, amplitude=3)
@@ -21,16 +24,9 @@ phase_space_limit = 6
 n_points = 2000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 
-# sample points in complex phase space for witness
-alpha, a = select_alpha_cat(psi, xvec)
-
-# decide on small scale subset of points for descent witness
 alpha, a, thresholds, k = open_thresholds(os.path.join(out_dir, "thresholds_cat3_12.npz"))
 
-grid_spacing = xvec[1] - xvec[0]
-print("Grid spacing of Wigner function: ", grid_spacing)
-
-sigma = np.linspace(10**(-6), 5*grid_spacing, 10)
+sigma = np.linspace(10**(-6), 5*(xvec[1] - xvec[0]), 10)
 
 data = []
 for i in range(len(sigma)):
