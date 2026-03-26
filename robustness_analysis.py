@@ -29,7 +29,7 @@ point_selection = [2,3,4]
 point_str = "".join(map(str, point_selection))
 name = state_name + "_" +point_str
 
-"""
+
 # define phase space grid sample
 phase_space_limit = 6
 n_points = 2000
@@ -118,5 +118,5 @@ plt.title("Witness measurement")
 plt.legend()
 plt.savefig(os.path.join(out_dir, "robustness_"+name+"_exp.png"))
 plt.show()
-"""
+
 
