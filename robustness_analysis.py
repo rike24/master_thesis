@@ -18,7 +18,7 @@ if not os.path.exists(out_dir):
 
 # set state to analyze
 psi = exp_cat_state(n_trunc, amplitude=3)
-name = "cat3_13"
+name = "cat3_135"
 state_name = "cat3"
 
 # define phase space grid sample
@@ -42,17 +42,17 @@ colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
 plt.figure()
 plt.errorbar(x=data[:,0], y=data[:,1], yerr=data[:,2], marker='o')
 
-k_min = np.argwhere(thresholds<(mean_measurement-std_measurement))
+k_min = np.argwhere(thresholds<(mean_measurement-std_measurement)).flatten()
 if 0 not in k_min:
     k_min = 0
 else:
-    k_min = k_min[-1,0]
+    k_min = k_min[-1]
 
-k_max = np.argwhere(thresholds>(mean_measurement+std_measurement))
+k_max = np.argwhere(thresholds>(mean_measurement+std_measurement)).flatten()
 if len(thresholds)-1 not in k_max:
     k_max = len(thresholds)-1
 else:
-    k_min = k_max[0,0]
+    k_max = k_max[0]
 
 for i in range(k_min+1, k_max+1):
     plt.fill_between(
