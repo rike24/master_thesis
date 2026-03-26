@@ -17,9 +17,13 @@ if not os.path.exists(out_dir):
     os.makedirs(in_dir)
 
 # set state to analyze
-psi = exp_cat_state(n_trunc, amplitude=3)
-name = "cat3_135"
-state_name = "cat3"
+psi = GKP(mu=0,  Delta=0.35, n_max=15, n_truncate=n_trunc)
+rho_gkp_reconstructed = qt.Qobj(
+    np.load(os.path.join(cwd, "data", "rho_reconstructed_GKP.npy"), allow_pickle=True)
+)
+name = "gkp035_234"
+#psi = exp_cat_state(n_trunc, amplitude=3)
+#state_name = "cat3"
 
 # define phase space grid sample
 phase_space_limit = 6
@@ -70,3 +74,42 @@ plt.legend()
 plt.savefig(os.path.join(out_dir, "robustness_"+name+".png"))
 plt.show()
 
+data = []
+for i in range(len(sigma)):
+    mean_measurement, std_measurement = measure_witness(rho_gkp_reconstructed, alpha, a, n_samples=100, sigma=sigma[i])
+    data.append([sigma[i], mean_measurement, std_measurement])
+data = np.array(data)
+
+# plot results
+colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
+
+plt.figure()
+plt.errorbar(x=data[:,0], y=data[:,1], yerr=data[:,2], marker='o')
+
+k_min = np.argwhere(thresholds<(mean_measurement-std_measurement)).flatten()
+if 0 not in k_min:
+    k_min = 0
+else:
+    k_min = k_min[-1]
+
+k_max = np.argwhere(thresholds>(mean_measurement+std_measurement)).flatten()
+if len(thresholds)-1 not in k_max:
+    k_max = len(thresholds)-1
+else:
+    k_max = k_max[0]
+
+for i in range(k_min+1, k_max+1):
+    plt.fill_between(
+        x=[0, sigma[-1]], 
+        y1=[thresholds[i-1], thresholds[i-1]], 
+        y2=[thresholds[i], thresholds[i]],
+        color=colors[i-1],  # force color
+        alpha=0.2,
+        label=f"k={i}"
+    )
+plt.xlabel(r"$\sigma_\alpha$")
+plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
+plt.title("Witness measurement")
+plt.legend()
+plt.savefig(os.path.join(out_dir, "robustness_"+name+"_exp.png"))
+plt.show()
