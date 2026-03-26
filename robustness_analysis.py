@@ -21,10 +21,15 @@ psi = GKP(mu=0,  Delta=0.35, n_max=15, n_truncate=n_trunc)
 rho_gkp_reconstructed = qt.Qobj(
     np.load(os.path.join(cwd, "data", "rho_reconstructed_GKP.npy"), allow_pickle=True)
 )
-name = "gkp035_234"
-#psi = exp_cat_state(n_trunc, amplitude=3)
-#state_name = "cat3"
 
+#psi = exp_cat_state(n_trunc, amplitude=3)
+state_name = "cat3"
+point_selection = [2,3,4]
+
+point_str = "".join(map(str, point_selection))
+name = state_name + "_" +point_str
+
+"""
 # define phase space grid sample
 phase_space_limit = 6
 n_points = 2000
@@ -113,3 +118,5 @@ plt.title("Witness measurement")
 plt.legend()
 plt.savefig(os.path.join(out_dir, "robustness_"+name+"_exp.png"))
 plt.show()
+"""
+
