@@ -36,11 +36,20 @@ for i in range(len(sigma)):
     data.append([sigma[i], mean_measurement, std_measurement])
 data = np.array(data)
 
+# plot results
 colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
 
 plt.figure()
 plt.errorbar(x=data[:,0], y=data[:,1], yerr=data[:,2], marker='o')
-for i in range(2, len(thresholds)):
+
+k_min = np.argwhere(thresholds<(mean_measurement-std_measurement))
+k_max = np.argwhere(thresholds>(mean_measurement+std_measurement))[0,0]
+if 0 not in k_min:
+    k_min = 0
+else:
+    k_min = k_min[0,0]
+
+for i in range(k_min, k_max):
     plt.fill_between(
         x=[0, sigma[-1]], 
         y1=[thresholds[i-1], thresholds[i-1]], 
