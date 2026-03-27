@@ -1,6 +1,7 @@
 import numpy as np
 import qutip as qt
 
+from itertools import combinations
 from stellar_witness import *
 
 # set parameters for hilbertspace and complex coordinate definition
@@ -18,17 +19,13 @@ if not os.path.exists(out_dir):
 psi = exp_cat_state(n_truncate=n_trunc, amplitude=np.sqrt(2))
 
 state_name = "catSqrt2"
-point_selection = [1,2,4]
-indices = np.array(point_selection) - 1
-
-point_str = "".join(map(str, point_selection))
-filename = "thresholds_" + state_name + "_" + point_str + ".npz"
+#point_selection = [1,2]
+#indices = np.array(point_selection) - 1
 
 # define phase space grid sample
 phase_space_limit = 4
 n_points = 2000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
-
 
 # sample points in complex phase space for witness
 if state_name[:3]=="gkp":
@@ -40,18 +37,28 @@ else:
     print("Error: statename is not recognized.")
     exit()
 
-# decide on small scale subset of points for descent witness
-reduced_alpha_list = alpha[indices]
-reduced_a_list = a[indices]
-reduced_a_list = np.array(reduced_a_list) / np.linalg.norm(reduced_a_list, 1)
+for indices in list(combinations(np.arange(0,len(alpha)), 2)):
 
-# compute witness value for original state and original points
-thresholds = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=4, n_runs=200)
-save_thresholds(os.path.join(out_dir, filename), 
-                reduced_alpha_list, 
-                reduced_a_list, 
-                thresholds, 
-                k_min=0, 
-                k_max=4)
+    print("--- analyzing points {0}, {1} ---".format(indices[0]+1, indices[1]+1))
+    indices = np.array(indices)
+    point_str = "".join(map(str, indices+1))
+    filename = "thresholds_" + state_name + "_" + point_str + ".npz"
+    print("writing thresholds to ", filename)
+
+    # decide on small scale subset of points for descent witness
+    reduced_alpha_list = alpha[indices]
+    reduced_a_list = a[indices]
+    reduced_a_list = np.array(reduced_a_list) / np.linalg.norm(reduced_a_list, 1)
+
+    # compute witness value for original state and original points
+    thresholds = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=4, n_runs=200)
+    save_thresholds(os.path.join(out_dir, filename), 
+                    reduced_alpha_list, 
+                    reduced_a_list, 
+                    thresholds, 
+                    k_min=0, 
+                    k_max=4)
+    
+    print()
 
 
