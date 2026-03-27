@@ -28,10 +28,17 @@ filename = "thresholds_" + state_name + "_" + point_str + ".npz"
 phase_space_limit = 4
 n_points = 2000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
-W = qt.wigner(psi, xvec, xvec)
+
 
 # sample points in complex phase space for witness
-alpha, a = select_alpha_gkp(W, xvec)
+if state_name[:3]=="gkp":
+    W = qt.wigner(psi, xvec, xvec)
+    alpha, a = select_alpha_gkp(W, xvec)
+elif state_name[:3]=="cat":
+    alpha, a = select_alpha_cat(psi, xvec)
+else:
+    print("Error: statename is not recognized.")
+    exit()
 
 # decide on small scale subset of points for descent witness
 reduced_alpha_list = alpha[indices]
