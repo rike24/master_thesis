@@ -37,13 +37,12 @@ else:
     print("Error: statename is not recognized.")
     exit()
 
-for indices in list(combinations(np.arange(0,len(alpha)), 2)):
+for indices in list(combinations(np.arange(0,len(alpha)), 3)):
 
-    print("--- analyzing points {0}, {1} ---".format(indices[0]+1, indices[1]+1))
+    print("--- analyzing points {0}, {1}, {2} ---".format(indices[0]+1, indices[1]+1, indices[2]+1))
     indices = np.array(indices)
     point_str = "".join(map(str, indices+1))
     filename = "thresholds_" + state_name + "_" + point_str + ".npz"
-    print("writing thresholds to ", filename)
 
     # decide on small scale subset of points for descent witness
     reduced_alpha_list = alpha[indices]
@@ -51,13 +50,18 @@ for indices in list(combinations(np.arange(0,len(alpha)), 2)):
     reduced_a_list = np.array(reduced_a_list) / np.linalg.norm(reduced_a_list, 1)
 
     # compute witness value for original state and original points
-    thresholds = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=4, n_runs=200)
-    save_thresholds(os.path.join(out_dir, filename), 
+    try:
+        thresholds = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=4, n_runs=200)
+        print("writing thresholds to ", filename)
+        save_thresholds(os.path.join(out_dir, filename), 
                     reduced_alpha_list, 
                     reduced_a_list, 
                     thresholds, 
                     k_min=0, 
                     k_max=4)
+    except Exception as e:
+        print(f"Error occurred while computing thresholds for points {point_str}: {e}")
+        continue
     
     print()
 
