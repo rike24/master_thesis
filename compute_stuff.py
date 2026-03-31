@@ -37,9 +37,9 @@ else:
     print("Error: statename is not recognized.")
     exit()
 
-for indices in list(combinations(np.arange(0,len(alpha)), 4)):
+for indices in list(combinations(np.arange(0,len(alpha)), 5)):
 
-    print("--- analyzing points {0}, {1}, {2}, {3} ---".format(indices[0]+1, indices[1]+1, indices[2]+1, indices[3]+1))
+    print("--- analyzing points {0}, {1}, {2}, {3}, {4} ---".format(indices[0]+1, indices[1]+1, indices[2]+1, indices[3]+1, indices[4]+1))
     indices = np.array(indices)
     point_str = "".join(map(str, indices+1))
     filename = "thresholds_" + state_name + "_" + point_str + ".npz"
