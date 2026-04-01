@@ -16,11 +16,8 @@ if not os.path.exists(out_dir):
 
 # set state to analyze
 #psi = GKP(mu=0,  Delta=0.35, n_max=15, n_truncate=n_trunc)
-psi = exp_cat_state(n_truncate=n_trunc, amplitude=np.sqrt(2))
-
-state_name = "catSqrt2"
-#point_selection = [1,2]
-#indices = np.array(point_selection) - 1
+psi = exp_cat_state(n_truncate=n_trunc, amplitude=3)
+state_name = "cat3"
 
 # define phase space grid sample
 phase_space_limit = 4
@@ -37,32 +34,34 @@ else:
     print("Error: statename is not recognized.")
     exit()
 
-for indices in list(combinations(np.arange(0,len(alpha)), 6)):
+for n_points in range(2, len(alpha) + 1):
 
-    print("--- analyzing points {0}, {1}, {2}, {3}, {4}, {5} ---".format(indices[0]+1, indices[1]+1, indices[2]+1, indices[3]+1, indices[4]+1, indices[5]+1))
-    indices = np.array(indices)
-    point_str = "".join(map(str, indices+1))
-    filename = "thresholds_" + state_name + "_" + point_str + ".npz"
+    for indices in list(combinations(np.arange(0,len(alpha)), n_points)):
 
-    # decide on small scale subset of points for descent witness
-    reduced_alpha_list = alpha[indices]
-    reduced_a_list = a[indices]
-    reduced_a_list = np.array(reduced_a_list) / np.linalg.norm(reduced_a_list, 1)
+        indices = np.array(indices)
+        point_str = "".join(map(str, indices+1))
+        filename = "thresholds_" + state_name + "_" + point_str + ".npz"
+        print("--- analyzing points {0} ---".format(", ".join(point_str)))
 
-    # compute witness value for original state and original points
-    try:
-        thresholds = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=4, n_runs=200)
-        print("writing thresholds to ", filename)
-        save_thresholds(os.path.join(out_dir, filename), 
-                    reduced_alpha_list, 
-                    reduced_a_list, 
-                    thresholds, 
-                    k_min=0, 
-                    k_max=4)
-    except Exception as e:
-        print(f"Error occurred while computing thresholds for points {point_str}: {e}")
-        continue
-    
-    print()
+        # decide on small scale subset of points for descent witness
+        reduced_alpha_list = alpha[indices]
+        reduced_a_list = a[indices]
+        reduced_a_list = np.array(reduced_a_list) / np.linalg.norm(reduced_a_list, 1)
+
+        # compute witness value for original state and original points
+        try:
+            thresholds = compute_thresholds(reduced_alpha_list, reduced_a_list, k_max=4, n_runs=200)
+            print("writing thresholds to ", filename)
+            save_thresholds(os.path.join(out_dir, filename), 
+                        reduced_alpha_list, 
+                        reduced_a_list, 
+                        thresholds, 
+                        k_min=0, 
+                        k_max=4)
+        except Exception as e:
+            print(f"Error occurred while computing thresholds for points {point_str}: {e}")
+            continue
+        
+        print()
 
 
