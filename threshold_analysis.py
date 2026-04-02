@@ -42,5 +42,28 @@ plt.hist(stellar_ranks, bins=np.arange(0, max(stellar_ranks)+1)-0.5, density=Fal
 plt.xlabel("Stellar rank")
 plt.ylabel("Frequency")
 plt.title("Stellar rank distribution for state {}".format(state_name))
+plt.savefig("stellar_rank_histogram_{}.pdf".format(state_name))
+plt.savefig(os.path.join(out_dir, "stellar_rank_histogram_{}.png".format(state_name)))
+plt.show()
+
+
+
+psi = exp_cat_state(n_truncate=n_trunc, amplitude=np.sqrt(2))
+state_name = "catSqrt2"
+
+file_names = [f for f in listdir(in_dir) if isfile(join(in_dir, f)) and f.startswith("thresholds_"+state_name)]
+
+stellar_ranks = []
+for i in range(len(file_names)):
+    alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, file_names[i]))
+    stellar_rank = evaluate_stellar_rank(alpha, a, thresholds, k, psi)
+    stellar_ranks.append(stellar_rank)
+
+plt.figure()
+plt.hist(stellar_ranks, bins=np.arange(0, max(stellar_ranks)+1)-0.5, density=False)
+plt.xlabel("Stellar rank")
+plt.ylabel("Frequency")
+plt.title("Stellar rank distribution for state {}".format(state_name))
+plt.savefig(os.path.join(out_dir, "stellar_rank_histogram_{}.png".format(state_name)))
 plt.show()
 
