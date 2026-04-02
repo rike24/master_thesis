@@ -520,7 +520,7 @@ def compute_stellar_rank(alpha, a, psi, n_runs=100, k_max=6):
         print("k = {}, threshold = {}".format(k, temp_threshold_1))
         threshold_k.append(temp_threshold_1)
 
-        if temp_threshold_1<measure:
+        if measure<temp_threshold_1:
             stellar_rank = k
             break
     
