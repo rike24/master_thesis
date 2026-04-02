@@ -527,6 +527,25 @@ def compute_stellar_rank(alpha, a, psi, n_runs=100, k_max=6):
     return stellar_rank, np.array(threshold_k)
 
 
+def evaluate_stellar_rank(alpha, a, thresholds, k, psi):
+    
+    n_trunc = np.shape(psi)[0]
+    witness = disp_parity(a, alpha, n_trunc)
+    measure = np.abs((psi * witness).tr())
+    print("Tr[psi W] = ", measure)
+    
+    stellar_rank = 0
+    for i in range(len(k)):
+        print("k = {}, threshold = {}".format(k[i], thresholds[i]))
+        if measure<thresholds[i]:
+            stellar_rank = k[i]
+            break
+    print("Stellar rank of the state is at least {}".format(stellar_rank))
+    print()
+    
+    return stellar_rank
+
+
 def save_thresholds(file, alpha, a, thresholds, k_min=0, k_max=3):
 
     data_dict = {
