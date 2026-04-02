@@ -532,16 +532,12 @@ def evaluate_stellar_rank(alpha, a, thresholds, k, psi):
     n_trunc = np.shape(psi)[0]
     witness = disp_parity(a, alpha, n_trunc)
     measure = np.abs((psi * witness).tr())
-    print("Tr[psi W] = ", measure)
     
     stellar_rank = 0
     for i in range(len(k)):
-        print("k = {}, threshold = {}".format(k[i], thresholds[i]))
         if measure<thresholds[i]:
             stellar_rank = k[i]
             break
-    print("Stellar rank of the state is at least {}".format(stellar_rank))
-    print()
     
     return stellar_rank
 
