@@ -13,7 +13,7 @@ out_dir = os.path.join(cwd, "data", "figures")
 in_dir  = os.path.join(cwd, "data", "measure")
 if not os.path.exists(out_dir):
     os.makedirs(out_dir)
-if not os.path.exists(out_dir):
+if not os.path.exists(in_dir):
     os.makedirs(in_dir)
 
 # set state to analyze
