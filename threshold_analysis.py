@@ -1,5 +1,9 @@
 import numpy as np
 import qutip as qt
+import matplotlib.pyplot as plt
+
+from os import listdir
+from os.path import isfile, join
 
 from stellar_witness import *
 
@@ -18,24 +22,25 @@ if not os.path.exists(in_dir):
 
 # set state to analyze
 psi = exp_cat_state(n_truncate=n_trunc, amplitude=3)
-experimental_data = True
-
 state_name = "cat3"
-point_selection = [1,2,3,4,5]
-
-point_str = "".join(map(str, point_selection))
-name = state_name + "_" + point_str
-
 
 # define phase space grid sample
 phase_space_limit = 4
 n_points = 2000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 
-print(os.path.join(in_dir, "thresholds_"+name+".npz"))
+file_names = [f for f in listdir(in_dir) if isfile(join(in_dir, f)) and f.startswith("thresholds_"+state_name)]
 
-alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, "thresholds_"+name+".npz"))
+stellar_ranks = []
+for i in range(len(file_names)):
+    alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, file_names[i]))
+    stellar_rank = evaluate_stellar_rank(alpha, a, thresholds, k, psi)
+    stellar_ranks.append(stellar_rank)
 
-evaluate_stellar_rank(alpha, a, thresholds, k, psi)
-
+plt.figure()
+plt.hist(stellar_ranks, bins=np.arange(0, max(stellar_ranks)+1)-0.5, density=False)
+plt.xlabel("Stellar rank")
+plt.ylabel("Frequency")
+plt.title("Stellar rank distribution for state {}".format(state_name))
+plt.show()
 
