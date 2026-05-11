@@ -17,12 +17,12 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib import cm
 
-
 ####################################################################################
 # 
 #  Section to define classes of states
 # 
 # ##################################################################################
+
 
 def binomial_state(n_truncate):
     out = qt.fock(n_truncate, 0) + qt.fock(n_truncate, 4)
@@ -66,7 +66,7 @@ def GKP(mu, Delta, n_max, n_truncate):
     out = 0
     for n in range(-n_max, n_max):
         out += (
-            np.exp((-np.pi / 2) * Delta**2 * (2 * n + mu) ** 2)
+            np.exp((-np.pi / 2) * Delta ** 2 * (2 * n + mu) ** 2)
             * qt.displace(n_truncate, np.sqrt(np.pi / 2) * (2 * n + mu))
             * squeezing
         ) * psi0
@@ -83,7 +83,6 @@ def fock_2(n_truncate):
     out = qt.fock(n_truncate, 2)
     return qt.ket2dm(out.unit())
 
-
 ####################################################################################
 # 
 #  Section for constructing the witness with displaced parity measure
@@ -92,105 +91,105 @@ def fock_2(n_truncate):
 
 
 def parity(n_truncate):
-    par=np.diag([1,-1]*int(np.ceil(n_truncate/2)))
-    par_op=qt.Qobj(par)
+    par = np.diag([1, -1] * int(np.ceil(n_truncate / 2)))
+    par_op = qt.Qobj(par)
     return par_op
 
 
-def disp_parity(a,alpha,n_truncate):
-    par=parity(n_truncate)
-    witness=0
+def disp_parity(a, alpha, n_truncate):
+    par = parity(n_truncate)
+    witness = 0
     
     for i in range(len(a)):
-        witness=witness+a[i]* qt.displace(n_truncate, alpha[i])*par*   qt.displace(n_truncate, alpha[i]).dag()
+        witness = witness + a[i] * qt.displace(n_truncate, alpha[i]) * par * qt.displace(n_truncate, alpha[i]).dag()
     return witness
 
 
-def pi_element(m,n,z):
-    f=0
-    for p in range(min(m,n)+1):
-        temp=0
-        for s in range(m-p+1):
-            for t in range(n-p+1):
-                temp=temp+sp.special.binom(m-p,s)*sp.special.binom(n-p,t)*(1.0j)**(s-t)   *sp.special.eval_hermitenorm(m+n-2*p-s-t,2*np.real(z))     *sp.special.eval_hermitenorm(s+t,2*np.imag(z)) 
-        f=f+temp/(math.factorial(p)*math.factorial(m-p)*math.factorial(n-p))
+def pi_element(m, n, z):
+    f = 0
+    for p in range(min(m, n) + 1):
+        temp = 0
+        for s in range(m - p + 1):
+            for t in range(n - p + 1):
+                temp = temp + sp.special.binom(m - p, s) * sp.special.binom(n - p, t) * (1.0j) ** (s - t) * sp.special.eval_hermitenorm(m + n - 2 * p - s - t, 2 * np.real(z)) * sp.special.eval_hermitenorm(s + t, 2 * np.imag(z)) 
+        f = f + temp / (math.factorial(p) * math.factorial(m - p) * math.factorial(n - p))
     
-    f=f*np.sqrt(math.factorial(m)*math.factorial(n))*np.exp(-2*np.abs(z)**2)
+    f = f * np.sqrt(math.factorial(m) * math.factorial(n)) * np.exp(-2 * np.abs(z) ** 2)
     return f
 
 
-def pi_matrix(k,z):
-    f=np.zeros((k+1,k+1), dtype=complex)
-    for i in range(k+1):
-        for j in range(k+1):
+def pi_matrix(k, z):
+    f = np.zeros((k + 1, k + 1), dtype=complex)
+    for i in range(k + 1):
+        for j in range(k + 1):
             
-            f[i,j]=pi_element(i, j, z)
+            f[i, j] = pi_element(i, j, z)
     return f
 
 
 def dis_parity_pi(k, a, alpha, opt_p):
-    f=0
-    x=opt_p[0]
-    y=opt_p[1]
-    r=opt_p[2]
-    phi=opt_p[3]
-    z=x+1.0j*y
-    if len(a)==1:
+    f = 0
+    x = opt_p[0]
+    y = opt_p[1]
+    r = opt_p[2]
+    phi = opt_p[3]
+    z = x + 1.0j * y
+    if len(a) == 1:
        
-        f=pi_matrix(k, z+alpha[0]* np.cosh(r)+np.exp(1.0j*phi)*np.conj(alpha[0])*np.sinh(r))
+        f = pi_matrix(k, z + alpha[0] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[0]) * np.sinh(r))
     else:
         for i in range(len(a)):
-            p=pi_matrix(k, z+alpha[i]*np.cosh(r)+np.exp(1.0j*phi)*np.conj(alpha[i])*np.sinh(r)   )
-            f=f+a[i]*p
-            #print(sp.linalg.ishermitian(p))
-
+            p = pi_matrix(k, z + alpha[i] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[i]) * np.sinh(r))
+            f = f + a[i] * p
+            # print(sp.linalg.ishermitian(p))
     
     return f
 
 
-def eig_pi(opt_p,k,a, alpha ):
+def eig_pi(opt_p, k, a, alpha):
     
-    f=0
-    if k==0:
-        f=dis_parity_pi(k, a, alpha, opt_p)[0][0]
+    f = 0
+    if k == 0:
+        f = dis_parity_pi(k, a, alpha, opt_p)[0][0]
         
     else:
-        f=np.linalg.eigvalsh(dis_parity_pi(k, a, alpha, opt_p)) #111
-        f=np.max(f)
-        #f=np.max(np.abs(f[0]))
-        #f=np.max(np.abs(f[0]))
-    return np.real(f)*(-1)  #!!!!!
+        f = np.linalg.eigvalsh(dis_parity_pi(k, a, alpha, opt_p))  # 111
+        f = np.max(f)
+        # f=np.max(np.abs(f[0]))
+        # f=np.max(np.abs(f[0]))
+    return np.real(f) * (-1)  #!!!!!
     
         
-def find_threshold(k,a, alpha)    :
+def find_threshold(k, a, alpha):
     
-    dmax=4
-    initial_guess =[rnd.uniform(-4,4),rnd.uniform(-4,4),rnd.uniform(0,2),rnd.uniform(0,np.pi/4)]
-    #initial_guess =[1,1,1]
-    bound=((-dmax,dmax),(-dmax,dmax),(0,10),(0,np.pi))
-    #result=sp.optimize.minimize(eig_pi,initial_guess, args=(k,a,alpha),method='L-BFGS-B', bounds=bound) #’Nelder-Mead’,‘L-BFGS-B’
-    #result=sp.optimize.minimize(eig_pi,initial_guess, args=(k,a,alpha),method='BFGS')
-    result=sp.optimize.minimize(eig_pi,initial_guess, args=(k,a,alpha),method='Nelder-Mead')#, bounds=bound) #’Nelder-Mead’,‘L-BFGS-B’
-    re_guess= result.x
-    result=sp.optimize.minimize(eig_pi,re_guess, args=(k,a,alpha),method='BFGS')
-    return (-1.0)*eig_pi(result.x,k,a,alpha)
+    dmax = 4
+    initial_guess = [rnd.uniform(-4, 4), rnd.uniform(-4, 4), rnd.uniform(0, 2), rnd.uniform(0, np.pi / 4)]
+    # initial_guess =[1,1,1]
+    bound = ((-dmax, dmax), (-dmax, dmax), (0, 10), (0, np.pi))
+    # result=sp.optimize.minimize(eig_pi,initial_guess, args=(k,a,alpha),method='L-BFGS-B', bounds=bound) #’Nelder-Mead’,‘L-BFGS-B’
+    # result=sp.optimize.minimize(eig_pi,initial_guess, args=(k,a,alpha),method='BFGS')
+    result = sp.optimize.minimize(eig_pi, initial_guess, args=(k, a, alpha), method='Nelder-Mead')  # , bounds=bound) #’Nelder-Mead’,‘L-BFGS-B’
+    re_guess = result.x
+    result = sp.optimize.minimize(eig_pi, re_guess, args=(k, a, alpha), method='BFGS')
+    return (-1.0) * eig_pi(result.x, k, a, alpha)
 
-def opt_dis(displacement, state,delta):
-    x=displacement[0]
-    y=displacement[1]
-    alpha=x+1.0j*y
-    witness=disp_parity(np.array([0.5,-0.5]), np.array([delta,-delta]))
-    witness- qt.displace(n_trunc, alpha)*witness* qt.displace(n_trunc, alpha).dag()  
-    return np.real((-1)*(state*witness).tr())
+
+def opt_dis(displacement, state, delta):
+    x = displacement[0]
+    y = displacement[1]
+    alpha = x + 1.0j * y
+    witness = disp_parity(np.array([0.5, -0.5]), np.array([delta, -delta]))
+    witness - qt.displace(n_trunc, alpha) * witness * qt.displace(n_trunc, alpha).dag()  
+    return np.real((-1) * (state * witness).tr())
+
     
-def opt_wit(state,delta):
-    dmax=5
-    initial_guess =[rnd.uniform(0,1),rnd.uniform(0,1)]
-    bound=((-dmax,dmax),(-dmax,dmax))
-    result=sp.optimize.minimize(opt_dis,initial_guess, args=(state,delta), method="L-BFGS-B", bounds=bound )  # delta is define as displacement +delta - delta, so 0.05d
-    #result=sp.optimize.minimize(opt_dis,initial_guess, args=(state,delta), method="BFGS") 
-    return [(-1.0)*opt_dis(result.x, state, delta),result.x]
-    
+def opt_wit(state, delta):
+    dmax = 5
+    initial_guess = [rnd.uniform(0, 1), rnd.uniform(0, 1)]
+    bound = ((-dmax, dmax), (-dmax, dmax))
+    result = sp.optimize.minimize(opt_dis, initial_guess, args=(state, delta), method="L-BFGS-B", bounds=bound)  # delta is define as displacement +delta - delta, so 0.05d
+    # result=sp.optimize.minimize(opt_dis,initial_guess, args=(state,delta), method="BFGS") 
+    return [(-1.0) * opt_dis(result.x, state, delta), result.x]
 
 ####################################################################################
 # 
@@ -211,19 +210,19 @@ def select_alpha_cat(psi, xvec):
     
     alpha = np.array(
         [
-            xvec[min_ind_x]+1.0j* xvec[min_ind_x],     # point I
-            xvec[max_ind_x],                           # point II
-            -1.0j*xvec[max_ind_y],                     # point III
-            -xvec[max_ind_x],                          # point IV
-            1.0j*xvec[max_ind_y],                      # point V
-            -1.0j*xvec[min_ind_y],                     # point VI
-            1.0j*xvec[min_ind_y],                      # point VII
+            xvec[min_ind_x] + 1.0j * xvec[min_ind_x],  # point I
+            xvec[max_ind_x],  # point II
+            -1.0j * xvec[max_ind_y],  # point III
+            -xvec[max_ind_x],  # point IV
+            1.0j * xvec[max_ind_y],  # point V
+            -1.0j * xvec[min_ind_y],  # point VI
+            1.0j * xvec[min_ind_y],  # point VII
         ]
     )
-    a = np.array([-1,1,1,1,1,-1,-1])
+    a = np.array([-1, 1, 1, 1, 1, -1, -1])
     a = a / np.linalg.norm(a, 1)
 
-    alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
+    alpha = alpha / np.sqrt(2)  # rescaling to match the definition of the Wigner function
 
     return alpha, a
 
@@ -232,31 +231,32 @@ def select_alpha_gkp(W, xvec):
     
     max_ind = np.unravel_index(W.argmax(), W.shape)
     min_ind = np.unravel_index(W.argmin(), W.shape)
-    max_ind_2 = W[:min_ind[0],min_ind[1]].argmax()    # get addtional row of gkp maxima
+    max_ind_2 = W[:min_ind[0], min_ind[1]].argmax()  # get addtional row of gkp maxima
 
     alpha = np.array(
         [
-            (xvec[min_ind[1]] - 1.0j * xvec[max_ind[1]]),    # point I
-            (xvec[max_ind[0]] + 1.0j * xvec[max_ind[1]]),    # point II
-            (-xvec[min_ind[1]] - 1.0j * xvec[min_ind[0]]),   # point III
-            (-xvec[min_ind[1]] - 1.0j * xvec[max_ind[1]]),   # point IV
-            (-xvec[min_ind[1]] + 1.0j * xvec[min_ind[0]]),   # point V
-            #(-xvec[min_ind[1]] + 1.0j * xvec[max_ind_2]),    # point VI
-            #(-xvec[min_ind[1]] - 1.0j * xvec[max_ind_2]),    # point VII
+            (xvec[min_ind[1]] - 1.0j * xvec[max_ind[1]]),  # point I
+            (xvec[max_ind[0]] + 1.0j * xvec[max_ind[1]]),  # point II
+            (-xvec[min_ind[1]] - 1.0j * xvec[min_ind[0]]),  # point III
+            (-xvec[min_ind[1]] - 1.0j * xvec[max_ind[1]]),  # point IV
+            (-xvec[min_ind[1]] + 1.0j * xvec[min_ind[0]]),  # point V
+            # (-xvec[min_ind[1]] + 1.0j * xvec[max_ind_2]),    # point VI
+            # (-xvec[min_ind[1]] - 1.0j * xvec[max_ind_2]),    # point VII
         ]
     )
-    a = np.array([1,1,-1,1,-1])
-    #a = np.array([1,1,-1,1,-1,1,1])
+    a = np.array([1, 1, -1, 1, -1])
+    # a = np.array([1,1,-1,1,-1,1,1])
     a = a / np.linalg.norm(a, 1)
 
-    alpha = alpha/np.sqrt(2)  # rescaling to match the definition of the Wigner function
+    alpha = alpha / np.sqrt(2)  # rescaling to match the definition of the Wigner function
 
     return alpha, a
 
 
 def wigner_x_axis_fock(n, x):
     """Wigner function W_n(x,0) (up to constant factor, chosen to align with qutip default). """
-    return (1/np.pi) * (-1)**n * np.exp(-x**2) * sp.special.eval_laguerre(n, 2*x**2)
+    return (1 / np.pi) * (-1) ** n * np.exp(-x ** 2) * sp.special.eval_laguerre(n, 2 * x ** 2)
+
 
 def find_positive_root_wigner(n, x_max=5.0, num_points=10000):
     """
@@ -269,11 +269,12 @@ def find_positive_root_wigner(n, x_max=5.0, num_points=10000):
     for i in range(len(xs) - 1):
         if ys[i] == 0:
             return xs[i]
-        if ys[i] * ys[i+1] < 0:
+        if ys[i] * ys[i + 1] < 0:
             # Root bracket found
-            return sp.optimize.brentq(lambda x: wigner_x_axis_fock(n, x), xs[i], xs[i+1])
+            return sp.optimize.brentq(lambda x: wigner_x_axis_fock(n, x), xs[i], xs[i + 1])
 
     raise ValueError("No root found in the specified range. Increase x_max.")
+
 
 def find_extrema_wigner(n, x_max=5.0, num_points=20000):
     """
@@ -292,41 +293,43 @@ def find_extrema_wigner(n, x_max=5.0, num_points=20000):
     maxima = []
     minima = []
 
-    for i in range(1, len(xs)-1):
+    for i in range(1, len(xs) - 1):
         # sign change in derivative
-        if dy[i-1] > 0 and dy[i] < 0:
+        if dy[i - 1] > 0 and dy[i] < 0:
             maxima.append((xs[i], ys[i]))
-        elif dy[i-1] < 0 and dy[i] > 0:
+        elif dy[i - 1] < 0 and dy[i] > 0:
             minima.append((xs[i], ys[i]))
 
     return np.array(maxima), np.array(minima)
+
 
 def select_alpha_fock(n, xvec, n_points=20000):
 
     alpha = [0]
 
-    if n_points < np.max(xvec)/(xvec[1]-xvec[0]):
-        n_points = int( np.max(xvec)/(xvec[1]-xvec[0]) + 0.5)
+    if n_points < np.max(xvec) / (xvec[1] - xvec[0]):
+        n_points = int(np.max(xvec) / (xvec[1] - xvec[0]) + 0.5)
 
     maxima, minima = find_extrema_wigner(n=n, x_max=np.max(xvec), num_points=n_points)
 
     for i in range(len(maxima)):
-        alpha.append(maxima[i,0])
+        alpha.append(maxima[i, 0])
     
     for i in range(len(minima)):
-        alpha.append(minima[i,0])
+        alpha.append(minima[i, 0])
 
     alpha.sort()
     alpha = np.array(alpha) / np.sqrt(2)
 
-    if n%2 == 0:
-        a = [(-1)**i for i in range(n+1)]
+    if n % 2 == 0:
+        a = [(-1) ** i for i in range(n + 1)]
     else:
-        a = [(-1)**i for i in range(1,n+2)]
+        a = [(-1) ** i for i in range(1, n + 2)]
 
     a = np.array(a) / np.linalg.norm(a, 1)
 
     return alpha, a
+
 
 def phase_displacement(n_points, alpha_radii, a):
 
@@ -338,11 +341,11 @@ def phase_displacement(n_points, alpha_radii, a):
         alpha_new.append(alpha_radii[r_index])
         a_new.append(a[r_index])
 
-        if alpha_radii[r_index]<0.001: continue #skip central extremum
+        if alpha_radii[r_index] < 0.001: continue  # skip central extremum
 
         for i in range(1, n_points):
 
-            alpha_new.append(alpha_radii[r_index]*np.exp(2.0j*np.pi*i/n_points))
+            alpha_new.append(alpha_radii[r_index] * np.exp(2.0j * np.pi * i / n_points))
             a_new.append(a[r_index])
 
     alpha_new = np.array(alpha_new)
@@ -350,19 +353,19 @@ def phase_displacement(n_points, alpha_radii, a):
 
     return alpha_new, a_new
 
-
 ####################################################################################
 # 
 #  Add some useful testing and plotting functions
 # 
 # ##################################################################################
 
+
 def test_point_selection(W, alpha, xvec):
     
     # inverse indexing of Wigner function to get the correct coordinates of the selected points!!!
     plt.figure()
-    plt.plot(xvec, W[W.shape[0]//2, :], label="Wigner function along x-axis")
-    #plt.plot(xvec, W[:, W.shape[1]//2], label="Wigner function along y-axis")
+    plt.plot(xvec, W[W.shape[0] // 2,:], label="Wigner function along x-axis")
+    # plt.plot(xvec, W[:, W.shape[1]//2], label="Wigner function along y-axis")
     plt.legend()
     plt.show()
     
@@ -370,15 +373,15 @@ def test_point_selection(W, alpha, xvec):
 
     nrm = mpl.colors.Normalize(-W.max(), W.max())
     fig, ax = plt.subplots(1, 1, figsize=(5, 4))
-    plt_wigner  = ax.contourf(xvec, xvec, W, 100, cmap=cm.RdBu, norm=nrm)
+    plt_wigner = ax.contourf(xvec, xvec, W, 100, cmap=cm.RdBu, norm=nrm)
 
     for i in range(len(alpha)):
         x = alpha[i].real
         y = alpha[i].imag
         ax.scatter(x, y, color="k", marker="x", s=100)
-        ax.annotate(str(i+1), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
-        #ax.annotate("{0:.2f}".format(W[indices[i][0], indices[i][1]]), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
-        #ax.annotate("{0:.2f}".format(a[i]), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
+        ax.annotate(str(i + 1), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
+        # ax.annotate("{0:.2f}".format(W[indices[i][0], indices[i][1]]), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
+        # ax.annotate("{0:.2f}".format(a[i]), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
         
     ax.set_title("Theoretical Wigner Function")
     fig.colorbar(plt_wigner, ax=ax)
@@ -387,6 +390,7 @@ def test_point_selection(W, alpha, xvec):
     plt.show()
     
     return
+
 
 def plot_point_selection(W, alpha, xvec):
     
@@ -394,15 +398,15 @@ def plot_point_selection(W, alpha, xvec):
 
     nrm = mpl.colors.Normalize(-W.max(), W.max())
     fig, ax = plt.subplots(1, 1, figsize=(5, 4))
-    plt_wigner  = ax.contourf(xvec, xvec, W, 100, cmap=cm.RdBu, norm=nrm)
+    plt_wigner = ax.contourf(xvec, xvec, W, 100, cmap=cm.RdBu, norm=nrm)
 
     for i in range(len(alpha)):
         x = alpha[i].real
         y = alpha[i].imag
         ax.scatter(x, y, color="k", marker="x", s=100)
-        ax.annotate(str(i+1), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
-        #ax.annotate("{0:.2f}".format(W[indices[i][0], indices[i][1]]), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
-        #ax.annotate("{0:.2f}".format(a[i]), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
+        ax.annotate(str(i + 1), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
+        # ax.annotate("{0:.2f}".format(W[indices[i][0], indices[i][1]]), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
+        # ax.annotate("{0:.2f}".format(a[i]), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
         
     ax.set_title("Theoretical Wigner Function")
     fig.colorbar(plt_wigner, ax=ax)
@@ -412,10 +416,11 @@ def plot_point_selection(W, alpha, xvec):
     
     return
 
-def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples = 500):
+
+def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples=500):
 
     # run batch evaluation of thresholds for randomly displaced points
-    grid_spacing = xvec[1]-xvec[0]
+    grid_spacing = xvec[1] - xvec[0]
     phase_space_limit = xvec[-1]
     r_displacement = np.random.normal(0, grid_spacing, size=(n_samples, len(alpha)))
     phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, len(alpha)))
@@ -433,10 +438,10 @@ def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples = 500):
     # plot results for single check
 
     plt.figure()
-    plt.plot(phase_space_limit,  phase_space_limit,  marker='.', color='white')
-    plt.plot(-phase_space_limit,  -phase_space_limit,  marker='.', color='white')
+    plt.plot(phase_space_limit, phase_space_limit, marker='.', color='white')
+    plt.plot(-phase_space_limit, -phase_space_limit, marker='.', color='white')
     for i in range(len(alpha)):
-        plt.scatter(displaced_alpha_list[:,i].real, displaced_alpha_list[:,i].imag, c=witness_measurements, cmap="viridis")
+        plt.scatter(displaced_alpha_list[:, i].real, displaced_alpha_list[:, i].imag, c=witness_measurements, cmap="viridis")
     plt.colorbar(label=r"$|\mathrm{Tr}[\psi W]|$")
     plt.xlabel(r"Re($\alpha$)")
     plt.ylabel(r"Im($\alpha$)")
@@ -447,9 +452,9 @@ def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples = 500):
     plt.figure()
     plt.scatter(total_displacement, witness_measurements, marker="o")
     for i in range(2, len(thresholds)):
-        plt.fill_between(x=[0, np.max(total_displacement)], 
-                         y1=[thresholds[i-1], thresholds[i-1]], 
-                         y2=[thresholds[i], thresholds[i]], 
+        plt.fill_between(x=[0, np.max(total_displacement)],
+                         y1=[thresholds[i - 1], thresholds[i - 1]],
+                         y2=[thresholds[i], thresholds[i]],
                          alpha=0.2, label=f"k={i}")
         # plt.axhline(y=thresholds[i], color="black", linestyle="--")
     plt.xlabel(r"$\sum_{\alpha}|\alpha - \alpha_i|$")
@@ -458,17 +463,17 @@ def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples = 500):
     plt.legend()
     plt.show()
 
-
 ####################################################################################
 # 
 #  Add some useful run and data handling functions
 # 
 # ##################################################################################
 
+
 def compute_thresholds(alpha, a, k_min=0, k_max=3, n_runs=100, output=True):
     
     threshold_k = []
-    for k in range(k_min, k_max+1):
+    for k in range(k_min, k_max + 1):
         temp_threshold_1 = 0
         for rep in range(n_runs):
             temp_threshold_2 = find_threshold(k, a, alpha)
@@ -492,7 +497,7 @@ def compute_stellar_rank(alpha, a, psi, n_runs=100, k_max=6):
     stellar_rank = 0
     threshold_k = []
     
-    for k in range(0, k_max+1):
+    for k in range(0, k_max + 1):
         temp_threshold_1 = 0
         for rep in range(n_runs):
             temp_threshold_2 = find_threshold(k, a, alpha)
@@ -501,7 +506,7 @@ def compute_stellar_rank(alpha, a, psi, n_runs=100, k_max=6):
         print("k = {}, threshold = {}".format(k, temp_threshold_1))
         threshold_k.append(temp_threshold_1)
 
-        if measure<temp_threshold_1:
+        if measure < temp_threshold_1:
             stellar_rank = k
             break
     
@@ -516,7 +521,7 @@ def evaluate_stellar_rank(alpha, a, thresholds, k, psi):
     
     stellar_rank = 0
     for i in range(len(k)):
-        if measure<thresholds[i]:
+        if measure < thresholds[i]:
             stellar_rank = k[i]
             break
     
@@ -529,7 +534,7 @@ def save_thresholds(file, alpha, a, thresholds, k_min=0, k_max=3):
         "alpha": alpha,
         "weights": a,
         "thresholds": thresholds,
-        "k": np.arange(k_min, k_max+1)
+        "k": np.arange(k_min, k_max + 1)
     }
 
     np.savez(file, **data_dict)
@@ -569,14 +574,12 @@ def measure_witness(psi, alpha, a, n_samples=50, sigma=0.01):
 # some testing code for the point selection, not to be included in the final version
 n_trunc = 32
 
-#rho = fock_1(n_trunc)
+# rho = fock_1(n_trunc)
 #
-#phase_space_limit = 3
-#n_points = 1000
-#xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
-#W_exp = qt.wigner(rho, xvec, xvec)
+# phase_space_limit = 3
+# n_points = 1000
+# xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+# W_exp = qt.wigner(rho, xvec, xvec)
 #
-#test_point_selection(W_exp, select_alpha_fock(rho, xvec, 1), xvec)
-
-
+# test_point_selection(W_exp, select_alpha_fock(rho, xvec, 1), xvec)
 
