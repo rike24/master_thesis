@@ -1,0 +1,54 @@
+import os
+import numpy as np
+import qutip as qt
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+
+from matplotlib import cm
+from itertools import combinations
+from stellar_witness import *
+
+# set parameters for hilbertspace and complex coordinate definition
+n_trunc = 32    # even dimension
+g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
+
+# set output directory
+cwd = os.getcwd()
+out_dir = os.path.join(cwd, "data", "measure", "fock")
+if not os.path.exists(out_dir):
+    os.makedirs(out_dir)
+
+# define phase space grid sample
+phase_space_limit = 3.7
+precision = 6 / 1000 # to be consistent with
+n_points = int(phase_space_limit/precision + 0.5)
+xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+
+# set state to analyze
+n_fock = 7
+psi = qt.fock_dm(n_trunc, n_fock)
+W = qt.wigner(psi, xvec, xvec)
+alpha_radii, a_radii = select_alpha_fock(xvec=xvec, n=n_fock)
+state_name = "fock" + str(n_fock)
+
+
+# do random displacement of phase for radii
+n_phase = 3
+filename = "thresholds_" + state_name + "_random_" + str(n_phase) + ".npz"
+print("--- analyzing points for random phases {0} ---".format(n_phase))
+
+alpha, a = random_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a=a_radii)
+
+plot_point_selection(W, alpha, xvec)
+
+thresholds = compute_thresholds(alpha, a, k_max=1, n_attempts=200)
+print("writing thresholds to ", filename)
+save_thresholds(os.path.join(out_dir, filename), 
+            alpha, 
+            a, 
+            thresholds, 
+            k_min=0, 
+            k_max=len(thresholds)-1)
+
+print()
+
