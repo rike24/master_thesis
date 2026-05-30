@@ -158,20 +158,59 @@ def eig_pi(opt_p, k, a, alpha):
         # f=np.max(np.abs(f[0]))
         # f=np.max(np.abs(f[0]))
     return np.real(f) * (-1)  #!!!!!
-    
-        
-def find_threshold(k, a, alpha):
-    
-    dmax = 4
-    initial_guess = [rnd.uniform(-4, 4), rnd.uniform(-4, 4), rnd.uniform(0, 2), rnd.uniform(0, np.pi / 4)]
-    # initial_guess =[1,1,1]
-    bound = ((-dmax, dmax), (-dmax, dmax), (0, 10), (0, np.pi))
-    # result=sp.optimize.minimize(eig_pi,initial_guess, args=(k,a,alpha),method='L-BFGS-B', bounds=bound) #’Nelder-Mead’,‘L-BFGS-B’
-    # result=sp.optimize.minimize(eig_pi,initial_guess, args=(k,a,alpha),method='BFGS')
-    result = sp.optimize.minimize(eig_pi, initial_guess, args=(k, a, alpha), method='Nelder-Mead')  # , bounds=bound) #’Nelder-Mead’,‘L-BFGS-B’
-    re_guess = result.x
-    result = sp.optimize.minimize(eig_pi, re_guess, args=(k, a, alpha), method='BFGS')
-    return (-1.0) * eig_pi(result.x, k, a, alpha)
+
+
+def find_threshold(k, a, alpha, n_attempts=10):
+
+    best_threshold = None
+
+    for _ in range(n_attempts):
+
+        try:
+            initial_guess = [
+                rnd.uniform(-4, 4),
+                rnd.uniform(-4, 4),
+                rnd.uniform(0, 2),
+                rnd.uniform(0, np.pi / 4)
+            ]
+
+            result1 = sp.optimize.minimize(
+                eig_pi,
+                initial_guess,
+                args=(k, a, alpha),
+                method='Nelder-Mead'
+            )
+
+            if not np.all(np.isfinite(result1.x)):
+                continue
+
+            result2 = sp.optimize.minimize(
+                eig_pi,
+                result1.x,
+                args=(k, a, alpha),
+                method='BFGS'
+            )
+
+            if not np.all(np.isfinite(result2.x)):
+                continue
+
+            threshold = -eig_pi(result2.x, k, a, alpha)
+
+            if not np.isfinite(threshold):
+                continue
+
+            if best_threshold is None or threshold > best_threshold:
+                best_threshold = threshold
+
+        except Exception:
+            continue
+
+    if best_threshold is None:
+        raise RuntimeError(
+            f"No successful optimization found for k={k}, a={a}, alpha={alpha}"
+        )
+
+    return best_threshold
 
 
 def opt_dis(displacement, state, delta):
@@ -497,19 +536,24 @@ def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples=500):
 # ##################################################################################
 
 
-def compute_thresholds(alpha, a, k_min=0, k_max=3, n_attempts=100, output=True):
-    
+def compute_thresholds(alpha, a, k_min=0, k_max=3, output=True):
+
     threshold_k = []
+
     for k in range(k_min, k_max + 1):
-        temp_threshold_1 = 0
-        for _ in range(n_attempts):
-            temp_threshold_2 = find_threshold(k, a, alpha)
-            if temp_threshold_1 < temp_threshold_2:
-                temp_threshold_1 = temp_threshold_2
+
+        threshold = find_threshold(
+            k,
+            a,
+            alpha,
+            n_attempts=100
+        )
+
         if output:
-            print("k = {}, threshold = {}".format(k, temp_threshold_1))
-        threshold_k.append(temp_threshold_1)
-    
+            print(f"k = {k}, threshold = {threshold}")
+
+        threshold_k.append(threshold)
+
     return threshold_k
 
 
