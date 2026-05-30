@@ -354,6 +354,32 @@ def phase_displacement(n_points, alpha_radii, a):
 
     return alpha, a_new
 
+
+def random_phase_displacement(n_points, alpha_radii, a):
+
+    alpha = []
+    a_new = []
+    random_phases = np.random.rand(len(alpha_radii), n_points) * 2.0 * np.pi
+
+    for r_index in range(len(alpha_radii)):
+
+        if alpha_radii[r_index]<0.001: 
+
+            alpha.append(alpha_radii[r_index])
+            a_new.append(a[r_index])
+            continue #skip central extremum
+
+        for i in range(n_points):
+
+            alpha.append(alpha_radii[r_index]*np.exp(1j * random_phases[r_index, i]))
+            a_new.append(a[r_index])
+
+    alpha = np.array(alpha)
+    a_new = np.array(a_new)
+    a_new = a_new / np.linalg.norm(a_new, 1)
+
+    return alpha, a_new
+
 ####################################################################################
 # 
 #  Add some useful testing and plotting functions
