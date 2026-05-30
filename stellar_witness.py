@@ -536,7 +536,7 @@ def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples=500):
 # ##################################################################################
 
 
-def compute_thresholds(alpha, a, k_min=0, k_max=3, output=True):
+def compute_thresholds(alpha, a, k_min=0, k_max=3,n_attempts=100, output=True):
 
     threshold_k = []
 
@@ -546,7 +546,7 @@ def compute_thresholds(alpha, a, k_min=0, k_max=3, output=True):
             k,
             a,
             alpha,
-            n_attempts=100
+            n_attempts
         )
 
         if output:
