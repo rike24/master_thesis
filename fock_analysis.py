@@ -33,22 +33,23 @@ state_name = "fock" + str(n_fock)
 
 
 # do random displacement of phase for radii
-n_phase = 3
-filename = "thresholds_" + state_name + "_random_" + str(n_phase) + ".npz"
-print("--- analyzing points for random phases {0} ---".format(n_phase))
+for n_phase in range(1, 5):
 
-alpha, a = random_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a=a_radii)
+    filename = "thresholds_" + state_name + "_random_" + str(n_phase) + ".npz"
+    print("--- analyzing points for random phases {0} ---".format(n_phase))
 
-plot_point_selection(W, alpha, xvec)
+    alpha, a = random_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a=a_radii)
 
-thresholds = compute_thresholds(alpha, a, k_max=1, n_attempts=200)
-print("writing thresholds to ", filename)
-save_thresholds(os.path.join(out_dir, filename), 
-            alpha, 
-            a, 
-            thresholds, 
-            k_min=0, 
-            k_max=len(thresholds)-1)
+    #plot_point_selection(W, alpha, xvec)
 
-print()
+    thresholds = compute_thresholds(alpha, a, k_max=n_fock, n_attempts=200)
+    print("writing thresholds to ", filename)
+    save_thresholds(os.path.join(out_dir, filename), 
+                alpha, 
+                a, 
+                thresholds, 
+                k_min=0, 
+                k_max=len(thresholds)-1)
+
+    print()
 
