@@ -497,12 +497,12 @@ def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples=500):
 # ##################################################################################
 
 
-def compute_thresholds(alpha, a, k_min=0, k_max=3, n_runs=100, output=True):
+def compute_thresholds(alpha, a, k_min=0, k_max=3, n_attempts=100, output=True):
     
     threshold_k = []
     for k in range(k_min, k_max + 1):
         temp_threshold_1 = 0
-        for rep in range(n_runs):
+        for _ in range(n_attempts):
             temp_threshold_2 = find_threshold(k, a, alpha)
             if temp_threshold_1 < temp_threshold_2:
                 temp_threshold_1 = temp_threshold_2
@@ -513,7 +513,7 @@ def compute_thresholds(alpha, a, k_min=0, k_max=3, n_runs=100, output=True):
     return threshold_k
 
 
-def compute_stellar_rank(alpha, a, psi, n_runs=100, k_max=6):
+def compute_stellar_rank(alpha, a, psi, n_attempts=100, k_max=6):
     
     n_trunc = np.shape(psi)[0]
     witness = disp_parity(a, alpha, n_trunc)
@@ -526,7 +526,7 @@ def compute_stellar_rank(alpha, a, psi, n_runs=100, k_max=6):
     
     for k in range(0, k_max + 1):
         temp_threshold_1 = 0
-        for rep in range(n_runs):
+        for _ in range(n_attempts):
             temp_threshold_2 = find_threshold(k, a, alpha)
             if temp_threshold_1 < temp_threshold_2:
                 temp_threshold_1 = temp_threshold_2
