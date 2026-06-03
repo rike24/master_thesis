@@ -214,11 +214,13 @@ def find_threshold(k, a, alpha, n_attempts=10):
 
 
 def opt_dis(displacement, state, delta):
+    
+    n_truncate = np.shape(state)[0]
     x = displacement[0]
     y = displacement[1]
     alpha = x + 1.0j * y
     witness = disp_parity(np.array([0.5, -0.5]), np.array([delta, -delta]))
-    witness - qt.displace(n_trunc, alpha) * witness * qt.displace(n_trunc, alpha).dag()  
+    witness - qt.displace(n_truncate, alpha) * witness * qt.displace(n_truncate, alpha).dag()  
     return np.real((-1) * (state * witness).tr())
 
     
@@ -486,6 +488,7 @@ def plot_point_selection(W, alpha, xvec):
 def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples=500):
 
     # run batch evaluation of thresholds for randomly displaced points
+    n_truncate = np.shape(psi)[0]
     grid_spacing = xvec[1] - xvec[0]
     phase_space_limit = xvec[-1]
     r_displacement = np.random.normal(0, grid_spacing, size=(n_samples, len(alpha)))
@@ -496,7 +499,7 @@ def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples=500):
     witness_measurements = []
     for i in range(n_samples):
 
-        witness = disp_parity(a, displaced_alpha_list[i], n_trunc)
+        witness = disp_parity(a, displaced_alpha_list[i], n_truncate)
         witness_measurements.append(np.abs((psi * witness).tr()))
 
     np.array(witness_measurements)
@@ -559,8 +562,8 @@ def compute_thresholds(alpha, a, k_min=0, k_max=3,n_attempts=100, output=True):
 
 def compute_stellar_rank(alpha, a, psi, n_attempts=100, k_max=6):
     
-    n_trunc = np.shape(psi)[0]
-    witness = disp_parity(a, alpha, n_trunc)
+    n_truncate = np.shape(psi)[0]
+    witness = disp_parity(a, alpha, n_truncate)
     measure = np.abs((psi * witness).tr())
     print("Tr[psi W] = ", measure)
     print()
@@ -586,8 +589,8 @@ def compute_stellar_rank(alpha, a, psi, n_attempts=100, k_max=6):
 
 def evaluate_stellar_rank(alpha, a, thresholds, k, psi):
     
-    n_trunc = np.shape(psi)[0]
-    witness = disp_parity(a, alpha, n_trunc)
+    n_truncate = np.shape(psi)[0]
+    witness = disp_parity(a, alpha, n_truncate)
     measure = np.abs((psi * witness).tr())
     
     stellar_rank = 0
@@ -626,6 +629,7 @@ def open_thresholds(file):
 
 def measure_witness(psi, alpha, a, n_samples=50, sigma=0.01):
 
+    n_truncate = np.shape(psi)[0]
     r_displacement = np.random.normal(0, sigma, size=(n_samples, len(alpha)))
     phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, len(alpha)))
     random_displacement = r_displacement * np.exp(1j * phi_displacement)
@@ -634,7 +638,7 @@ def measure_witness(psi, alpha, a, n_samples=50, sigma=0.01):
     witness_measurements = []
     for i in range(n_samples):
 
-        witness = disp_parity(a, displaced_alpha[i], n_trunc)
+        witness = disp_parity(a, displaced_alpha[i], n_truncate)
         witness_measurements.append(np.abs((psi * witness).tr()))
 
     witness_measurements = np.array(witness_measurements)
@@ -643,7 +647,7 @@ def measure_witness(psi, alpha, a, n_samples=50, sigma=0.01):
 
 
 # some testing code for the point selection, not to be included in the final version
-n_trunc = 32
+#n_trunc = 32
 
 # rho = fock_1(n_trunc)
 #
