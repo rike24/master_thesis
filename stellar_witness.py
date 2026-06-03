@@ -421,6 +421,27 @@ def random_phase_displacement(n_points, alpha_radii, a):
 
     return alpha, a_new
 
+
+def select_alpha_binomial(W, xvec):
+    
+    min_ind = np.unravel_index(W.argmin(), W.shape)
+    max_ind = np.unravel_index(W.argmax(), W.shape)
+    
+    alpha = np.array([
+        ( xvec[max_ind[0]] + 1.0j* xvec[max_ind[1]]),
+        (-xvec[min_ind[0]] - 1.0j* xvec[min_ind[1]]),
+        (-xvec[min_ind[0]] + 1.0j* xvec[min_ind[1]]), 
+        ( xvec[min_ind[0]] + 1.0j* xvec[min_ind[1]]),  
+        ( xvec[min_ind[0]] - 1.0j* xvec[min_ind[1]])])
+    
+    a = np.array([1,-1,-1,-1,-1])
+    a = a / np.linalg.norm(a, 1)
+
+    alpha = alpha / np.sqrt(2)  # rescaling to match the definition of the Wigner function
+    
+    return alpha, a
+
+
 ####################################################################################
 # 
 #  Add some useful testing and plotting functions
