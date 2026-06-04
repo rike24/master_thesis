@@ -286,7 +286,7 @@ def select_alpha_gkp(W, xvec):
             # (-xvec[min_ind[1]] - 1.0j * xvec[max_ind_2]),    # point VIII
         ]
     )
-    a = np.array([1, 1, -1, 1, -1])
+    a = np.array([1, 1, -1, 1, -1, -1])
     # a = np.array([1,1,-1,1,-1,1,1])
     a = a / np.linalg.norm(a, 1)
 
