@@ -276,16 +276,17 @@ def select_alpha_gkp(W, xvec):
 
     alpha = np.array(
         [
-            (xvec[min_ind[1]] - 1.0j * xvec[max_ind[1]]),  # point I
+            (-xvec[min_ind[1]] - 1.0j * xvec[max_ind[1]]),  # point I
             (xvec[max_ind[0]] + 1.0j * xvec[max_ind[1]]),  # point II
-            (-xvec[min_ind[1]] - 1.0j * xvec[min_ind[0]]),  # point III
-            (-xvec[min_ind[1]] - 1.0j * xvec[max_ind[1]]),  # point IV
-            (-xvec[min_ind[1]] + 1.0j * xvec[min_ind[0]]),  # point V
-            # (-xvec[min_ind[1]] + 1.0j * xvec[max_ind_2]),    # point VI
-            # (-xvec[min_ind[1]] - 1.0j * xvec[max_ind_2]),    # point VII
+            (-xvec[len(xvec)-min_ind[1]] - 1.0j * xvec[min_ind[0]]),  # point III
+            (xvec[min_ind[1]] - 1.0j * xvec[max_ind[1]]),  # point IV
+            (-xvec[len(xvec)-min_ind[1]] + 1.0j * xvec[min_ind[0]]),  # point V
+            (-xvec[min_ind[1]] - 1.0j * xvec[min_ind[0]]),  # point VI
+            # (-xvec[min_ind[1]] + 1.0j * xvec[max_ind_2]),    # point VII
+            # (-xvec[min_ind[1]] - 1.0j * xvec[max_ind_2]),    # point VIII
         ]
     )
-    a = np.array([1, 1, -1, 1, -1])
+    a = np.array([1, 1, -1, 1, -1, -1])
     # a = np.array([1,1,-1,1,-1,1,1])
     a = a / np.linalg.norm(a, 1)
 
@@ -420,6 +421,27 @@ def random_phase_displacement(n_points, alpha_radii, a):
     a_new = a_new / np.linalg.norm(a_new, 1)
 
     return alpha, a_new
+
+
+def select_alpha_binomial(W, xvec):
+    
+    min_ind = np.unravel_index(W.argmin(), W.shape)
+    max_ind = np.unravel_index(W.argmax(), W.shape)
+    
+    alpha = np.array([
+        ( xvec[max_ind[0]] + 1.0j* xvec[max_ind[1]]),
+        (-xvec[min_ind[0]] - 1.0j* xvec[min_ind[1]]),
+        (-xvec[min_ind[0]] + 1.0j* xvec[min_ind[1]]), 
+        ( xvec[min_ind[0]] + 1.0j* xvec[min_ind[1]]),  
+        ( xvec[min_ind[0]] - 1.0j* xvec[min_ind[1]])])
+    
+    a = np.array([1,-1,-1,-1,-1])
+    a = a / np.linalg.norm(a, 1)
+
+    alpha = alpha / np.sqrt(2)  # rescaling to match the definition of the Wigner function
+    
+    return alpha, a
+
 
 ####################################################################################
 # 
@@ -647,14 +669,16 @@ def measure_witness(psi, alpha, a, n_samples=50, sigma=0.01):
 
 
 # some testing code for the point selection, not to be included in the final version
-#n_trunc = 32
+n_trunc = 32
+cwd     = os.getcwd()
+in_dir  = os.path.join(cwd, "data")
+rho_gkp = qt.Qobj(np.load(os.path.join(in_dir, "rho_reconstructed_GKP.npy"), allow_pickle=True))
+rho_gkp = GKP(mu=0,  Delta=0.35, n_max=15, n_truncate=n_trunc)
 
-# rho = fock_1(n_trunc)
-#
-# phase_space_limit = 3
-# n_points = 1000
-# xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
-# W_exp = qt.wigner(rho, xvec, xvec)
-#
-# test_point_selection(W_exp, select_alpha_fock(rho, xvec, 1), xvec)
+phase_space_limit = 3
+n_points = 1000
+xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+W_exp = qt.wigner(rho_gkp, xvec, xvec)
+alpha, _ = select_alpha_gkp(W_exp, xvec)
+plot_point_selection(W_exp, alpha, xvec)
 
