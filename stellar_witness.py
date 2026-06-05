@@ -271,23 +271,19 @@ def select_alpha_cat(psi, xvec):
 def select_alpha_gkp(W, xvec):
     
     max_ind = np.unravel_index(W.argmax(), W.shape)
-    min_ind = np.unravel_index(W.argmin(), W.shape)
-    max_ind_2 = W[:min_ind[0], min_ind[1]].argmax()  # get addtional row of gkp maxima
+    min_ind = np.unravel_index(W[0:max_ind[0], 0:max_ind[1]].argmin(), W[0:max_ind[0], 0:max_ind[1]].shape)
 
     alpha = np.array(
         [
-            (-xvec[min_ind[1]] - 1.0j * xvec[max_ind[1]]),  # point I
-            (xvec[max_ind[0]] + 1.0j * xvec[max_ind[1]]),  # point II
-            (-xvec[len(xvec)-min_ind[1]] - 1.0j * xvec[min_ind[0]]),  # point III
-            (xvec[min_ind[1]] - 1.0j * xvec[max_ind[1]]),  # point IV
-            (-xvec[len(xvec)-min_ind[1]] + 1.0j * xvec[min_ind[0]]),  # point V
-            (-xvec[min_ind[1]] - 1.0j * xvec[min_ind[0]]),  # point VI
-            # (-xvec[min_ind[1]] + 1.0j * xvec[max_ind_2]),    # point VII
-            # (-xvec[min_ind[1]] - 1.0j * xvec[max_ind_2]),    # point VIII
+            ( xvec[min_ind[1]] + 1.0j * xvec[max_ind[0]]),  # point I
+            ( xvec[max_ind[1]] + 1.0j * xvec[max_ind[0]]),  # point II
+            (-xvec[min_ind[1]] - 1.0j * xvec[min_ind[0]]),  # point III
+            (-xvec[min_ind[1]] + 1.0j * xvec[max_ind[0]]),  # point IV
+            (-xvec[min_ind[1]] + 1.0j * xvec[min_ind[0]]),  # point V
+            ( xvec[min_ind[1]] - 1.0j * xvec[min_ind[0]]),  # point VI
         ]
     )
     a = np.array([1, 1, -1, 1, -1, -1])
-    # a = np.array([1,1,-1,1,-1,1,1])
     a = a / np.linalg.norm(a, 1)
 
     alpha = alpha / np.sqrt(2)  # rescaling to match the definition of the Wigner function
@@ -681,4 +677,5 @@ xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 W_exp = qt.wigner(rho_gkp, xvec, xvec)
 alpha, _ = select_alpha_gkp(W_exp, xvec)
 plot_point_selection(W_exp, alpha, xvec)
+#plot_point_selection(W_exp[0:len(xvec)//2, 0:len(xvec)//2], np.array([0, 1j, 1+1j]), xvec[0:len(xvec)//2])
 
