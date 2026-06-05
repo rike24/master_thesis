@@ -40,7 +40,7 @@ alpha_cat, a_cat = select_alpha_cat(psi_cat, xvec)
 alpha_bin, a_bin = select_alpha_binomial(W_bin, xvec)
 
 # decide on small scale subset of points for descent witness
-indices_gkp = [1,2,3]
+indices_gkp = [0,1,2,3,4]
 indices_cat = [0,1,2,3,4]
 indices_bin = [0,1,2,3,4]
 
