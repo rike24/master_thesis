@@ -49,8 +49,8 @@ reduced_alpha_cat = alpha_cat[indices_cat]
 reduced_alpha_bin = alpha_bin[indices_bin]
 
 reduced_a_gkp = a_gkp[indices_gkp]
-reduced_a_cat = a_gkp[indices_cat]
-reduced_a_bin = a_gkp[indices_bin]
+reduced_a_cat = a_cat[indices_cat]
+reduced_a_bin = a_bin[indices_bin]
 
 reduced_a_gkp = np.array(reduced_a_gkp) / np.linalg.norm(reduced_a_gkp, 1)
 reduced_a_cat = np.array(reduced_a_cat) / np.linalg.norm(reduced_a_cat, 1)
@@ -62,7 +62,7 @@ filename_cat = "thresholds_cat_12345.npz"
 filename_bin = "thresholds_bin_12345.npz"
 
 print("--- analyzing points for gkp ---")
-plot_point_selection(W_gkp, reduced_alpha_gkp, xvec)
+#plot_point_selection(W_gkp, reduced_alpha_gkp, xvec)
 thresholds = compute_thresholds(reduced_alpha_gkp, reduced_a_gkp, k_max=6, n_attempts=200)
 print("writing thresholds to ", filename_gkp)
 save_thresholds(os.path.join(out_dir, filename_gkp), 
@@ -74,7 +74,7 @@ save_thresholds(os.path.join(out_dir, filename_gkp),
 print()
 
 print("--- analyzing points for cat ---")
-plot_point_selection(W_gkp, reduced_alpha_cat, xvec)
+#plot_point_selection(W_gkp, reduced_alpha_cat, xvec)
 thresholds = compute_thresholds(reduced_alpha_cat, reduced_a_cat, k_max=6, n_attempts=200)
 print("writing thresholds to ", filename_cat)
 save_thresholds(os.path.join(out_dir, filename_cat), 
@@ -85,9 +85,9 @@ save_thresholds(os.path.join(out_dir, filename_cat),
             k_max=len(thresholds)-1)
 print()
 
-print("--- analyzing points for cat ---")
-plot_point_selection(W_gkp, reduced_alpha_bin, xvec)
-thresholds = compute_thresholds(reduced_alpha_bin, reduced_a_gkp, k_max=4, n_attempts=200)
+print("--- analyzing points for binomial ---")
+#plot_point_selection(W_gkp, reduced_alpha_bin, xvec)
+thresholds = compute_thresholds(reduced_alpha_bin, reduced_a_bin, k_max=4, n_attempts=200)
 print("writing thresholds to ", filename_bin)
 save_thresholds(os.path.join(out_dir, filename_bin), 
             reduced_alpha_bin, 
