@@ -665,17 +665,17 @@ def measure_witness(psi, alpha, a, n_samples=50, sigma=0.01):
 
 
 # some testing code for the point selection, not to be included in the final version
-n_trunc = 32
-cwd     = os.getcwd()
-in_dir  = os.path.join(cwd, "data")
-rho_gkp = qt.Qobj(np.load(os.path.join(in_dir, "rho_reconstructed_GKP.npy"), allow_pickle=True))
-rho_gkp = GKP(mu=0,  Delta=0.35, n_max=15, n_truncate=n_trunc)
-
-phase_space_limit = 3
-n_points = 1000
-xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
-W_exp = qt.wigner(rho_gkp, xvec, xvec)
-alpha, _ = select_alpha_gkp(W_exp, xvec)
-plot_point_selection(W_exp, alpha, xvec)
+#n_trunc = 32
+#cwd     = os.getcwd()
+#in_dir  = os.path.join(cwd, "data")
+#rho_gkp = qt.Qobj(np.load(os.path.join(in_dir, "rho_reconstructed_GKP.npy"), allow_pickle=True))
+#rho_gkp = GKP(mu=0,  Delta=0.35, n_max=15, n_truncate=n_trunc)
+#
+#phase_space_limit = 3
+#n_points = 1000
+#xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+#W_exp = qt.wigner(rho_gkp, xvec, xvec)
+#alpha, _ = select_alpha_gkp(W_exp, xvec)
+#plot_point_selection(W_exp, alpha, xvec)
 #plot_point_selection(W_exp[0:len(xvec)//2, 0:len(xvec)//2], np.array([0, 1j, 1+1j]), xvec[0:len(xvec)//2])
 
