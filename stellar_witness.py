@@ -419,6 +419,34 @@ def random_phase_displacement(n_points, alpha_radii, a):
     return alpha, a_new
 
 
+def spiral_phase_displacement(n_points, alpha_radii, a_radii):
+
+    alpha = []
+    a_new = []
+    n_points_total = n_points * (len(alpha_radii)-1) + 1
+    phi = np.linspace(0, 2 * np.pi * n_points, n_points_total, endpoint=False)
+    
+    phi_index = 0
+    for r_index in range(len(alpha_radii)):
+
+        if alpha_radii[r_index]<0.001:
+            alpha.append(alpha_radii[r_index] * np.exp(1.0j * phi[0]))
+            a_new.append(a_radii[r_index])
+            phi_index += 1
+            continue  # skip central extremum
+        
+        for _ in range(n_points):
+            alpha.append(alpha_radii[r_index] * np.exp(1.0j * phi[phi_index]))
+            a_new.append(a_radii[r_index])
+            phi_index += 1
+
+    alpha = np.array(alpha)
+    a_new = np.array(a_new)
+    a_new = a_new / np.linalg.norm(a_new, 1)
+
+    return alpha, a_new
+
+
 def select_alpha_binomial(W, xvec):
     
     min_ind = np.unravel_index(W.argmin(), W.shape)
