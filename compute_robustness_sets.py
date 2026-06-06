@@ -57,7 +57,7 @@ reduced_a_cat = np.array(reduced_a_cat) / np.linalg.norm(reduced_a_cat, 1)
 reduced_a_bin = np.array(reduced_a_bin) / np.linalg.norm(reduced_a_bin, 1)
 
 # compute and save thresholds 
-filename_gkp = "thresholds_gkp_234.npz"
+filename_gkp = "thresholds_gkp_12345.npz"
 filename_cat = "thresholds_cat_12345.npz"
 filename_bin = "thresholds_bin_12345.npz"
 
