@@ -42,7 +42,7 @@ for n_phase in range(1, 5):
     filename_spiral = "thresholds_" + state_name + "_spiral_" + str(n_phase) + ".npz"
     alpha, a = spiral_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a_radii=a_radii) # spiral phase selection
 
-    plot_point_selection(W, alpha, xvec)
+    #plot_point_selection(W, alpha, xvec)
 
     thresholds = compute_thresholds(alpha, a, k_max=n_fock, n_attempts=200)
     print("writing thresholds to ", filename_spiral)
