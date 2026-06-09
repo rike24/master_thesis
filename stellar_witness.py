@@ -693,22 +693,22 @@ def measure_witness(psi, alpha, a, n_samples=50, sigma=0.01):
 
 
 # some testing code for the point selection, not to be included in the final version
-n_trunc = 32
-phase_space_limit = 3.7
-precision = 6 / 1000 # to be consistent with
-n_points = int(phase_space_limit/precision + 0.5)
-xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+#n_trunc = 32
+#phase_space_limit = 3.7
+#precision = 6 / 1000 # to be consistent with
+#n_points = int(phase_space_limit/precision + 0.5)
+#xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 #cwd     = os.getcwd()
 #in_dir  = os.path.join(cwd, "data")
 #rho_gkp = qt.Qobj(np.load(os.path.join(in_dir, "rho_reconstructed_GKP.npy"), allow_pickle=True))
 #rho_gkp = GKP(mu=0,  Delta=0.35, n_max=15, n_truncate=n_trunc)
-n_fock = 7
-n_phase = 2
-psi = qt.fock_dm(n_trunc, n_fock)
-W = qt.wigner(psi, xvec, xvec)
-alpha_radii, a_radii = select_alpha_fock(xvec=xvec, n=n_fock)
-alpha, a = random_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a_radii=a_radii)
-plot_point_selection(W, alpha, xvec)
+#n_fock = 7
+#n_phase = 2
+#psi = qt.fock_dm(n_trunc, n_fock)
+#W = qt.wigner(psi, xvec, xvec)
+#alpha_radii, a_radii = select_alpha_fock(xvec=xvec, n=n_fock)
+#alpha, a = random_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a_radii=a_radii)
+#plot_point_selection(W, alpha, xvec)
 
 
 
