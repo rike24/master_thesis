@@ -369,7 +369,7 @@ def select_alpha_fock(n, xvec, n_points=20000):
     return alpha, a
 
 
-def phase_displacement(n_points, alpha_radii, a):
+def phase_displacement(n_points, alpha_radii, a_radii):
 
     alpha = []
     a_new = []
@@ -377,14 +377,14 @@ def phase_displacement(n_points, alpha_radii, a):
     for r_index in range(len(alpha_radii)):
 
         alpha.append(alpha_radii[r_index])
-        a_new.append(a[r_index])
+        a_new.append(a_radii[r_index])
 
         if alpha_radii[r_index]<0.001: continue #skip central extremum
 
         for i in range(1, n_points):
 
             alpha.append(alpha_radii[r_index]*np.exp(2.0j*np.pi*i/n_points))
-            a_new.append(a[r_index])
+            a_new.append(a_radii[r_index])
 
     alpha = np.array(alpha)
     a_new = np.array(a_new)
