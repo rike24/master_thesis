@@ -21,7 +21,7 @@ alpha_radii, a_radii = select_alpha_fock(xvec=xvec, n=n_fock)
 
 # enter data from fock.ipynb
 n_phase = 2
-filename = "thresholds_fock7_" + str(n_phase) + ".npz"
+filename = os.path.join(out_dir, "thresholds_fock7_" + str(n_phase) + ".npz")
 alpha, a = phase_displacement(n_phase, alpha_radii, a_radii)
 thresholds = np.array([0.06666666666666685,
                         0.12443205023409074,
@@ -35,7 +35,7 @@ save_thresholds(filename, alpha, a, thresholds, k_min=0, k_max=7)
 
 # enter data from fock.ipynb
 n_phase = 3
-filename = "thresholds_fock7_" + str(n_phase) + ".npz"
+filename = os.path.join(out_dir,"thresholds_fock7_" + str(n_phase) + ".npz")
 alpha, a = phase_displacement(n_phase, alpha_radii, a_radii)
 thresholds = np.array([0.09090603750895668,
                         0.1652180128964741,
@@ -49,7 +49,7 @@ save_thresholds(filename, alpha, a, thresholds, k_min=0, k_max=7)
 
 # enter data from fock.ipynb
 n_phase = 4
-filename = "thresholds_fock7_" + str(n_phase) + ".npz"
+filename = os.path.join(out_dir, "thresholds_fock7_" + str(n_phase) + ".npz")
 alpha, a = phase_displacement(n_phase, alpha_radii, a_radii)
 thresholds = np.array([0.034482758620689634,
                         0.06471847676861417,
