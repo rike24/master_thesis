@@ -1,5 +1,7 @@
 import numpy as np
 import qutip as qt
+import pandas as pd
+import matplotlib.pyplot as plt
 
 from stellar_witness import *
 
@@ -27,6 +29,10 @@ phase_space_limit = 3.7
 precision = 6 / 1000 
 n_points = int(phase_space_limit/precision + 0.5)
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+#W = qt.wigner(psi, xvec, xvec, g=g)
+
+"""
+# plot point set in batch and Wigner function 
 W = qt.wigner(psi, xvec, xvec, g=g)
 
 for file_name in file_names:
@@ -53,5 +59,46 @@ for file_name in file_names:
     fig.tight_layout()
     fig.savefig(os.path.join(out_dir, "wigner"+file_name[10:-4]+".png"))
     #plt.show()
+"""
 
+data = {"thresholds": [], "n_alphas": [], "type": [], "stellar_rank": []}
 
+for file_name in file_names:
+    
+    alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, file_name))
+    stellar_rank = evaluate_stellar_rank(alpha, a, thresholds, k, psi)
+    
+    if "random" in file_name:
+        data["type"].append("random")
+    elif "spiral" in file_name:
+        data["type"].append("spiral")
+    else:
+        data["type"].append("equidistant")
+        
+    data["thresholds"].append(thresholds)
+    data["n_alphas"].append(len(alpha))
+    data["stellar_rank"].append(stellar_rank)
+
+df = pd.DataFrame(data)
+
+color_dict = {"random": "blue", "spiral": "orange", "equidistant": "green"}
+
+ax = df.plot.bar(x="n_alphas", y="stellar_rank", color=df["type"].map(color_dict), legend=True, rot=0)
+ax.set_xlabel("Number of points")
+ax.set_ylabel("Stellar Rank")
+ax.set_title("Stellar Rank of Fock state n=7")
+#plt.show()
+
+pivot = df.pivot(
+    index="n_alphas",
+    columns="type",
+    values="stellar_rank"
+)
+
+ax = pivot.plot.bar(rot=0)
+
+ax.set_xlabel("Number of points")
+ax.set_ylabel("Stellar Rank")
+ax.set_title("Stellar Rank of Fock state n=7")
+
+#plt.show()
