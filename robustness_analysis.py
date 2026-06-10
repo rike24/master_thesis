@@ -16,7 +16,8 @@ if not os.path.exists(out_dir):
 if not os.path.exists(in_dir):
     os.makedirs(in_dir)
 
-file_names = os.listdir(in_dir)
+file_names_all = os.listdir(in_dir)
+file_names = [file_name for file_name in file_names_all if "spiral" in file_name]
 
 # set state to analyze
 n_fock = 7
