@@ -74,7 +74,7 @@ for file_name in file_names:
     plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
     plt.title("Witness measurement")
     plt.legend()
-    plt.savefig(os.path.join(out_dir, "robustness_"+file_name[10:-4]+".png"))
+    plt.savefig(os.path.join(out_dir, "robustness_"+file_name[11:-4]+".png"))
     plt.show()
 
 if experimental_data:
