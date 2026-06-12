@@ -17,7 +17,8 @@ if not os.path.exists(in_dir):
     os.makedirs(in_dir)
 
 file_names_all = os.listdir(in_dir)
-file_names = [file_name for file_name in file_names_all if "spiral" in file_name]
+#file_names = [file_name for file_name in file_names_all if "spiral" in file_name]
+file_names = file_names_all
 
 # set state to analyze
 n_fock = 7
@@ -75,7 +76,7 @@ for file_name in file_names:
     plt.title("Witness measurement")
     plt.legend()
     plt.savefig(os.path.join(out_dir, "robustness_"+file_name[11:-4]+".png"))
-    plt.show()
+    #plt.show()
 
 if experimental_data:
     data = []
