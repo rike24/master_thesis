@@ -81,14 +81,6 @@ for file_name in file_names:
 
 df = pd.DataFrame(data)
 
-color_dict = {"random": "blue", "spiral": "orange", "equidistant": "green"}
-
-ax = df.plot.bar(x="n_alphas", y="stellar_rank", color=df["type"].map(color_dict), legend=True, rot=0)
-ax.set_xlabel("Number of points")
-ax.set_ylabel("Stellar Rank")
-ax.set_title("Stellar Rank of Fock state n=7")
-#plt.show()
-
 pivot = df.pivot(
     index="n_alphas",
     columns="type",
@@ -101,4 +93,4 @@ ax.set_xlabel("Number of points")
 ax.set_ylabel("Stellar Rank")
 ax.set_title("Stellar Rank of Fock state n=7")
 
-#plt.show()
+plt.show()
