@@ -58,7 +58,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
 
     data = []
     for i in range(len(sigma)):
-        mean_measurement, std_measurement = measure_witness(psi, alpha, a, n_samples=100, sigma=sigma[i])
+        mean_measurement, std_measurement = measure_witness(psi, alpha, a, n_samples=1000, sigma=sigma[i])
         data.append([sigma[i], mean_measurement, std_measurement])
     data = np.array(data)
 
@@ -98,7 +98,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
 
     data = []
     for i in range(len(sigma)):
-        mean_measurement, std_measurement = measure_witness(rho, alpha, a, n_samples=100, sigma=sigma[i])
+        mean_measurement, std_measurement = measure_witness(rho, alpha, a, n_samples=1000, sigma=sigma[i])
         data.append([sigma[i], mean_measurement, std_measurement])
     data = np.array(data)
 
