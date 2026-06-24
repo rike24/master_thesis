@@ -21,7 +21,7 @@ rho_bin = qt.Qobj(np.load(os.path.join(in_dir, "rho_reconstructed_binomial.npy")
 
 # set state to analyze
 psi_gkp = GKP(mu=0,  Delta=0.35, n_max=15, n_truncate=n_trunc)
-psi_cat = exp_cat_state(n_truncate=n_trunc, amplitude=3)
+psi_cat = exp_cat_state(n_truncate=n_trunc, amplitude=np.sqrt(2))
 psi_bin = binomial_state(n_truncate=n_trunc)
 
 # define phase space grid sample
@@ -87,7 +87,7 @@ print()
 
 print("--- analyzing points for binomial ---")
 #plot_point_selection(W_gkp, reduced_alpha_bin, xvec)
-thresholds = compute_thresholds(reduced_alpha_bin, reduced_a_bin, k_max=4, n_attempts=200)
+thresholds = compute_thresholds(reduced_alpha_bin, reduced_a_bin, k_max=4, n_attempts=1000)
 print("writing thresholds to ", filename_bin)
 save_thresholds(os.path.join(out_dir, filename_bin), 
             reduced_alpha_bin, 
