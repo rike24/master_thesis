@@ -33,20 +33,20 @@ state_name = "fock" + str(n_fock)
 
 
 # do random and spiraldisplacement of phase for radii
-for n_phase in range(1, 5):
+for n_phase in range(1, 4):
 
     print("--- analyzing points for random phases {0} ---".format(n_phase))
 
-    #filename_random = "thresholds_" + state_name + "_random_" + str(n_phase) + ".npz"
-    #alpha, a = random_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a=a_radii) # random phase selection
-    filename_spiral = "thresholds_" + state_name + "_spiral_" + str(n_phase) + ".npz"
-    alpha, a = spiral_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a_radii=a_radii) # spiral phase selection
+    filename_random = "thresholds_" + state_name + "_random_1_" + str(n_phase) + ".npz"
+    alpha, a = random_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a_radii=a_radii) # random phase selection
+    #filename_spiral = "thresholds_" + state_name + "_spiral_" + str(n_phase) + ".npz"
+    #alpha, a = spiral_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a_radii=a_radii) # spiral phase selection
 
     #plot_point_selection(W, alpha, xvec)
 
     thresholds = compute_thresholds(alpha, a, k_max=n_fock, n_attempts=200)
-    print("writing thresholds to ", filename_spiral)
-    save_thresholds(os.path.join(out_dir, filename_spiral), 
+    print("writing thresholds to ", filename_random)
+    save_thresholds(os.path.join(out_dir, filename_random), 
                 alpha, 
                 a, 
                 thresholds, 
