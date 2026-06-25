@@ -9,8 +9,8 @@ g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
 
 # set output directory
 cwd = os.getcwd()
-in_dir = os.path.join(cwd, "data", "paper", "thresholds")
-out_dir  = os.path.join(cwd, "data", "paper", "figures")
+in_dir = os.path.join(cwd, "paper", "thresholds")
+out_dir  = os.path.join(cwd, "paper", "figures")
 if not os.path.exists(out_dir):
     os.makedirs(out_dir)
     
@@ -32,9 +32,9 @@ n_points = 2000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 
 # compute wigner fct of theoretical states
-W_gkp = qt.wigner(psi_gkp, xvec, xvec)
-W_cat = qt.wigner(psi_cat, xvec, xvec)
-W_bin = qt.wigner(psi_bin, xvec, xvec)
+#W_gkp = qt.wigner(psi_gkp, xvec, xvec)
+#W_cat = qt.wigner(psi_cat, xvec, xvec)
+#W_bin = qt.wigner(psi_bin, xvec, xvec)
 
 # open and check saved thresholds 
 filename_gkp = "thresholds_gkp_12345.npz"
@@ -49,12 +49,12 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, filename))
     for i in range(len(k)):
         print("k = {0}, threshold = {1:.4f}".format(k[i], thresholds[i]))
-    plot_point_selection(W_gkp, alpha, xvec)
+    #plot_point_selection(W, alpha, xvec)
     print()
 
     # compute measurement robustness for sets
 
-    sigma = np.linspace(10**(-6), 5*(xvec[1] - xvec[0]), 10)
+    sigma = np.linspace(10**(-6), 0.25, 100)
 
     data = []
     for i in range(len(sigma)):
@@ -134,6 +134,6 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     plt.title("Witness measurement")
     plt.legend()
     plt.savefig(os.path.join(out_dir, "robustness_"+filename[11:-4]+"_exp.png"))
-    plt.show()
+    #plt.show()
 
 
