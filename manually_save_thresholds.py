@@ -1,3 +1,11 @@
+"""
+Created to save the thresholds for the fock state 7, with equidistant phase point selection.
+Those were previously computed in the fock.ipynb notebook, but not saved as .npz files like
+the other fock 7 witness configurations. The values were copied manually from the notebook
+output and by running this script once added in the same formalism as in fock_analysis.py 
+for the spiral and random configuration to be complete.
+"""
+
 import os
 import numpy as np
 import qutip as qt
