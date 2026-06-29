@@ -56,35 +56,55 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     print()
 
     # compute measurement robustness for sets
-    sigma = np.linspace(10**(-6), 0.25, 10)
+    n_sigma = 100
+    n_samples = 1000
+    sigma = np.linspace(10**(-6), 0.25, n_sigma)
 
-    data_dict = {
+    data_dict_th = {
+        "sigma": sigma,
+        "mean": [],
+        "std": [],
+        "k": k
+    }
+    data_dict_exp = {
         "sigma": sigma,
         "mean": [],
         "std": [],
         "k": k
     }
     for s in sigma:
-        mean_measurement, std_measurement = measure_witness(psi, alpha, a, n_samples=10, sigma=s)
-        data_dict["mean"].append(mean_measurement)
-        data_dict["std"].append(std_measurement)
+        
+        mean_measurement_th, std_measurement_th = measure_witness(psi, alpha, a, n_samples, sigma=s)
+        data_dict_th["mean"].append(mean_measurement_th)
+        data_dict_th["std"].append(std_measurement_th)
+        
+        mean_measurement_exp, std_measurement_exp = measure_witness(rho, alpha, a, n_samples, sigma=s)
+        data_dict_exp["mean"].append(mean_measurement_exp)
+        data_dict_exp["std"].append(std_measurement_exp)
+    
+    # convert list entry to array for consistency
+    data_dict_th["mean"] = np.array(data_dict_exp["mean"])
+    data_dict_th["std"]  = np.array(data_dict_exp["std"])
+    data_dict_exp["mean"] = np.array(data_dict_exp["mean"])
+    data_dict_exp["std"]  = np.array(data_dict_exp["std"])
     
     # save intermediate data for robustness plot
-    np.savez(os.path.join(out_dir_data, "robustness_"+filename[11:-4]+".npz"), **data_dict)
+    np.savez(os.path.join(out_dir_data, "robustness_th_" +filename[11:-4]+".npz"), **data_dict_th)
+    np.savez(os.path.join(out_dir_data, "robustness_exp_"+filename[11:-4]+".npz"), **data_dict_exp)
 
     # plot results and save to file
     colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
 
     plt.figure()
-    plt.errorbar(x=data_dict["sigma"], y=data_dict["mean"], yerr=data_dict["std"], marker='o')
+    plt.errorbar(x=data_dict_th["sigma"], y=data_dict_th["mean"], yerr=data_dict_th["std"], marker='o')
 
-    k_min = np.argwhere(thresholds<(mean_measurement-std_measurement)).flatten()
+    k_min = np.argwhere(thresholds<np.min(data_dict_th["mean"]-data_dict_th["std"])).flatten()
     if 0 not in k_min:
         k_min = 0
     else:
         k_min = k_min[-1]
 
-    k_max = np.argwhere(thresholds>(mean_measurement+std_measurement)).flatten()
+    k_max = np.argwhere(thresholds>np.max(data_dict_th["mean"]+data_dict_th["std"])).flatten()
     if len(thresholds)-1 not in k_max:
         k_max = len(thresholds)-1
     else:
@@ -106,25 +126,19 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     #plt.savefig(os.path.join(out_dir_figures, "robustness_"+filename[11:-4]+".png"))
     #plt.show()
 
-    data = []
-    for i in range(len(sigma)):
-        mean_measurement, std_measurement = measure_witness(rho, alpha, a, n_samples=1000, sigma=sigma[i])
-        data.append([sigma[i], mean_measurement, std_measurement])
-    data = np.array(data)
-
     # plot results
     colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
 
     plt.figure()
-    plt.errorbar(x=data[:,0], y=data[:,1], yerr=data[:,2], marker='o')
+    plt.errorbar(x=data_dict_exp["sigma"], y=data_dict_exp["mean"], yerr=data_dict_exp["std"], marker='o')
 
-    k_min = np.argwhere(thresholds<(mean_measurement-std_measurement)).flatten()
+    k_min = np.argwhere(thresholds<np.min(data_dict_exp["mean"]-data_dict_exp["std"])).flatten()
     if 0 not in k_min:
         k_min = 0
     else:
         k_min = k_min[-1]
 
-    k_max = np.argwhere(thresholds>(mean_measurement+std_measurement)).flatten()
+    k_max = np.argwhere(thresholds>np.max(data_dict_exp["mean"]+data_dict_exp["std"])).flatten()
     if len(thresholds)-1 not in k_max:
         k_max = len(thresholds)-1
     else:
@@ -145,5 +159,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     plt.legend()
     #plt.savefig(os.path.join(out_dir_figures, "robustness_"+filename[11:-4]+"_exp.png"))
     #plt.show()
+    
+    
 
 
