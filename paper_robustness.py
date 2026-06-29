@@ -10,9 +10,12 @@ g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
 # set output directory
 cwd = os.getcwd()
 in_dir = os.path.join(cwd, "paper", "thresholds")
-out_dir  = os.path.join(cwd, "paper", "figures")
-if not os.path.exists(out_dir):
-    os.makedirs(out_dir)
+out_dir_figures  = os.path.join(cwd, "paper", "figures")
+out_dir_data     = os.path.join(cwd, "paper", "data")
+if not os.path.exists(out_dir_figures):
+    os.makedirs(out_dir_figures)
+if not os.path.exists(out_dir_data):
+    os.makedirs(out_dir_data)
     
 # read in experimental state data
 rho_gkp = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_GKP.npy"), allow_pickle=True))
@@ -53,20 +56,27 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     print()
 
     # compute measurement robustness for sets
+    sigma = np.linspace(10**(-6), 0.25, 10)
 
-    sigma = np.linspace(10**(-6), 0.25, 100)
-
-    data = []
-    for i in range(len(sigma)):
-        mean_measurement, std_measurement = measure_witness(psi, alpha, a, n_samples=1000, sigma=sigma[i])
-        data.append([sigma[i], mean_measurement, std_measurement])
-    data = np.array(data)
+    data_dict = {
+        "sigma": sigma,
+        "mean": [],
+        "std": [],
+        "k": k
+    }
+    for s in sigma:
+        mean_measurement, std_measurement = measure_witness(psi, alpha, a, n_samples=10, sigma=s)
+        data_dict["mean"].append(mean_measurement)
+        data_dict["std"].append(std_measurement)
+    
+    # save intermediate data for robustness plot
+    np.savez(os.path.join(out_dir_data, "robustness_"+filename[11:-4]+".npz"), **data_dict)
 
     # plot results and save to file
     colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
 
     plt.figure()
-    plt.errorbar(x=data[:,0], y=data[:,1], yerr=data[:,2], marker='o')
+    plt.errorbar(x=data_dict["sigma"], y=data_dict["mean"], yerr=data_dict["std"], marker='o')
 
     k_min = np.argwhere(thresholds<(mean_measurement-std_measurement)).flatten()
     if 0 not in k_min:
@@ -93,7 +103,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
     plt.title("Witness measurement")
     plt.legend()
-    plt.savefig(os.path.join(out_dir, "robustness_"+filename[11:-4]+".png"))
+    #plt.savefig(os.path.join(out_dir_figures, "robustness_"+filename[11:-4]+".png"))
     #plt.show()
 
     data = []
@@ -133,7 +143,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
     plt.title("Witness measurement")
     plt.legend()
-    plt.savefig(os.path.join(out_dir, "robustness_"+filename[11:-4]+"_exp.png"))
+    #plt.savefig(os.path.join(out_dir_figures, "robustness_"+filename[11:-4]+"_exp.png"))
     #plt.show()
 
 
