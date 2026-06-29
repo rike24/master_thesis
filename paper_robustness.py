@@ -56,42 +56,52 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     print()
 
     # compute measurement robustness for sets
+    compute_data = False
     n_sigma = 100
     n_samples = 1000
     sigma = np.linspace(10**(-6), 0.25, n_sigma)
-
-    data_dict_th = {
-        "sigma": sigma,
-        "mean": [],
-        "std": [],
-        "k": k
-    }
-    data_dict_exp = {
-        "sigma": sigma,
-        "mean": [],
-        "std": [],
-        "k": k
-    }
-    for s in sigma:
-        
-        mean_measurement_th, std_measurement_th = measure_witness(psi, alpha, a, n_samples, sigma=s)
-        data_dict_th["mean"].append(mean_measurement_th)
-        data_dict_th["std"].append(std_measurement_th)
-        
-        mean_measurement_exp, std_measurement_exp = measure_witness(rho, alpha, a, n_samples, sigma=s)
-        data_dict_exp["mean"].append(mean_measurement_exp)
-        data_dict_exp["std"].append(std_measurement_exp)
     
-    # convert list entry to array for consistency
-    data_dict_th["mean"] = np.array(data_dict_exp["mean"])
-    data_dict_th["std"]  = np.array(data_dict_exp["std"])
-    data_dict_exp["mean"] = np.array(data_dict_exp["mean"])
-    data_dict_exp["std"]  = np.array(data_dict_exp["std"])
-    
-    # save intermediate data for robustness plot
-    np.savez(os.path.join(out_dir_data, "robustness_th_" +filename[11:-4]+".npz"), **data_dict_th)
-    np.savez(os.path.join(out_dir_data, "robustness_exp_"+filename[11:-4]+".npz"), **data_dict_exp)
+    data_file_th = os.path.join(out_dir_data,  "robustness_th_" +filename[11:-4]+".npz")
+    data_file_exp = os.path.join(out_dir_data, "robustness_exp_" +filename[11:-4]+".npz")
 
+    if compute_data:
+        data_dict_th = {
+            "sigma": sigma,
+            "mean": [],
+            "std": [],
+            "k": k
+        }
+        data_dict_exp = {
+            "sigma": sigma,
+            "mean": [],
+            "std": [],
+            "k": k
+        }
+        
+        for s in sigma:
+
+            mean_measurement_th, std_measurement_th = measure_witness(psi, alpha, a, n_samples, sigma=s)
+            data_dict_th["mean"].append(mean_measurement_th)
+            data_dict_th["std"].append(std_measurement_th)
+
+            mean_measurement_exp, std_measurement_exp = measure_witness(rho, alpha, a, n_samples, sigma=s)
+            data_dict_exp["mean"].append(mean_measurement_exp)
+            data_dict_exp["std"].append(std_measurement_exp)
+
+        # convert list entry to array for consistency
+        data_dict_th["mean"] = np.array(data_dict_exp["mean"])
+        data_dict_th["std"]  = np.array(data_dict_exp["std"])
+        data_dict_exp["mean"] = np.array(data_dict_exp["mean"])
+        data_dict_exp["std"]  = np.array(data_dict_exp["std"])
+
+        # save intermediate data for robustness plot
+        np.savez(data_file_th,  **data_dict_th)
+        np.savez(data_file_exp, **data_dict_exp)
+
+    else: # open saved data instead
+        data_dict_th  = np.load(data_file_th)
+        data_dict_exp = np.load(data_file_exp)
+    
     # plot results and save to file
     colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
 
@@ -110,6 +120,16 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     else:
         k_max = k_max[0]
 
+    if k_min==0:
+        min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"])
+        plt.fill_between(
+            x=[0, sigma[-1]], 
+            y1=[min_value, min_value], 
+            y2=[thresholds[0], thresholds[0]],
+            color=colors[-1],  # force color
+            alpha=0.2,
+            label=f"k={0}"
+        )
     for i in range(k_min+1, k_max+1):
         plt.fill_between(
             x=[0, sigma[-1]], 
@@ -123,7 +143,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
     plt.title("Witness measurement")
     plt.legend()
-    #plt.savefig(os.path.join(out_dir_figures, "robustness_"+filename[11:-4]+".png"))
+    plt.savefig(os.path.join(out_dir_figures, "robustness_"+filename[11:-4]+".png"))
     #plt.show()
 
     # plot results
@@ -144,6 +164,16 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     else:
         k_max = k_max[0]
 
+    if k_min==0:
+        min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"])
+        plt.fill_between(
+            x=[0, sigma[-1]], 
+            y1=[min_value, min_value], 
+            y2=[thresholds[0], thresholds[0]],
+            color=colors[-1],  # force color
+            alpha=0.2,
+            label=f"k={0}"
+        )
     for i in range(k_min+1, k_max+1):
         plt.fill_between(
             x=[0, sigma[-1]], 
@@ -157,7 +187,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
     plt.title("Witness measurement")
     plt.legend()
-    #plt.savefig(os.path.join(out_dir_figures, "robustness_"+filename[11:-4]+"_exp.png"))
+    plt.savefig(os.path.join(out_dir_figures, "robustness_"+filename[11:-4]+"_exp.png"))
     #plt.show()
     
     
