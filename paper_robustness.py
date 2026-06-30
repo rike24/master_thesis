@@ -47,7 +47,7 @@ filenames = [filename_gkp, filename_cat, filename_bin]
 # ##################################################################################  
 
 # set parameters for computation
-compute_data = True
+compute_data = False
 n_sigma = 100
 n_samples = 1000
 sigma = np.linspace(10**(-6), 0.25, n_sigma)
@@ -122,7 +122,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
 # 
 # ##################################################################################  
 
-plot_error_bar = False
+plot_error_bar = True
 
 if plot_error_bar:
     
