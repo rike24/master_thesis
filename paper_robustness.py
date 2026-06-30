@@ -271,7 +271,7 @@ if plot_bounds:
         plot_threshold_bounds(thresholds = data_dict_th["thresholds"], 
                               min_value = np.min(data_dict_th["mean"]-data_dict_th["std"]),
                               max_value = np.max(data_dict_th["mean"]+data_dict_th["std"]),
-                              sigma = sigma,
+                              x = sigma,
                               colors = colors)
         plt.xlabel(r"$\sigma_\alpha$")
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
