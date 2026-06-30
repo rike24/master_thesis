@@ -695,6 +695,24 @@ def measure_witness(psi, alpha, a, n_samples=50, sigma=0.01):
     return np.mean(witness_measurements), np.std(witness_measurements)
 
 
+def measure_witness_raw(psi, alpha, a, n_samples=50, sigma=0.01):
+
+    n_truncate = np.shape(psi)[0]
+    r_displacement = np.random.normal(0, sigma, size=(n_samples, len(alpha)))
+    phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, len(alpha)))
+    random_displacement = r_displacement * np.exp(1j * phi_displacement)
+    displaced_alpha = alpha + random_displacement
+
+    witness_measurements = []
+    for i in range(n_samples):
+
+        witness = disp_parity(a, displaced_alpha[i], n_truncate)
+        witness_measurements.append(np.abs((psi * witness).tr()))
+
+    witness_measurements = np.array(witness_measurements)
+
+    return witness_measurements
+
 # some testing code for the point selection, not to be included in the final version
 #n_trunc = 32
 #phase_space_limit = 3.7
