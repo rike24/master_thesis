@@ -11,7 +11,7 @@ g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
 
 # handle file and directory paths
 cwd = os.getcwd()
-out_dir = os.path.join(cwd, "data", "figures")
+out_dir = os.path.join(cwd, "figures")
 in_dir  = os.path.join(cwd, "data", "measure", "fock")
 if not os.path.exists(out_dir):
     os.makedirs(out_dir)
@@ -68,8 +68,8 @@ for file_name in file_names:
     alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, file_name))
     stellar_rank = evaluate_stellar_rank(alpha, a, thresholds, k, psi)
     
-    if "random" in file_name:
-        data["type"].append("random")
+    if "random_1" in file_name:
+        data["type"].append("random_1")
     elif "spiral" in file_name:
         data["type"].append("spiral")
     else:
