@@ -578,6 +578,9 @@ def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples=500):
     plt.legend()
     plt.show()
 
+def plot_threshold_bounds():
+    return
+
 ####################################################################################
 # 
 #  Add some useful run and data handling functions
