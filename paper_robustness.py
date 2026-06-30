@@ -181,7 +181,7 @@ if plot_error_bar:
 
         plt.figure()
         plt.errorbar(x=data_dict_exp["sigma"], y=data_dict_exp["mean"], yerr=data_dict_exp["std"], marker='o')
-        plot_threshold_bounds(thresholds = data_dict_th["thresholds"], 
+        plot_threshold_bounds(thresholds = data_dict_exp["thresholds"], 
                               min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"]),
                               max_value = np.max(data_dict_exp["mean"]+data_dict_exp["std"]),
                               x = sigma,
