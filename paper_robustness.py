@@ -164,38 +164,11 @@ if plot_error_bar:
 
         plt.figure()
         plt.errorbar(x=data_dict_th["sigma"], y=data_dict_th["mean"], yerr=data_dict_th["std"], marker='o')
-
-        k_min = np.argwhere(data_dict_th["thresholds"]<np.min(data_dict_th["mean"]-data_dict_th["std"])).flatten()
-        if 0 not in k_min:
-            k_min = 0
-        else:
-            k_min = k_min[-1]
-
-        k_max = np.argwhere(data_dict_th["thresholds"]>np.max(data_dict_th["mean"]+data_dict_th["std"])).flatten()
-        if len(data_dict_th["thresholds"])-1 not in k_max:
-            k_max = len(data_dict_th["thresholds"])-1
-        else:
-            k_max = k_max[0]
-
-        if k_min==0:
-            min_value = np.min(data_dict_th["mean"]-data_dict_th["std"])
-            plt.fill_between(
-                x=[0, sigma[-1]], 
-                y1=[min_value, min_value], 
-                y2=[data_dict_th["thresholds"][0], data_dict_th["thresholds"][0]],
-                color=colors[-1],  # force color
-                alpha=0.2,
-                label=f"k={0}"
-            )
-        for i in range(k_min+1, k_max+1):
-            plt.fill_between(
-                x=[0, sigma[-1]], 
-                y1=[data_dict_th["thresholds"][i-1], data_dict_th["thresholds"][i-1]], 
-                y2=[data_dict_th["thresholds"][i], data_dict_th["thresholds"][i]],
-                color=colors[i-1],  # force color
-                alpha=0.2,
-                label=f"k={i}"
-            )
+        plot_threshold_bounds(thresholds = data_dict_th["thresholds"], 
+                              min_value = np.min(data_dict_th["mean"]-data_dict_th["std"]),
+                              max_value = np.max(data_dict_th["mean"]+data_dict_th["std"]),
+                              x = sigma,
+                              colors = colors)
         plt.xlabel(r"$\sigma_\alpha$")
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
         plt.title("Witness measurement")
@@ -208,38 +181,11 @@ if plot_error_bar:
 
         plt.figure()
         plt.errorbar(x=data_dict_exp["sigma"], y=data_dict_exp["mean"], yerr=data_dict_exp["std"], marker='o')
-
-        k_min = np.argwhere(data_dict_exp["thresholds"]<np.min(data_dict_exp["mean"]-data_dict_exp["std"])).flatten()
-        if 0 not in k_min:
-            k_min = 0
-        else:
-            k_min = k_min[-1]
-
-        k_max = np.argwhere(data_dict_exp["thresholds"]>np.max(data_dict_exp["mean"]+data_dict_exp["std"])).flatten()
-        if len(data_dict_exp["thresholds"])-1 not in k_max:
-            k_max = len(data_dict_exp["thresholds"])-1
-        else:
-            k_max = k_max[0]
-
-        if k_min==0:
-            min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"])
-            plt.fill_between(
-                x=[0, sigma[-1]], 
-                y1=[min_value, min_value], 
-                y2=[data_dict_exp["thresholds"][0], data_dict_exp["thresholds"][0]],
-                color=colors[-1],  # force color
-                alpha=0.2,
-                label=f"k={0}"
-            )
-        for i in range(k_min+1, k_max+1):
-            plt.fill_between(
-                x=[0, sigma[-1]], 
-                y1=[data_dict_exp["thresholds"][i-1], data_dict_exp["thresholds"][i-1]], 
-                y2=[data_dict_exp["thresholds"][i], data_dict_exp["thresholds"][i]],
-                color=colors[i-1],  # force color
-                alpha=0.2,
-                label=f"k={i}"
-            )
+        plot_threshold_bounds(thresholds = data_dict_th["thresholds"], 
+                              min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"]),
+                              max_value = np.max(data_dict_exp["mean"]+data_dict_exp["std"]),
+                              x = sigma,
+                              colors = colors)
         plt.xlabel(r"$\sigma_\alpha$")
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
         plt.title("Witness measurement")
