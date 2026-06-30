@@ -34,16 +34,31 @@ phase_space_limit = 4
 n_points = 2000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 
-# compute wigner fct of theoretical states
-#W_gkp = qt.wigner(psi_gkp, xvec, xvec)
-#W_cat = qt.wigner(psi_cat, xvec, xvec)
-#W_bin = qt.wigner(psi_bin, xvec, xvec)
-
 # open and check saved thresholds 
 filename_gkp = "thresholds_gkp_12345.npz"
 filename_cat = "thresholds_cat_12345.npz"
 filename_bin = "thresholds_bin_12345.npz"
 filenames = [filename_gkp, filename_cat, filename_bin]
+
+####################################################################################
+# 
+#  Compute data for displacement robustness analysis
+# 
+# ##################################################################################  
+
+# set parameters for computation
+compute_data = True
+n_sigma = 100
+n_samples = 1000
+sigma = np.linspace(10**(-6), 0.25, n_sigma)
+
+# compute wigner fct of theoretical states only relevant for test plots of point selection
+#W_gkp = qt.wigner(psi_gkp, xvec, xvec)
+#W_cat = qt.wigner(psi_cat, xvec, xvec)
+#W_bin = qt.wigner(psi_bin, xvec, xvec)
+
+data_th = []
+data_exp = []
 
 for filename, psi, rho in zip(filenames, psi_states, rho_states):
 
@@ -54,12 +69,6 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
         print("k = {0}, threshold = {1:.4f}".format(k[i], thresholds[i]))
     #plot_point_selection(W, alpha, xvec)
     print()
-
-    # compute measurement robustness for sets
-    compute_data = False
-    n_sigma = 100
-    n_samples = 1000
-    sigma = np.linspace(10**(-6), 0.25, n_sigma)
     
     data_file_th = os.path.join(out_dir_data,  "robustness_th_" +filename[11:-4]+".npz")
     data_file_exp = os.path.join(out_dir_data, "robustness_exp_" +filename[11:-4]+".npz")
@@ -69,13 +78,15 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
             "sigma": sigma,
             "mean": [],
             "std": [],
-            "k": k
+            "k": k,
+            "thresholds": thresholds
         }
         data_dict_exp = {
             "sigma": sigma,
             "mean": [],
             "std": [],
-            "k": k
+            "k": k,
+            "thresholds": thresholds
         }
         
         for s in sigma:
@@ -89,8 +100,8 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
             data_dict_exp["std"].append(std_measurement_exp)
 
         # convert list entry to array for consistency
-        data_dict_th["mean"] = np.array(data_dict_exp["mean"])
-        data_dict_th["std"]  = np.array(data_dict_exp["std"])
+        data_dict_th["mean"] = np.array(data_dict_th["mean"])
+        data_dict_th["std"]  = np.array(data_dict_th["std"])
         data_dict_exp["mean"] = np.array(data_dict_exp["mean"])
         data_dict_exp["std"]  = np.array(data_dict_exp["std"])
 
@@ -101,95 +112,216 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     else: # open saved data instead
         data_dict_th  = np.load(data_file_th)
         data_dict_exp = np.load(data_file_exp)
+        
+    data_th.append(data_dict_th)
+    data_exp.append(data_dict_exp)
     
-    # plot results and save to file
-    colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
+####################################################################################
+# 
+#  Plots with errorbars for displacement robustness
+# 
+# ##################################################################################  
 
-    plt.figure()
-    plt.errorbar(x=data_dict_th["sigma"], y=data_dict_th["mean"], yerr=data_dict_th["std"], marker='o')
+plot_error_bar = False
 
-    k_min = np.argwhere(thresholds<np.min(data_dict_th["mean"]-data_dict_th["std"])).flatten()
-    if 0 not in k_min:
-        k_min = 0
-    else:
-        k_min = k_min[-1]
-
-    k_max = np.argwhere(thresholds>np.max(data_dict_th["mean"]+data_dict_th["std"])).flatten()
-    if len(thresholds)-1 not in k_max:
-        k_max = len(thresholds)-1
-    else:
-        k_max = k_max[0]
-
-    if k_min==0:
-        min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"])
-        plt.fill_between(
-            x=[0, sigma[-1]], 
-            y1=[min_value, min_value], 
-            y2=[thresholds[0], thresholds[0]],
-            color=colors[-1],  # force color
-            alpha=0.2,
-            label=f"k={0}"
-        )
-    for i in range(k_min+1, k_max+1):
-        plt.fill_between(
-            x=[0, sigma[-1]], 
-            y1=[thresholds[i-1], thresholds[i-1]], 
-            y2=[thresholds[i], thresholds[i]],
-            color=colors[i-1],  # force color
-            alpha=0.2,
-            label=f"k={i}"
-        )
-    plt.xlabel(r"$\sigma_\alpha$")
-    plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
-    plt.title("Witness measurement")
-    plt.legend()
-    plt.savefig(os.path.join(out_dir_figures, "robustness_"+filename[11:-4]+".png"))
-    #plt.show()
-
-    # plot results
-    colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
-
-    plt.figure()
-    plt.errorbar(x=data_dict_exp["sigma"], y=data_dict_exp["mean"], yerr=data_dict_exp["std"], marker='o')
-
-    k_min = np.argwhere(thresholds<np.min(data_dict_exp["mean"]-data_dict_exp["std"])).flatten()
-    if 0 not in k_min:
-        k_min = 0
-    else:
-        k_min = k_min[-1]
-
-    k_max = np.argwhere(thresholds>np.max(data_dict_exp["mean"]+data_dict_exp["std"])).flatten()
-    if len(thresholds)-1 not in k_max:
-        k_max = len(thresholds)-1
-    else:
-        k_max = k_max[0]
-
-    if k_min==0:
-        min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"])
-        plt.fill_between(
-            x=[0, sigma[-1]], 
-            y1=[min_value, min_value], 
-            y2=[thresholds[0], thresholds[0]],
-            color=colors[-1],  # force color
-            alpha=0.2,
-            label=f"k={0}"
-        )
-    for i in range(k_min+1, k_max+1):
-        plt.fill_between(
-            x=[0, sigma[-1]], 
-            y1=[thresholds[i-1], thresholds[i-1]], 
-            y2=[thresholds[i], thresholds[i]],
-            color=colors[i-1],  # force color
-            alpha=0.2,
-            label=f"k={i}"
-        )
-    plt.xlabel(r"$\sigma_\alpha$")
-    plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
-    plt.title("Witness measurement")
-    plt.legend()
-    plt.savefig(os.path.join(out_dir_figures, "robustness_"+filename[11:-4]+"_exp.png"))
-    #plt.show()
+if plot_error_bar:
     
+    out_dir_error_bar  = os.path.join(out_dir_figures, "error_bar")
+    if not os.path.exists(out_dir_error_bar):
+        os.makedirs(out_dir_error_bar)
     
+    for filename, data_dict_th, data_dict_exp in zip(filenames, data_th, data_exp):
+
+        # plot results and save to file
+        colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
+
+        plt.figure()
+        plt.errorbar(x=data_dict_th["sigma"], y=data_dict_th["mean"], yerr=data_dict_th["std"], marker='o')
+
+        k_min = np.argwhere(data_dict_th["thresholds"]<np.min(data_dict_th["mean"]-data_dict_th["std"])).flatten()
+        if 0 not in k_min:
+            k_min = 0
+        else:
+            k_min = k_min[-1]
+
+        k_max = np.argwhere(data_dict_th["thresholds"]>np.max(data_dict_th["mean"]+data_dict_th["std"])).flatten()
+        if len(data_dict_th["thresholds"])-1 not in k_max:
+            k_max = len(data_dict_th["thresholds"])-1
+        else:
+            k_max = k_max[0]
+
+        if k_min==0:
+            min_value = np.min(data_dict_th["mean"]-data_dict_th["std"])
+            plt.fill_between(
+                x=[0, sigma[-1]], 
+                y1=[min_value, min_value], 
+                y2=[data_dict_th["thresholds"][0], data_dict_th["thresholds"][0]],
+                color=colors[-1],  # force color
+                alpha=0.2,
+                label=f"k={0}"
+            )
+        for i in range(k_min+1, k_max+1):
+            plt.fill_between(
+                x=[0, sigma[-1]], 
+                y1=[data_dict_th["thresholds"][i-1], data_dict_th["thresholds"][i-1]], 
+                y2=[data_dict_th["thresholds"][i], data_dict_th["thresholds"][i]],
+                color=colors[i-1],  # force color
+                alpha=0.2,
+                label=f"k={i}"
+            )
+        plt.xlabel(r"$\sigma_\alpha$")
+        plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
+        plt.title("Witness measurement")
+        plt.legend()
+        plt.savefig(os.path.join(out_dir_error_bar, "robustness_"+filename[11:-4]+".png"))
+        #plt.show()
+
+        # plot results
+        colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
+
+        plt.figure()
+        plt.errorbar(x=data_dict_exp["sigma"], y=data_dict_exp["mean"], yerr=data_dict_exp["std"], marker='o')
+
+        k_min = np.argwhere(data_dict_exp["thresholds"]<np.min(data_dict_exp["mean"]-data_dict_exp["std"])).flatten()
+        if 0 not in k_min:
+            k_min = 0
+        else:
+            k_min = k_min[-1]
+
+        k_max = np.argwhere(data_dict_exp["thresholds"]>np.max(data_dict_exp["mean"]+data_dict_exp["std"])).flatten()
+        if len(data_dict_exp["thresholds"])-1 not in k_max:
+            k_max = len(data_dict_exp["thresholds"])-1
+        else:
+            k_max = k_max[0]
+
+        if k_min==0:
+            min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"])
+            plt.fill_between(
+                x=[0, sigma[-1]], 
+                y1=[min_value, min_value], 
+                y2=[data_dict_exp["thresholds"][0], data_dict_exp["thresholds"][0]],
+                color=colors[-1],  # force color
+                alpha=0.2,
+                label=f"k={0}"
+            )
+        for i in range(k_min+1, k_max+1):
+            plt.fill_between(
+                x=[0, sigma[-1]], 
+                y1=[data_dict_exp["thresholds"][i-1], data_dict_exp["thresholds"][i-1]], 
+                y2=[data_dict_exp["thresholds"][i], data_dict_exp["thresholds"][i]],
+                color=colors[i-1],  # force color
+                alpha=0.2,
+                label=f"k={i}"
+            )
+        plt.xlabel(r"$\sigma_\alpha$")
+        plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
+        plt.title("Witness measurement")
+        plt.legend()
+        plt.savefig(os.path.join(out_dir_error_bar, "robustness_"+filename[11:-4]+"_exp.png"))
+        #plt.show()
+    
+####################################################################################
+# 
+#  Redo plots that mark upper and lower bound of confidence interval
+# 
+# ##################################################################################  
+
+plot_bounds = False
+
+if plot_bounds:
+    
+    out_dir_bounds  = os.path.join(out_dir_figures, "bounds")
+    if not os.path.exists(out_dir_bounds):
+        os.makedirs(out_dir_bounds)
+    
+    for filename, data_dict_th, data_dict_exp in zip(filenames, data_th, data_exp):
+
+        # plot results and save to file
+        colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
+
+        plt.figure()
+        plt.errorbar(x=data_dict_th["sigma"], y=data_dict_th["mean"], yerr=data_dict_th["std"], marker='o')
+
+        k_min = np.argwhere(data_dict_th["thresholds"]<np.min(data_dict_th["mean"]-data_dict_th["std"])).flatten()
+        if 0 not in k_min:
+            k_min = 0
+        else:
+            k_min = k_min[-1]
+
+        k_max = np.argwhere(data_dict_th["thresholds"]>np.max(data_dict_th["mean"]+data_dict_th["std"])).flatten()
+        if len(data_dict_th["thresholds"])-1 not in k_max:
+            k_max = len(data_dict_th["thresholds"])-1
+        else:
+            k_max = k_max[0]
+
+        if k_min==0:
+            min_value = np.min(data_dict_th["mean"]-data_dict_th["std"])
+            plt.fill_between(
+                x=[0, sigma[-1]], 
+                y1=[min_value, min_value], 
+                y2=[data_dict_th["thresholds"][0], data_dict_th["thresholds"][0]],
+                color=colors[-1],  # force color
+                alpha=0.2,
+                label=f"k={0}"
+            )
+        for i in range(k_min+1, k_max+1):
+            plt.fill_between(
+                x=[0, sigma[-1]], 
+                y1=[data_dict_th["thresholds"][i-1], data_dict_th["thresholds"][i-1]], 
+                y2=[data_dict_th["thresholds"][i],   data_dict_th["thresholds"][i]],
+                color=colors[i-1],  # force color
+                alpha=0.2,
+                label=f"k={i}"
+            )
+        plt.xlabel(r"$\sigma_\alpha$")
+        plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
+        plt.title("Witness measurement")
+        plt.legend()
+        plt.savefig(os.path.join(out_dir_bounds, "robustness_"+filename[11:-4]+".png"))
+        #plt.show()
+
+        # plot results
+        colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
+
+        plt.figure()
+        plt.errorbar(x=data_dict_exp["sigma"], y=data_dict_exp["mean"], yerr=data_dict_exp["std"], marker='o')
+
+        k_min = np.argwhere(thresholds<np.min(data_dict_exp["mean"]-data_dict_exp["std"])).flatten()
+        if 0 not in k_min:
+            k_min = 0
+        else:
+            k_min = k_min[-1]
+
+        k_max = np.argwhere(thresholds>np.max(data_dict_exp["mean"]+data_dict_exp["std"])).flatten()
+        if len(thresholds)-1 not in k_max:
+            k_max = len(thresholds)-1
+        else:
+            k_max = k_max[0]
+
+        if k_min==0:
+            min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"])
+            plt.fill_between(
+                x=[0, sigma[-1]], 
+                y1=[min_value, min_value], 
+                y2=[data_dict_exp["thresholds"][0], data_dict_exp["thresholds"][0]],
+                color=colors[-1],  # force color
+                alpha=0.2,
+                label=f"k={0}"
+            )
+        for i in range(k_min+1, k_max+1):
+            plt.fill_between(
+                x=[0, sigma[-1]], 
+                y1=[data_dict_exp["thresholds"][i-1], data_dict_exp["thresholds"][i-1]], 
+                y2=[data_dict_exp["thresholds"][i], data_dict_exp["thresholds"][i]],
+                color=colors[i-1],  # force color
+                alpha=0.2,
+                label=f"k={i}"
+            )
+        plt.xlabel(r"$\sigma_\alpha$")
+        plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
+        plt.title("Witness measurement")
+        plt.legend()
+        plt.savefig(os.path.join(out_dir_bounds, "robustness_"+filename[11:-4]+"_exp.png"))
+        #plt.show()    
 
 
