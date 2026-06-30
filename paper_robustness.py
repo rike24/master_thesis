@@ -48,8 +48,9 @@ filenames = [filename_gkp, filename_cat, filename_bin]
 
 # set parameters for computation
 compute_data = False
-n_sigma = 100
-n_samples = 1000
+compute_raw_data = True
+n_sigma = 10
+n_samples = 100
 sigma = np.linspace(10**(-6), 0.25, n_sigma)
 
 # compute wigner fct of theoretical states only relevant for test plots of point selection
@@ -116,13 +117,39 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     data_th.append(data_dict_th)
     data_exp.append(data_dict_exp)
     
+    # compute raw data for bound plot (check bias)
+    data_file_raw = os.path.join(out_dir_data,  "robustness_raw_" +filename[11:-4]+".npz")
+    
+    if compute_raw_data:
+
+        data_dict_raw = {
+            "sigma": sigma,
+            "th": [],
+            "exp": [],
+            "k": k,
+            "thresholds": thresholds
+        }
+        
+        for s in sigma:
+
+            witness_msmt_th  = measure_witness_raw(psi, alpha, a, n_samples, sigma=s)
+            witness_msmt_exp = measure_witness_raw(rho, alpha, a, n_samples, sigma=s)
+            data_dict_raw["th"].append(witness_msmt_th)
+            data_dict_raw["exp"].append(witness_msmt_exp)
+
+        # save intermediate data for robustness plot
+        np.savez(data_file_raw,  **data_dict_raw)
+    
+    else: # open saved data instead
+        data_dict_raw  = np.load(data_file_raw)
+    
 ####################################################################################
 # 
 #  Plots with errorbars for displacement robustness
 # 
 # ##################################################################################  
 
-plot_error_bar = True
+plot_error_bar = False
 
 if plot_error_bar:
     
