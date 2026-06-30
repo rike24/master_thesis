@@ -578,7 +578,38 @@ def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples=500):
     plt.legend()
     plt.show()
 
-def plot_threshold_bounds():
+def plot_threshold_bounds(thresholds, min_value, max_value, sigma, colors):
+    
+    k_min = np.argwhere(thresholds<min_value).flatten()
+    if 0 not in k_min:
+        k_min = 0
+    else:
+        k_min = k_min[-1]
+
+    k_max = np.argwhere(thresholds>max_value).flatten()
+    if len(thresholds)-1 not in k_max:
+        k_max = len(thresholds)-1
+    else:
+        k_max = k_max[0]
+
+    if k_min==0:
+        plt.fill_between(
+            x=[0, sigma[-1]], 
+            y1=[min_value, min_value], 
+            y2=[thresholds[0], thresholds[0]],
+            color=colors[-1],  # force color
+            alpha=0.2,
+            label=f"k={0}"
+        )
+    for i in range(k_min+1, k_max+1):
+        plt.fill_between(
+            x=[0, sigma[-1]], 
+            y1=[thresholds[i-1], thresholds[i-1]], 
+            y2=[thresholds[i],   thresholds[i]],
+            color=colors[i-1],  # force color
+            alpha=0.2,
+            label=f"k={i}"
+        )
     return
 
 ####################################################################################
