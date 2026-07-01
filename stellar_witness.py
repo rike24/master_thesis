@@ -609,6 +609,42 @@ def plot_confidence_bands(x, samples, color="k"):
     samples: array of shape (n_sigma, n_realizations)
     """
 
+    max_values = np.max(samples, axis=1)
+
+    q10 = np.quantile(samples, 0.10, axis=1)
+    q40 = np.quantile(samples, 0.40, axis=1)
+    q100 = np.quantile(samples, 1.00, axis=1)
+
+    # 90% interval
+    plt.fill_between(
+        x,
+        q10,
+        q100,
+        color=color,
+        alpha=0.20,
+        label="90%"
+    )
+
+    # 60% interval
+    plt.fill_between(
+        x,
+        q40,
+        q100,
+        color=color,
+        alpha=0.40,
+        label="60%"
+    )
+
+    plt.plot(x, max_values, color=color, lw=2, label="Max")
+
+    return q10.min(), q100.max()
+
+
+def plot_confidence_bands_copy(x, samples, color="k"):
+    """
+    samples: array of shape (n_sigma, n_realizations)
+    """
+
     mean = np.mean(samples, axis=1)
 
     q05 = np.quantile(samples, 0.05, axis=1)
