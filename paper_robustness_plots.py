@@ -172,9 +172,9 @@ if plot_error_bar:
                               max_value = np.max(data_dict_th["mean"]+data_dict_th["std"]),
                               x = sigma,
                               colors = threshold_colors)
-        plt.xlabel(r"$\sigma_\alpha$")
-        plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
-        plt.title("Witness measurement")
+        plt.xlabel(r"$\sigma_\alpha$", fontsize=14)
+        plt.ylabel(r"$\mathrm{Tr}[\psi W]$", fontsize=14)
+        #plt.title("Witness measurement", fontsize=14)
         plt.legend()
         plt.savefig(os.path.join(out_dir_error_bar, "robustness_"+filename[11:-4]+".png"))
         #plt.show()
@@ -189,9 +189,9 @@ if plot_error_bar:
                               max_value = np.max(data_dict_exp["mean"]+data_dict_exp["std"]),
                               x = sigma,
                               colors = threshold_colors)
-        plt.xlabel(r"$\sigma_\alpha$")
-        plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
-        plt.title("Witness measurement")
+        plt.xlabel(r"$\sigma_\alpha$", fontsize=14)
+        plt.ylabel(r"$\mathrm{Tr}[\psi W]$", fontsize=14)
+        #plt.title("Witness measurement", fontsize=14)
         plt.legend()
         plt.savefig(os.path.join(out_dir_error_bar, "robustness_"+filename[11:-4]+"_exp.png"))
         #plt.show()
