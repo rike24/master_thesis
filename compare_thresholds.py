@@ -68,8 +68,8 @@ for file_name in file_names:
     alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, file_name))
     stellar_rank = evaluate_stellar_rank(alpha, a, thresholds, k, psi)
     
-    if "random_1" in file_name:
-        data["type"].append("random_1")
+    if "random" in file_name:
+        data["type"].append("random")
     elif "spiral" in file_name:
         data["type"].append("spiral")
     else:
