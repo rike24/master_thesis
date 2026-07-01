@@ -152,7 +152,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
 # 
 # ##################################################################################  
 
-plot_error_bar = False
+plot_error_bar = True
 
 if plot_error_bar:
     
@@ -163,7 +163,7 @@ if plot_error_bar:
     for filename, data_dict_th, data_dict_exp in zip(filenames, data_th, data_exp):
 
         # plot results and save to file
-        colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
+        threshold_colors = plt.get_cmap("tab10").colors[:6]
 
         plt.figure()
         plt.errorbar(x=data_dict_th["sigma"], y=data_dict_th["mean"], yerr=data_dict_th["std"], marker='o')
@@ -171,7 +171,7 @@ if plot_error_bar:
                               min_value = np.min(data_dict_th["mean"]-data_dict_th["std"]),
                               max_value = np.max(data_dict_th["mean"]+data_dict_th["std"]),
                               x = sigma,
-                              colors = colors)
+                              colors = threshold_colors)
         plt.xlabel(r"$\sigma_\alpha$")
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
         plt.title("Witness measurement")
@@ -188,7 +188,7 @@ if plot_error_bar:
                               min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"]),
                               max_value = np.max(data_dict_exp["mean"]+data_dict_exp["std"]),
                               x = sigma,
-                              colors = colors)
+                              colors = threshold_colors)
         plt.xlabel(r"$\sigma_\alpha$")
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
         plt.title("Witness measurement")
@@ -202,7 +202,7 @@ if plot_error_bar:
 # 
 # ##################################################################################  
 
-plot_bounds = True
+plot_bounds = False
 
 if plot_bounds:
     
@@ -213,9 +213,6 @@ if plot_bounds:
     for filename, data_dict_raw in zip(filenames, data_raw):
 
         # plot results and save to file
-        colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
-        cmap = plt.get_cmap("viridis")
-        threshold_colors = cmap(np.linspace(0.2, 0.9, 7))
         threshold_colors = plt.get_cmap("tab10").colors[:6]
 
         plt.figure()
