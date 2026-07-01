@@ -620,7 +620,7 @@ def plot_confidence_bands(x, samples, color="k"):
         q05,
         q95,
         color=color,
-        alpha=0.15,
+        alpha=0.12,
         label="90% interval"
     )
 
@@ -630,7 +630,7 @@ def plot_confidence_bands(x, samples, color="k"):
         q20,
         q80,
         color=color,
-        alpha=0.35,
+        alpha=0.25,
         label="60% interval"
     )
 
