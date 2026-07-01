@@ -60,6 +60,7 @@ sigma = np.linspace(10**(-6), 0.25, n_sigma)
 
 data_th = []
 data_exp = []
+data_raw = []
 
 for filename, psi, rho in zip(filenames, psi_states, rho_states):
 
@@ -143,6 +144,8 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
     else: # open saved data instead
         data_dict_raw  = np.load(data_file_raw)
     
+    data_raw.append(data_dict_raw)
+
 ####################################################################################
 # 
 #  Plots with errorbars for displacement robustness
@@ -207,7 +210,7 @@ if plot_bounds:
     if not os.path.exists(out_dir_bounds):
         os.makedirs(out_dir_bounds)
     
-    for filename, data_dict_th, data_dict_exp in zip(filenames, data_th, data_exp):
+    for filename, data_dict_raw in zip(filenames, data_raw):
 
         # plot results and save to file
         colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
