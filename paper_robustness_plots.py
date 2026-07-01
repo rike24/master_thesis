@@ -152,7 +152,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
 # 
 # ##################################################################################  
 
-plot_error_bar = True
+plot_error_bar = False
 
 if plot_error_bar:
     
@@ -189,7 +189,7 @@ if plot_error_bar:
 # 
 # ##################################################################################  
 
-plot_bounds = True
+plot_bounds = False
 
 if plot_bounds:
     
