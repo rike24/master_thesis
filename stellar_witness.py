@@ -580,38 +580,63 @@ def test_measure_sample(psi, xvec, alpha, a, thresholds, n_samples=500):
 
 
 def plot_threshold_bounds(thresholds, min_value, max_value, x, colors):
-    
-    k_min = np.argwhere(thresholds<min_value).flatten()
-    if 0 not in k_min:
-        k_min = 0
-    else:
-        k_min = k_min[-1]
 
-    k_max = np.argwhere(thresholds>max_value).flatten()
-    if len(thresholds)-1 not in k_max:
-        k_max = len(thresholds)-1
-    else:
-        k_max = k_max[0]
+    k_min = np.searchsorted(thresholds, min_value, side="right")
+    k_max = np.searchsorted(thresholds, max_value, side="left")
 
-    if k_min==0:
+    lower = min_value
+
+    for i in range(k_min, k_max + 1):
+
+        upper = thresholds[i] if i < len(thresholds) else max_value
+
         plt.fill_between(
-            x=[0, x[-1]], 
-            y1=[min_value, min_value], 
-            y2=[thresholds[0], thresholds[0]],
-            color=colors[-1],  # force color
+            x,
+            lower,
+            upper,
+            color=colors[i % len(colors)],
             alpha=0.2,
-            label=f"k={0}"
+            label=f"$k={i}$"
         )
-    for i in range(k_min+1, k_max+1):
-        plt.fill_between(
-            x=[0, x[-1]], 
-            y1=[thresholds[i-1], thresholds[i-1]], 
-            y2=[thresholds[i],   thresholds[i]],
-            color=colors[i-1],  # force color
-            alpha=0.2,
-            label=f"k={i}"
-        )
-    return
+
+        lower = upper
+
+
+def plot_confidence_bands(x, samples, color="k"):
+    """
+    samples: array of shape (n_sigma, n_realizations)
+    """
+
+    mean = np.mean(samples, axis=1)
+
+    q05 = np.quantile(samples, 0.05, axis=1)
+    q20 = np.quantile(samples, 0.20, axis=1)
+    q80 = np.quantile(samples, 0.80, axis=1)
+    q95 = np.quantile(samples, 0.95, axis=1)
+
+    # 90% interval
+    plt.fill_between(
+        x,
+        q05,
+        q95,
+        color=color,
+        alpha=0.15,
+        label="90% interval"
+    )
+
+    # 60% interval
+    plt.fill_between(
+        x,
+        q20,
+        q80,
+        color=color,
+        alpha=0.35,
+        label="60% interval"
+    )
+
+    plt.plot(x, mean, color=color, lw=2, label="Mean")
+
+    return q05.min(), q95.max()
 
 ####################################################################################
 # 

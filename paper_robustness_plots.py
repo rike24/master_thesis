@@ -213,14 +213,8 @@ if plot_bounds:
         colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
 
         plt.figure()
-        plt.plot(data_dict_raw["sigma"],  np.min(data_dict_raw["th"], axis=1), color='k', linestyle='--')
-        plt.plot(data_dict_raw["sigma"],  np.max(data_dict_raw["th"], axis=1), color='k', linestyle='--')
-        plt.plot(data_dict_raw["sigma"], np.mean(data_dict_raw["th"], axis=1), color='k', linestyle='-')
-        plot_threshold_bounds(thresholds = data_dict_th["thresholds"], 
-                              min_value = np.min(data_dict_raw["th"]),
-                              max_value = np.max(data_dict_raw["th"]),
-                              x = sigma,
-                              colors = colors)
+        min_value, max_value = plot_confidence_bands(data_dict_raw["sigma"], data_dict_raw["th"])
+        plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x = sigma, colors = colors)
         plt.xlabel(r"$\sigma_\alpha$")
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
         plt.title("Witness measurement")
@@ -232,14 +226,8 @@ if plot_bounds:
         colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
 
         plt.figure()
-        plt.plot(data_dict_raw["sigma"],  np.min(data_dict_raw["exp"], axis=1), color='k', linestyle='--')
-        plt.plot(data_dict_raw["sigma"],  np.max(data_dict_raw["exp"], axis=1), color='k', linestyle='--')
-        plt.plot(data_dict_raw["sigma"], np.mean(data_dict_raw["exp"], axis=1), color='k', linestyle='-')
-        plot_threshold_bounds(thresholds = data_dict_th["thresholds"], 
-                              min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"]),
-                              max_value = np.max(data_dict_exp["mean"]+data_dict_exp["std"]),
-                              x = sigma,
-                              colors = colors)
+        min_value, max_value = plot_confidence_bands(data_dict_raw["sigma"], data_dict_raw["exp"], color='k')
+        plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x = sigma, colors = colors)
         plt.xlabel(r"$\sigma_\alpha$")
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
         plt.title("Witness measurement")
