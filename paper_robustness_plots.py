@@ -152,7 +152,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
 # 
 # ##################################################################################  
 
-plot_error_bar = False
+plot_error_bar = True
 
 if plot_error_bar:
     
@@ -160,41 +160,28 @@ if plot_error_bar:
     if not os.path.exists(out_dir_error_bar):
         os.makedirs(out_dir_error_bar)
     
-    for filename, data_dict_th, data_dict_exp in zip(filenames, data_th, data_exp):
+    for filename, data_dict_raw in zip(filenames, data_raw):
 
         # plot results and save to file
         threshold_colors = plt.get_cmap("tab10").colors[:6]
 
         plt.figure()
-        plt.errorbar(x=data_dict_th["sigma"], y=data_dict_th["mean"], yerr=data_dict_th["std"], marker='o')
-        plot_threshold_bounds(thresholds = data_dict_th["thresholds"], 
-                              min_value = np.min(data_dict_th["mean"]-data_dict_th["std"]),
-                              max_value = np.max(data_dict_th["mean"]+data_dict_th["std"]),
-                              x = sigma,
-                              colors = threshold_colors)
+        #plt.errorbar(x=data_dict_th["sigma"], y=data_dict_th["mean"], yerr=data_dict_th["std"], marker='o')
+        if "gkp" in filename:
+            _, max_value = plot_confidence_bands_copy(sigma[0:40], data_dict_raw["th"][0:40], color='k')
+            min_value, _ = plot_confidence_bands_copy(sigma[0:40], data_dict_raw["exp"][0:40], color='royalblue')
+            plot_threshold_bounds(data_dict_raw["thresholds"][0:40], min_value, max_value, x=sigma[0:40], colors=threshold_colors)
+        else:
+            _, max_value = plot_confidence_bands_copy(sigma, data_dict_raw["th"], color='k')
+            min_value, _ = plot_confidence_bands_copy(sigma, data_dict_raw["exp"], color='royalblue')
+            plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=threshold_colors)
         plt.xlabel(r"$\sigma_\alpha$", fontsize=14)
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$", fontsize=14)
         #plt.title("Witness measurement", fontsize=14)
-        plt.legend()
+        plt.legend(ncol=2, loc='lower left')
         plt.savefig(os.path.join(out_dir_error_bar, "robustness_"+filename[11:-4]+".png"))
         #plt.show()
 
-        # plot results
-        colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
-
-        plt.figure()
-        plt.errorbar(x=data_dict_exp["sigma"], y=data_dict_exp["mean"], yerr=data_dict_exp["std"], marker='o')
-        plot_threshold_bounds(thresholds = data_dict_exp["thresholds"], 
-                              min_value = np.min(data_dict_exp["mean"]-data_dict_exp["std"]),
-                              max_value = np.max(data_dict_exp["mean"]+data_dict_exp["std"]),
-                              x = sigma,
-                              colors = threshold_colors)
-        plt.xlabel(r"$\sigma_\alpha$", fontsize=14)
-        plt.ylabel(r"$\mathrm{Tr}[\psi W]$", fontsize=14)
-        #plt.title("Witness measurement", fontsize=14)
-        plt.legend()
-        plt.savefig(os.path.join(out_dir_error_bar, "robustness_"+filename[11:-4]+"_exp.png"))
-        #plt.show()
     
 ####################################################################################
 # 
