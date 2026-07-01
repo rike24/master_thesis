@@ -202,7 +202,7 @@ if plot_error_bar:
 # 
 # ##################################################################################  
 
-plot_bounds = False
+plot_bounds = True
 
 if plot_bounds:
     
@@ -215,28 +215,22 @@ if plot_bounds:
         # plot results and save to file
         threshold_colors = plt.get_cmap("tab10").colors[:6]
 
+
         plt.figure()
-        _, max_value = plot_confidence_bands(data_dict_raw["sigma"], data_dict_raw["th"], color='k')
-        min_value, _ = plot_confidence_bands(data_dict_raw["sigma"], data_dict_raw["exp"], color='royalblue')
-        plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=threshold_colors)
+        if "gkp" in filename:
+            _, max_value = plot_confidence_bands(sigma[0:40], data_dict_raw["th"][0:40], color='k')
+            min_value, _ = plot_confidence_bands(sigma[0:40], data_dict_raw["exp"][0:40], color='royalblue')
+            plot_threshold_bounds(data_dict_raw["thresholds"][0:40], min_value, max_value, x=sigma[0:40], colors=threshold_colors)
+        else:
+            _, max_value = plot_confidence_bands(sigma, data_dict_raw["th"], color='k')
+            min_value, _ = plot_confidence_bands(sigma, data_dict_raw["exp"], color='royalblue')
+            plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=threshold_colors)
         plt.xlabel(r"$\sigma_\alpha$", fontsize=14)
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$", fontsize=14)
         #plt.title("Witness measurement", fontsize=14)
         plt.legend(ncol=2, loc='lower left')
         plt.savefig(os.path.join(out_dir_bounds, "robustness_"+filename[11:-4]+".png"))
         #plt.show()
-
-        # plot results
-        colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
-
-        plt.figure()
-        min_value, max_value = plot_confidence_bands(data_dict_raw["sigma"], data_dict_raw["exp"], color='k')
-        plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=threshold_colors)
-        plt.xlabel(r"$\sigma_\alpha$", fontsize=14)
-        plt.ylabel(r"$\mathrm{Tr}[\psi W]$", fontsize=14)
-        #plt.title("Witness measurement", fontsize=14)
-        plt.legend(ncol=2, loc='lower left')
-        plt.savefig(os.path.join(out_dir_bounds, "robustness_"+filename[11:-4]+"_exp.png"))
-        #plt.show()    
+   
 
 
