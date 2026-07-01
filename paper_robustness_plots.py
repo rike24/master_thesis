@@ -49,8 +49,8 @@ filenames = [filename_gkp, filename_cat, filename_bin]
 # set parameters for computation
 compute_data = False
 compute_raw_data = False
-n_sigma = 10
-n_samples = 100
+n_sigma = 100
+n_samples = 1000
 sigma = np.linspace(10**(-6), 0.25, n_sigma)
 
 # compute wigner fct of theoretical states only relevant for test plots of point selection
@@ -214,10 +214,14 @@ if plot_bounds:
 
         # plot results and save to file
         colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
+        cmap = plt.get_cmap("viridis")
+        threshold_colors = cmap(np.linspace(0.2, 0.9, 7))
+        threshold_colors = plt.get_cmap("tab10").colors[:6]
 
         plt.figure()
-        min_value, max_value = plot_confidence_bands(data_dict_raw["sigma"], data_dict_raw["th"])
-        plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x = sigma, colors = colors)
+        _, max_value = plot_confidence_bands(data_dict_raw["sigma"], data_dict_raw["th"], color='k')
+        min_value, _ = plot_confidence_bands(data_dict_raw["sigma"], data_dict_raw["exp"], color='royalblue')
+        plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=threshold_colors)
         plt.xlabel(r"$\sigma_\alpha$")
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
         plt.title("Witness measurement")
@@ -230,7 +234,7 @@ if plot_bounds:
 
         plt.figure()
         min_value, max_value = plot_confidence_bands(data_dict_raw["sigma"], data_dict_raw["exp"], color='k')
-        plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x = sigma, colors = colors)
+        plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=threshold_colors)
         plt.xlabel(r"$\sigma_\alpha$")
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$")
         plt.title("Witness measurement")
