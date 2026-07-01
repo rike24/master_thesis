@@ -37,7 +37,7 @@ for n_phase in range(1, 4):
 
     print("--- analyzing points for random phases {0} ---".format(n_phase))
 
-    filename_random = "thresholds_" + state_name + "_random_1_" + str(n_phase) + ".npz"
+    filename_random = "thresholds_" + state_name + "_random1_" + str(n_phase) + ".npz"
     alpha, a = random_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a_radii=a_radii) # random phase selection
     #filename_spiral = "thresholds_" + state_name + "_spiral_" + str(n_phase) + ".npz"
     #alpha, a = spiral_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a_radii=a_radii) # spiral phase selection
