@@ -68,6 +68,14 @@ for file_name in file_names:
     alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, file_name))
     stellar_rank = evaluate_stellar_rank(alpha, a, thresholds, k, psi)
 
+    # check thresholds of saved data
+    print(f"--- results for {file_name.split('_')[1]} with {file_name.split('_')[2]} sample and {file_name.split('_')[3][0]} points per radius ---")
+    alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, file_name))
+    for i in range(len(k)):
+        print("k = {0}, threshold = {1:.4f}".format(k[i], thresholds[i]))
+    print("stellar rank = {0}".format(stellar_rank))
+    print()
+
     data["type"].append(file_name.split("_")[2])
     data["thresholds"].append(thresholds)
     data["n_alphas"].append(len(alpha))
@@ -81,7 +89,7 @@ pivot = df.pivot(
     values="stellar_rank"
 )
 
-ax = pivot.plot.bar(rot=0)
+ax = pivot.plot.bar(rot=0, color=["royalblue", "limegreen", "forestgreen", "orange"])
 
 ax.set_xlabel("Number of points")
 ax.set_ylabel("Stellar Rank")
