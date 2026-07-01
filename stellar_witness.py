@@ -600,6 +600,8 @@ def plot_threshold_bounds(thresholds, min_value, max_value, x, colors):
         )
 
         lower = upper
+    
+    plt.margins(x=0, y=0)
 
 
 def plot_confidence_bands(x, samples, color="k"):
@@ -621,7 +623,7 @@ def plot_confidence_bands(x, samples, color="k"):
         q95,
         color=color,
         alpha=0.12,
-        label="90% interval"
+        label="90%"
     )
 
     # 60% interval
@@ -631,7 +633,7 @@ def plot_confidence_bands(x, samples, color="k"):
         q80,
         color=color,
         alpha=0.25,
-        label="60% interval"
+        label="60%"
     )
 
     plt.plot(x, mean, color=color, lw=2, label="Mean")
