@@ -152,7 +152,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
 # 
 # ##################################################################################  
 
-plot_error_bar = False
+plot_error_bar = True
 
 if plot_error_bar:
     
@@ -164,17 +164,35 @@ if plot_error_bar:
 
         # plot results and save to file
         threshold_colors = plt.get_cmap("tab10").colors[:6]
+        colors = [
+            "#882255",  # wine
+
+            "#D55E00",  # vermillion
+            "#E69F00",  # orange
+
+            "#DDCC77",  # sand
+            "#999933",  # olive
+
+            "#117733",  # green
+            "#44AA99",  # teal
+            "#88CCEE",  # light cyan
+
+            "#4477AA",  # medium blue
+            "#030FE4",  # deep blue
+
+            "#000000",  # slate blue-gray
+        ]
 
         plt.figure()
         #plt.errorbar(x=data_dict_th["sigma"], y=data_dict_th["mean"], yerr=data_dict_th["std"], marker='o')
         if "gkp" in filename:
             _, max_value = plot_confidence_bands_copy(sigma[0:40], data_dict_raw["th"][0:40], color='k')
             min_value, _ = plot_confidence_bands_copy(sigma[0:40], data_dict_raw["exp"][0:40], color='royalblue')
-            plot_threshold_bounds(data_dict_raw["thresholds"][0:40], min_value, max_value, x=sigma[0:40], colors=threshold_colors)
+            plot_threshold_bounds(data_dict_raw["thresholds"][0:40], min_value, max_value, x=sigma[0:40], colors=colors)
         else:
             _, max_value = plot_confidence_bands_copy(sigma, data_dict_raw["th"], color='k')
             min_value, _ = plot_confidence_bands_copy(sigma, data_dict_raw["exp"], color='royalblue')
-            plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=threshold_colors)
+            plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=colors)
         plt.xlabel(r"$\sigma_\alpha$", fontsize=14)
         plt.ylabel(r"$\mathrm{Tr}[\psi W]$", fontsize=14)
         #plt.title("Witness measurement", fontsize=14)

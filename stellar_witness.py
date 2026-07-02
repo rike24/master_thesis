@@ -658,7 +658,7 @@ def plot_confidence_bands_copy(x, samples, color="k"):
         q05,
         q95,
         color=color,
-        alpha=0.12,
+        alpha=0.15,
         label="90%"
     )
 
@@ -668,7 +668,7 @@ def plot_confidence_bands_copy(x, samples, color="k"):
         q20,
         q80,
         color=color,
-        alpha=0.25,
+        alpha=0.3,
         label="60%"
     )
 
