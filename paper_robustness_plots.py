@@ -176,7 +176,7 @@ if plot_error_bar:
             min_value, _ = plot_confidence_bands_copy(sigma, data_dict_raw["exp"], color='royalblue')
             plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=threshold_colors)
         plt.xlabel(r"$\sigma_\alpha$", fontsize=14)
-        plt.ylabel(r"$\mathrm{Tr}[\psi W]$", fontsize=14)
+        plt.ylabel(r"$\mathrm{Tr}[\hat{\rho} \hat{W}]$", fontsize=14)
         #plt.title("Witness measurement", fontsize=14)
         plt.legend(ncol=2, loc='lower left')
         plt.savefig(os.path.join(out_dir_error_bar, "robustness_"+filename[11:-4]+".png"))
@@ -189,7 +189,7 @@ if plot_error_bar:
 # 
 # ##################################################################################  
 
-plot_bounds = False
+plot_bounds = True
 
 if plot_bounds:
     
@@ -213,10 +213,10 @@ if plot_bounds:
             min_value, _ = plot_confidence_bands(sigma, data_dict_raw["exp"], color='royalblue')
             plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=threshold_colors)
         plt.xlabel(r"$\sigma_\alpha$", fontsize=14)
-        plt.ylabel(r"$\mathrm{Tr}[\psi W]$", fontsize=14)
+        plt.ylabel(r"$\mathrm{Tr}[\hat{\rho} \hat{W}']$", fontsize=14)
         #plt.title("Witness measurement", fontsize=14)
         plt.legend(ncol=2, loc='lower left')
-        plt.savefig(os.path.join(out_dir_bounds, "robustness_"+filename[11:-4]+".png"))
+        plt.savefig(os.path.join(out_dir_bounds, "robustness_"+filename[11:-4]+".pdf"))
         #plt.show()
    
 
