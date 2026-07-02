@@ -595,7 +595,7 @@ def plot_threshold_bounds(thresholds, min_value, max_value, x, colors):
             lower,
             upper,
             color=colors[i % len(colors)],
-            alpha=0.2,
+            alpha=0.25,
             label=f"$k={i}$"
         )
 
@@ -658,7 +658,7 @@ def plot_confidence_bands_copy(x, samples, color="k"):
         q05,
         q95,
         color=color,
-        alpha=0.15,
+        alpha=0.2,
         label="90%"
     )
 
@@ -668,7 +668,7 @@ def plot_confidence_bands_copy(x, samples, color="k"):
         q20,
         q80,
         color=color,
-        alpha=0.3,
+        alpha=0.4,
         label="60%"
     )
 
@@ -774,20 +774,27 @@ def open_thresholds(file):
 def measure_witness(psi, alpha, a, n_samples=50, sigma=0.01):
 
     n_truncate = np.shape(psi)[0]
-    r_displacement = np.random.normal(0, sigma, size=(n_samples, len(alpha)))
-    phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, len(alpha)))
-    random_displacement = r_displacement * np.exp(1j * phi_displacement)
-    displaced_alpha = alpha + random_displacement
 
-    witness_measurements = []
-    for i in range(n_samples):
-
-        witness = disp_parity(a, displaced_alpha[i], n_truncate)
-        witness_measurements.append(np.abs((psi * witness).tr()))
-
-    witness_measurements = np.array(witness_measurements)
-
-    return np.mean(witness_measurements), np.std(witness_measurements)
+    if sigma == 0:
+        witness = disp_parity(a, alpha, n_truncate)
+        witness_measurement = np.abs((psi * witness).tr())
+        return witness_measurement, 0.0
+    
+    else:
+        r_displacement = np.random.normal(0, sigma, size=(n_samples, len(alpha)))
+        phi_displacement = np.random.uniform(0, np.pi, size=(n_samples, len(alpha)))
+        random_displacement = r_displacement * np.exp(1j * phi_displacement)
+        displaced_alpha = alpha + random_displacement
+    
+        witness_measurements = []
+        for i in range(n_samples):
+        
+            witness = disp_parity(a, displaced_alpha[i], n_truncate)
+            witness_measurements.append(np.abs((psi * witness).tr()))
+    
+        witness_measurements = np.array(witness_measurements)
+    
+        return np.mean(witness_measurements), np.std(witness_measurements)
 
 
 def measure_witness_raw(psi, alpha, a, n_samples=50, sigma=0.01):
