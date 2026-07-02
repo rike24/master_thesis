@@ -58,9 +58,8 @@ sigma = np.linspace(10**(-6), 0.25, n_sigma)
 #W_cat = qt.wigner(psi_cat, xvec, xvec)
 #W_bin = qt.wigner(psi_bin, xvec, xvec)
 
-data_th = []
-data_exp = []
 data_raw = []
+exp_msmt = []
 
 for filename, psi, rho in zip(filenames, psi_states, rho_states):
 
@@ -71,53 +70,10 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
         print("k = {0}, threshold = {1:.4f}".format(k[i], thresholds[i]))
     #plot_point_selection(W, alpha, xvec)
     print()
-    
-    data_file_th = os.path.join(out_dir_data,  "robustness_th_" +filename[11:-4]+".npz")
-    data_file_exp = os.path.join(out_dir_data, "robustness_exp_" +filename[11:-4]+".npz")
 
-    if compute_data:
-        data_dict_th = {
-            "sigma": sigma,
-            "mean": [],
-            "std": [],
-            "k": k,
-            "thresholds": thresholds
-        }
-        data_dict_exp = {
-            "sigma": sigma,
-            "mean": [],
-            "std": [],
-            "k": k,
-            "thresholds": thresholds
-        }
-        
-        for s in sigma:
+    exp_witness_msmt, _ = measure_witness(rho, alpha, a, 1, sigma=0)
+    exp_msmt.append(exp_witness_msmt)
 
-            mean_measurement_th, std_measurement_th = measure_witness(psi, alpha, a, n_samples, sigma=s)
-            data_dict_th["mean"].append(mean_measurement_th)
-            data_dict_th["std"].append(std_measurement_th)
-
-            mean_measurement_exp, std_measurement_exp = measure_witness(rho, alpha, a, n_samples, sigma=s)
-            data_dict_exp["mean"].append(mean_measurement_exp)
-            data_dict_exp["std"].append(std_measurement_exp)
-
-        # convert list entry to array for consistency
-        data_dict_th["mean"] = np.array(data_dict_th["mean"])
-        data_dict_th["std"]  = np.array(data_dict_th["std"])
-        data_dict_exp["mean"] = np.array(data_dict_exp["mean"])
-        data_dict_exp["std"]  = np.array(data_dict_exp["std"])
-
-        # save intermediate data for robustness plot
-        np.savez(data_file_th,  **data_dict_th)
-        np.savez(data_file_exp, **data_dict_exp)
-
-    else: # open saved data instead
-        data_dict_th  = np.load(data_file_th)
-        data_dict_exp = np.load(data_file_exp)
-        
-    data_th.append(data_dict_th)
-    data_exp.append(data_dict_exp)
-    
     # compute raw data for bound plot (check bias)
     data_file_raw = os.path.join(out_dir_data,  "robustness_raw_" +filename[11:-4]+".npz")
     
@@ -160,9 +116,7 @@ if plot_error_bar:
     if not os.path.exists(out_dir_error_bar):
         os.makedirs(out_dir_error_bar)
     
-    for filename, data_dict_raw in zip(filenames, data_raw):
-
-        exp_witness_msmt, _ = measure_witness(rho, alpha, a, 1, sigma=0)
+    for filename, exp_witness_msmt, data_dict_raw in zip(filenames, exp_msmt, data_raw):
 
         # plot results and save to file
         colors = [
@@ -212,7 +166,7 @@ if plot_error_bar:
 # 
 # ##################################################################################  
 
-plot_bounds = True
+plot_bounds = False
 
 if plot_bounds:
     
