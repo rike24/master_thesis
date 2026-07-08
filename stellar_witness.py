@@ -23,7 +23,6 @@ from matplotlib import cm
 # 
 # ##################################################################################
 
-
 def binomial_state(n_truncate):
     out = qt.fock(n_truncate, 0) + qt.fock(n_truncate, 4)
     return qt.ket2dm(out.unit())
@@ -83,12 +82,52 @@ def fock_2(n_truncate):
     out = qt.fock(n_truncate, 2)
     return qt.ket2dm(out.unit())
 
+
+####################################################################################
+# 
+#  Section to define other usefull gates / operations
+# 
+# ##################################################################################
+
+def rotate(n_truncate, phi):
+    R = (1.0j * phi * qt.num(n_truncate)).expm()
+    return R
+
+
+def phase_randomization(rho, n_samples=1000):
+    """
+    Perform phase randomization on a given density matrix rho.
+    
+    Parameters:
+    rho (Qobj): The input density matrix to be phase randomized.
+    n_samples (int): Number of random phase samples to average over.
+    
+    Returns:
+    Qobj: The phase-randomized density matrix.
+    """
+    # Initialize the phase-randomized density matrix
+    rho_randomized = qt.Qobj(np.zeros(rho.shape), dims=rho.dims)
+
+    #theta = np.random.uniform(0, 2 * np.pi, n_samples)  # for uniformly sampled phases 
+    theta = np.linspace(0, 2 * np.pi, n_samples) # for eqidistant sample of the phase space
+    
+    # Generate random phases and apply them to the density matrix
+    for i in range(n_samples):
+        
+        U_theta = rotate(np.shape(rho)[0], theta[i])
+        rho_randomized += U_theta * rho * U_theta.dag()
+    
+    # Average over the number of samples
+    rho_randomized /= n_samples
+    
+    return rho_randomized
+
+
 ####################################################################################
 # 
 #  Section for constructing the witness with displaced parity measure
 # 
 # ##################################################################################
-
 
 def parity(n_truncate):
     par = np.diag([1, -1] * int(np.ceil(n_truncate / 2)))
@@ -232,12 +271,12 @@ def opt_wit(state, delta):
     # result=sp.optimize.minimize(opt_dis,initial_guess, args=(state,delta), method="BFGS") 
     return [(-1.0) * opt_dis(result.x, state, delta), result.x]
 
+
 ####################################################################################
 # 
 #  Add section to select point sample for class of states
 # 
 # ##################################################################################
-
 
 def select_alpha_cat(psi, xvec):
     
@@ -473,7 +512,6 @@ def select_alpha_binomial(W, xvec):
 # 
 # ##################################################################################
 
-
 def test_point_selection(W, alpha, xvec):
     
     # inverse indexing of Wigner function to get the correct coordinates of the selected points!!!
@@ -676,12 +714,12 @@ def plot_confidence_bands_copy(x, samples, color="k"):
 
     return q05.min(), q95.max()
 
+
 ####################################################################################
 # 
 #  Add some useful run and data handling functions
 # 
 # ##################################################################################
-
 
 def compute_thresholds(alpha, a, k_min=0, k_max=3,n_attempts=100, output=True):
 
@@ -814,6 +852,8 @@ def measure_witness_raw(psi, alpha, a, n_samples=50, sigma=0.01):
     witness_measurements = np.array(witness_measurements)
 
     return witness_measurements
+
+
 
 # some testing code for the point selection, not to be included in the final version
 #n_trunc = 32
