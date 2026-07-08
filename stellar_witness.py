@@ -90,6 +90,16 @@ def fock_2(n_truncate):
 # ##################################################################################
 
 def rotate(n_truncate, phi):
+    """
+    Returns the rotation operator for a given truncation and phase angle.
+    
+    Parameters:
+    n_truncate (int): The truncation level.
+    phi (float): The phase angle.
+    
+    Returns:
+    Qobj: The rotation operator as a Qobj.
+    """
     R = (1.0j * phi * qt.num(n_truncate)).expm()
     return R
 
