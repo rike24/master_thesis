@@ -51,13 +51,20 @@ def gds_element(k, m, r, gamma):
     
     mu = np.cosh(r)
     nu = np.sinh(r)
+
+    coeff_m = np.zeros(m+1)
+    coeff_k = np.zeros(k+1)
     
     gds_sum = 0
     for j in range(np.min([k,m])):
+        
+        coeff_m[m-j] = 1
+        coeff_k[k-j] = 1
+
         gds_sum += (
             2**j * 1.0j**(k-j) * nu**(-j)
-            *sp.special.eval_hermitenorm(m-j, np.conjugate(gamma) / np.sqrt(2*mu*nu))
-            *sp.special.eval_hermitenorm(k-j, (mu*gamma - nu*np.conjugate(gamma)) / np.sqrt(-2*mu*nu))
+            *np.polynomial.hermite_e.hermeval(x=np.conjugate(gamma) / np.emath.sqrt(2*mu*nu), c=coeff_m)
+            *np.polynomial.hermite_e.hermeval(x=(mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu), c=coeff_k)
             / (math.factorial(j)*math.factorial(m-j)*math.factorial(k-j))
         )
     
@@ -71,9 +78,35 @@ def gds_element(k, m, r, gamma):
     return gds_element
 
 
+def gds_matrix(k, n_truncate, r, gamma):
+    """
+    Calculate matrix of generalized displaced squeezed state, with real squeezing
+    and complex displacement.
+    
+    Parameters:
+    k (int):                matrix index, bra number state of projection.
+    n_truncate (int):       the truncation level of the Hilbert space, effectively the sum truncation for
+                            the phase symmetric witness operator.
+    r (float):              Real squeezing parameter.
+    gamma (complex float):  Complex displacement parameter.
+    
+    Returns:
+    (k+1, k+1) ndarray: matrix expression of <m'|D(gamma)S(r)|n><n|D*(gamma)S*(r)|m> for m,m' = 0,1,...,k
+    """
+    
+    gds = np.zeros((k+1, n_truncate), dtype=complex)
 
+    for m in range(k+1):
+        for n in range(n_truncate):
+            gds[m,n] = gds_element(k, m, r, gamma) 
+    
+    gds_matrix = np.dot(gds, gds.T.conj())
+    print("gds_matrix = ", gds_matrix)
+    print("Shape of gds_matrix:", np.shape(gds_matrix))
 
+    return qt.Qobj(gds_matrix)
 
+gds_matrix(5,32,2,1+1j)
 
 
 
