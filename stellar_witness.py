@@ -284,6 +284,24 @@ def opt_wit(state, delta):
 
 ####################################################################################
 # 
+#  Section for constructing the phase averaged witness
+# 
+# ##################################################################################
+
+def witness_phase_avg(n_truncate, r):
+    
+    witness_matrix = np.eye(n_truncate)
+    
+    for i in range(n_truncate):
+        witness_matrix[i,i] = (-1)**i * np.exp(-2*r**2) * sp.special.eval_laguerre(i, 4*r**2)
+    
+    witness_op = qt.Qobj(witness_matrix)
+    
+    return witness_op
+
+
+####################################################################################
+# 
 #  Add section to select point sample for class of states
 # 
 # ##################################################################################
