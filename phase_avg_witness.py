@@ -13,6 +13,29 @@ from matplotlib import cm
 
 
 
+def witness_phase_avg_diagonal(n_truncate, r):
+    """
+    Returns the phase averaged diplaced parity operator for a given truncation.
+    
+    Parameters:
+    n_truncate (int): The truncation level.
+    r (float or array of floats): Radius of the diplacement.
+    
+    Returns:
+    1-D array: The diagonal elements of the phase averaged displaced parity operator.
+    """
+
+    witness_matrix = np.zeros(n_truncate)
+    
+    for i in range(n_truncate):
+        witness_matrix[i] = (-1)**i * np.exp(-2*r**2) * sp.special.eval_laguerre(i, 4*r**2)
+    
+    #witness_op = qt.Qobj(witness_matrix)
+    witness_op = witness_matrix
+
+    return witness_op
+
+
 def witness_phase_avg(n_truncate, r):
     """
     Returns the phase averaged diplaced parity operator for a given truncation.
@@ -24,13 +47,16 @@ def witness_phase_avg(n_truncate, r):
     Returns:
     Qobj: The witness operator as a Qobj.
     """
+
     witness_matrix = np.eye(n_truncate)
-    
-    for i in range(n_truncate):
-        witness_matrix[i,i] = (-1)**i * np.exp(-2*r**2) * sp.special.eval_laguerre(i, 4*r**2)
-    
-    witness_op = qt.Qobj(witness_matrix)
-    
+
+    witness_diagonal = witness_phase_avg_diagonal(n_truncate, r)
+
+    np.fill_diagonal(witness_matrix, witness_diagonal)
+
+    #witness_op = qt.Qobj(witness_matrix)
+    witness_op = witness_matrix
+
     return witness_op
 
 
@@ -78,10 +104,38 @@ def gds_element(k, m, r, gamma):
     return gds_element
 
 
-def gds_matrix(k, n_truncate, r, gamma):
+def gds_matrix(k, n_fock, r, gamma):
     """
     Calculate matrix of generalized displaced squeezed state, with real squeezing
     and complex displacement.
+    
+    Parameters:
+    k (int):                matrix index, bra number state of projection.
+    n_fock (int):           the number of the fock state to comepute general displaced squeezed state.
+    r (float):              Real squeezing parameter.
+    gamma (complex float):  Complex displacement parameter.
+    
+    Returns:
+    (k+1, k+1) ndarray: matrix expression of <m'|D(gamma)S(r)|n><n|D*(gamma)S*(r)|m> for m,m' = 0,1,...,k
+    """
+    
+    gds = np.zeros((k+1, n_fock), dtype=complex)
+
+    for m in range(k+1):
+        for n in range(n_fock):
+            gds[m,n] = gds_element(k, m, r, gamma) 
+    
+    gds_matrix = np.dot(gds, gds.T.conj())
+
+    #gds_op = qt.Qobj(gds_matrix)
+
+    return gds_matrix
+
+
+def ph_opt_matrix(k, n_truncate, r, gamma):
+    """
+    Calculate optimization matrix for the eigenvalue problem of the phase averaged witness operator,
+    for the threshold computation.
     
     Parameters:
     k (int):                matrix index, bra number state of projection.
@@ -93,22 +147,16 @@ def gds_matrix(k, n_truncate, r, gamma):
     Returns:
     (k+1, k+1) ndarray: matrix expression of <m'|D(gamma)S(r)|n><n|D*(gamma)S*(r)|m> for m,m' = 0,1,...,k
     """
+
+    ph_opt = np.zeros((k+1, k+1), dtype=complex)
+
+    witness_dia = witness_phase_avg_diagonal(n_truncate, r)
+
+    for n in range(n_truncate):
+        ph_opt += gds_matrix(k, n, r, gamma) * witness_dia[n]
     
-    gds = np.zeros((k+1, n_truncate), dtype=complex)
-
-    for m in range(k+1):
-        for n in range(n_truncate):
-            gds[m,n] = gds_element(k, m, r, gamma) 
-    
-    gds_matrix = np.dot(gds, gds.T.conj())
-    print("gds_matrix = ", gds_matrix)
-    print("Shape of gds_matrix:", np.shape(gds_matrix))
-
-    return qt.Qobj(gds_matrix)
-
-gds_matrix(5,32,2,1+1j)
+    return ph_opt
 
 
-
-
+print(ph_opt_matrix(2, 5, 0.5, 1.0 + 0.5j))
 
