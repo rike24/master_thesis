@@ -158,5 +158,93 @@ def ph_opt_matrix(k, n_truncate, r, gamma):
     return ph_opt
 
 
-print(ph_opt_matrix(2, 5, 0.5, 1.0 + 0.5j))
+def ph_opt_eig(k, n_truncate, r, gamma): # chek if prefactors, real??? necessary
+    """
+    Calculate the maximum eigenvalue of the optimization matrix for the threshold computation
+    of the phase averaged witness operator.
+    
+    Parameters:
+    k (int):                matrix index, bra number state of projection.
+    n_truncate (int):       the truncation level of the Hilbert space, effectively the sum truncation for
+                            the phase symmetric witness operator.
+    r (float):              Real squeezing parameter.
+    gamma (complex float):  Complex displacement parameter.
+    
+    Returns:
+    float: the maximum eigenvalue of the optimization matrix
+    """
+
+    ph_opt = ph_opt_matrix(k, n_truncate, r, gamma)
+
+    max_eig = np.max(np.linalg.eigvals(ph_opt))
+    
+    return max_eig # prefactors, real???
+
+
+def find_threshold(k, a, alpha, n_attempts=10): # needs to be adapted for multiple points, new formalism
+    """
+    Find the threshold k for the phase averaged witness operator.
+    
+    Parameters:
+    k (int):                    stellar rank threshold number.
+    n_truncate (int):           the truncation level of the Hilbert space, effectively the sum truncation for
+                                the phase symmetric witness operator.
+    alpha_r (ndarray, float):   Real squeezing parameter.
+    a (ndarray, float):         Complex displacement parameter.
+    
+    Returns:
+    float: the threshold k for the phase averaged witness operator.
+    """
+
+    best_threshold = None
+
+    for _ in range(n_attempts):
+
+        try:
+            initial_guess = [
+                rnd.uniform(-4, 4),
+                rnd.uniform(-4, 4),
+                rnd.uniform(0, 2),
+                rnd.uniform(0, np.pi / 4)
+            ]
+
+            result1 = sp.optimize.minimize(
+                ph_opt_eig,
+                initial_guess,
+                args=(k, a, alpha),
+                method='Nelder-Mead'
+            )
+
+            if not np.all(np.isfinite(result1.x)):
+                continue
+
+            result2 = sp.optimize.minimize(
+                ph_opt_eig,
+                result1.x,
+                args=(k, a, alpha),
+                method='BFGS'
+            )
+
+            if not np.all(np.isfinite(result2.x)):
+                continue
+
+            threshold = -ph_opt_eig(result2.x, k, a, alpha)
+
+            if not np.isfinite(threshold):
+                continue
+
+            if best_threshold is None or threshold > best_threshold:
+                best_threshold = threshold
+
+        except Exception:
+            continue
+
+    if best_threshold is None:
+        raise RuntimeError(
+            f"No successful optimization found for k={k}, a={a}, alpha={alpha}"
+        )
+
+    return best_threshold
+
+print(ph_opt_eig(0, 5, 1.5, 3.0 + 0.5j))
 
