@@ -13,13 +13,14 @@ from matplotlib import cm
 
 
 
-def witness_phase_avg_diagonal(n_truncate, r):
+def witness_phase_avg_diagonal(n_truncate, alpha_r, a):
     """
     Returns the phase averaged diplaced parity operator for a given truncation.
     
     Parameters:
-    n_truncate (int): The truncation level.
-    r (float or array of floats): Radius of the diplacement.
+    n_truncate (int):           The truncation level.
+    alpha_r (ndarray, float):   Radii of point selection.
+    a (ndarray, float):         Weights for the point selection.
     
     Returns:
     1-D array: The diagonal elements of the phase averaged displaced parity operator.
@@ -28,7 +29,10 @@ def witness_phase_avg_diagonal(n_truncate, r):
     witness_matrix = np.zeros(n_truncate)
     
     for i in range(n_truncate):
-        witness_matrix[i] = (-1)**i * np.exp(-2*r**2) * sp.special.eval_laguerre(i, 4*r**2)
+
+        for j in range(len(a)):
+
+            witness_matrix[i] = a[j] * (-1)**i * np.exp(-2*alpha_r[j]**2) * sp.special.eval_laguerre(i, 4*alpha_r[2]**2)
     
     #witness_op = qt.Qobj(witness_matrix)
     witness_op = witness_matrix
@@ -36,13 +40,14 @@ def witness_phase_avg_diagonal(n_truncate, r):
     return witness_op
 
 
-def witness_phase_avg(n_truncate, r):
+def witness_phase_avg(n_truncate, alpha_r, a):
     """
     Returns the phase averaged diplaced parity operator for a given truncation.
     
     Parameters:
     n_truncate (int): The truncation level.
-    r (float or array of floats): Radius of the diplacement.
+    alpha_r (ndarray, float):   Radii of point selection.
+    a (ndarray, float):         Weights for the point selection.
     
     Returns:
     Qobj: The witness operator as a Qobj.
@@ -50,7 +55,7 @@ def witness_phase_avg(n_truncate, r):
 
     witness_matrix = np.eye(n_truncate)
 
-    witness_diagonal = witness_phase_avg_diagonal(n_truncate, r)
+    witness_diagonal = witness_phase_avg_diagonal(n_truncate, alpha_r, a)
 
     np.fill_diagonal(witness_matrix, witness_diagonal)
 
@@ -132,17 +137,19 @@ def gds_matrix(k, n_fock, r, gamma):
     return gds_matrix
 
 
-def ph_opt_matrix(k, n_truncate, r, gamma):
+def ph_opt_matrix(k, n_truncate, r, gamma, alpha_r, a):
     """
     Calculate optimization matrix for the eigenvalue problem of the phase averaged witness operator,
     for the threshold computation.
     
     Parameters:
-    k (int):                matrix index, bra number state of projection.
-    n_truncate (int):       the truncation level of the Hilbert space, effectively the sum truncation for
-                            the phase symmetric witness operator.
-    r (float):              Real squeezing parameter.
-    gamma (complex float):  Complex displacement parameter.
+    k (int):                    matrix index, bra number state of projection.
+    n_truncate (int):           the truncation level of the Hilbert space, effectively the sum truncation for
+                                the phase symmetric witness operator.
+    r (float):                  Real squeezing parameter.
+    gamma (complex float):      Complex displacement parameter.
+    alpha_r (ndarray, float):   Radii of point selection.
+    a (ndarray, float):         Weights for the point selection.
     
     Returns:
     (k+1, k+1) ndarray: matrix expression of <m'|D(gamma)S(r)|n><n|D*(gamma)S*(r)|m> for m,m' = 0,1,...,k
@@ -150,7 +157,7 @@ def ph_opt_matrix(k, n_truncate, r, gamma):
 
     ph_opt = np.zeros((k+1, k+1), dtype=complex)
 
-    witness_dia = witness_phase_avg_diagonal(n_truncate, r)
+    witness_dia = witness_phase_avg_diagonal(n_truncate, alpha_r, a)
 
     for n in range(n_truncate):
         ph_opt += gds_matrix(k, n, r, gamma) * witness_dia[n]
@@ -158,7 +165,7 @@ def ph_opt_matrix(k, n_truncate, r, gamma):
     return ph_opt
 
 
-def ph_opt_eig(k, n_truncate, r, gamma): # chek if prefactors, real??? necessary
+def ph_opt_eig(k, n_truncate, r, gamma, alpha_r, a): # chek if prefactors, real??? necessary
     """
     Calculate the maximum eigenvalue of the optimization matrix for the threshold computation
     of the phase averaged witness operator.
@@ -169,19 +176,21 @@ def ph_opt_eig(k, n_truncate, r, gamma): # chek if prefactors, real??? necessary
                             the phase symmetric witness operator.
     r (float):              Real squeezing parameter.
     gamma (complex float):  Complex displacement parameter.
+    alpha_r (ndarray, float):   Radii of point selection.
+    a (ndarray, float):         Weights for the point selection.
     
     Returns:
     float: the maximum eigenvalue of the optimization matrix
     """
 
-    ph_opt = ph_opt_matrix(k, n_truncate, r, gamma)
+    ph_opt = ph_opt_matrix(k, n_truncate, r, gamma, alpha_r, a)
 
     max_eig = np.max(np.linalg.eigvals(ph_opt))
     
     return max_eig # prefactors, real???
 
 
-def find_threshold(k, a, alpha, n_attempts=10): # needs to be adapted for multiple points, new formalism
+def find_threshold(k, a, alpha_r, n_attempts=10): # needs to be adapted for multiple points, new formalism
     """
     Find the threshold k for the phase averaged witness operator.
     
@@ -189,8 +198,8 @@ def find_threshold(k, a, alpha, n_attempts=10): # needs to be adapted for multip
     k (int):                    stellar rank threshold number.
     n_truncate (int):           the truncation level of the Hilbert space, effectively the sum truncation for
                                 the phase symmetric witness operator.
-    alpha_r (ndarray, float):   Real squeezing parameter.
-    a (ndarray, float):         Complex displacement parameter.
+    alpha_r (ndarray, float):   Radii of point selection.
+    a (ndarray, float):         Weights for the point selection.
     
     Returns:
     float: the threshold k for the phase averaged witness operator.
@@ -211,7 +220,7 @@ def find_threshold(k, a, alpha, n_attempts=10): # needs to be adapted for multip
             result1 = sp.optimize.minimize(
                 ph_opt_eig,
                 initial_guess,
-                args=(k, a, alpha),
+                args=(k, a, alpha_r),
                 method='Nelder-Mead'
             )
 
@@ -221,14 +230,14 @@ def find_threshold(k, a, alpha, n_attempts=10): # needs to be adapted for multip
             result2 = sp.optimize.minimize(
                 ph_opt_eig,
                 result1.x,
-                args=(k, a, alpha),
+                args=(k, a, alpha_r),
                 method='BFGS'
             )
 
             if not np.all(np.isfinite(result2.x)):
                 continue
 
-            threshold = -ph_opt_eig(result2.x, k, a, alpha)
+            threshold = -ph_opt_eig(result2.x, k, a, alpha_r)
 
             if not np.isfinite(threshold):
                 continue
@@ -241,7 +250,7 @@ def find_threshold(k, a, alpha, n_attempts=10): # needs to be adapted for multip
 
     if best_threshold is None:
         raise RuntimeError(
-            f"No successful optimization found for k={k}, a={a}, alpha={alpha}"
+            f"No successful optimization found for k={k}, a={a}, alpha={alpha_r}"
         )
 
     return best_threshold
