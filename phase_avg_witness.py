@@ -246,5 +246,8 @@ def find_threshold(k, a, alpha, n_attempts=10): # needs to be adapted for multip
 
     return best_threshold
 
+
+
+
 print(ph_opt_eig(0, 5, 1.5, 3.0 + 0.5j))
 
