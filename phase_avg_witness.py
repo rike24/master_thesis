@@ -201,7 +201,7 @@ def phase_avg_opt_eig(opt_p, k, n_truncate, a, alpha_r):
     return -1*max_eig 
 
 
-def find_threshold(k, n_truncate, a, alpha_r, n_attempts=10): # needs to be adapted for multiple points, new formalism
+def find_threshold(k, n_truncate, a, alpha_r, n_attempts=10): 
     """
     Find the threshold k for the phase averaged witness operator.
     
@@ -225,8 +225,7 @@ def find_threshold(k, n_truncate, a, alpha_r, n_attempts=10): # needs to be adap
             initial_guess = [
                 rnd.uniform(-4, 4),
                 rnd.uniform(-4, 4),
-                rnd.uniform(0, 2),
-                rnd.uniform(0, np.pi / 4)
+                rnd.uniform(0, 2)
             ]
 
             result1 = sp.optimize.minimize(
@@ -242,14 +241,14 @@ def find_threshold(k, n_truncate, a, alpha_r, n_attempts=10): # needs to be adap
             result2 = sp.optimize.minimize(
                 phase_avg_opt_eig,
                 result1.x,
-                args=(k, a, alpha_r),
+                args=(k, n_truncate, a, alpha_r),
                 method='BFGS'
             )
 
             if not np.all(np.isfinite(result2.x)):
                 continue
 
-            threshold = -phase_avg_opt_eig(result2.x, k, a, alpha_r)
+            threshold = -phase_avg_opt_eig(result2.x, k, n_truncate, a, alpha_r)
 
             if not np.isfinite(threshold):
                 continue
@@ -262,10 +261,8 @@ def find_threshold(k, n_truncate, a, alpha_r, n_attempts=10): # needs to be adap
 
     if best_threshold is None:
         raise RuntimeError(
-            f"No successful optimization found for k={k}, a={a}, alpha={alpha_r}"
+            f"No successful optimization found for k={k}, n_truncate={n_truncate}, a={a}, alpha={alpha_r}"
         )
 
     return best_threshold
-
-
 
