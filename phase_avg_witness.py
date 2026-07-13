@@ -14,6 +14,13 @@ from matplotlib import cm
 from stellar_witness import select_alpha_fock
 
 
+MAX_N = 100
+
+FACTORIAL = np.array([math.factorial(i) for i in range(MAX_N + 1)], dtype=float)
+SQRT_FACTORIAL = np.sqrt(FACTORIAL)
+print("Precomputed factorials and square roots of factorials up to MAX_N = ", MAX_N)
+
+
 def witness_phase_avg_diagonal(n_truncate, a, alpha_r):
     """
     Returns the phase averaged diplaced parity operator for a given truncation.
@@ -65,6 +72,31 @@ def witness_phase_avg(n_truncate, a, alpha_r):
     return qt.Qobj(witness_matrix)
 
 
+def get_hermite_polynomial(n, x):
+    """
+    Calculate the probabilist's Hermite polynomial He_k(x) using the numpy library.
+    Parameters:
+    n (int): The maximum order of the Hermite polynomial.
+    x (complex float or ndarray): The point(s) at which to evaluate the polynomial.
+
+    Returns:
+    (complex ndarray): The values of the Hermite polynomial He_k(x) at the specified point.
+                       For k=0,...n.
+    """
+    coeff = np.zeros(n + 1)
+
+    Hn = np.empty(n + 1, dtype=complex)
+
+    for k in range(n + 1):
+
+        coeff.fill(0)
+        coeff[k] = 1
+
+        Hn[k] = np.polynomial.hermite_e.hermeval(x, coeff)
+
+    return Hn
+
+
 def gds_element(opt_p, l, n):
     """
     Calculate element of generalized displaced squeezed state, with real squeezing
@@ -82,34 +114,40 @@ def gds_element(opt_p, l, n):
     Returns:
     float: matrix element of <l|D(gamma)S(r)|n>
     """
+    # rename the optimization parameters for clarity
     r = opt_p[0]
     gamma = opt_p[1] + 1.0j * opt_p[2]
     
+    # precompute additional terms for efficiency
     mu = np.cosh(r)
     nu = np.sinh(r)
+    
+    x1 = np.conjugate(gamma) / np.emath.sqrt(2*mu*nu)
+    x2 = (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu)
 
-    coeff_n = np.zeros(n+1)
-    coeff_l = np.zeros(l+1)
+    # precompute the Hermite polynomials for the given l and n
+    Hn = get_hermite_polynomial(n, x1)
+    Hl = get_hermite_polynomial(l, x2)
     
     gds_sum = 0
-    for j in range(np.min([l,n])):
-        
-        coeff_n[n-j] = 1
-        coeff_l[l-j] = 1
+    for j in range(min(l,n)+1):
 
         gds_sum += (
             2**j * 1.0j**(l-j) * nu**(-j)
-            *np.polynomial.hermite_e.hermeval(x=np.conjugate(gamma) / np.emath.sqrt(2*mu*nu), c=coeff_n)
-            *np.polynomial.hermite_e.hermeval(x=(mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu), c=coeff_l)
-            / (math.factorial(j)*math.factorial(n-j)*math.factorial(l-j))
+            *Hn[n-j]
+            *Hl[l-j]
+            / (FACTORIAL[j]*FACTORIAL[n-j]*FACTORIAL[l-j])
         )
     
-    gds_element = (
-        np.sqrt(math.factorial(l)*math.factorial(n)/mu)
+    prefactor = (
+        SQRT_FACTORIAL[l]
+        *SQRT_FACTORIAL[n]
+        / np.sqrt(mu)
         *np.emath.sqrt(nu/(2*mu))**(l+n)
-        *np.exp(-np.abs(gamma)**2 / 2 + nu*np.conjugate(gamma)**2 / (2*mu))
-        *gds_sum
+        *np.exp(-np.abs(gamma)**2/2 + nu*np.conjugate(gamma)**2/(2*mu))
     )
+
+    gds_element = prefactor*gds_sum
     
     return gds_element
 
@@ -195,11 +233,11 @@ def phase_avg_opt_eig(opt_p, k, n_truncate, a, alpha_r):
 
     max_eig = np.max(np.linalg.eigvals(pha_opt_matrix))
 
-    if not np.isreal(max_eig):
-        #print("Warning: Maximum eigenvalue is not real. Returning the real part.") # seems to be the general case?
-        max_eig = np.real(max_eig)
+    #if not np.isreal(max_eig):
+    #    #print("Warning: Maximum eigenvalue is not real. Returning the real part.") # seems to be the general case?
+    #    max_eig = np.real(max_eig)
     
-    return -1*max_eig 
+    return -1*np.real(max_eig)
 
 
 def find_threshold_phase_avg(k, n_truncate, a, alpha_r, n_attempts=10): 
@@ -303,9 +341,9 @@ def compute_phase_avg_thresholds(n_truncate, a, alpha_r, k_min=0, k_max=3, n_att
         if output:
             print(f"k = {k}, threshold = {threshold}")
 
-        print()
-
         threshold_k.append(threshold)
+
+    print()
 
     return threshold_k
 
@@ -359,5 +397,5 @@ if not os.path.exists(out_dir_pa):
     os.makedirs(out_dir_pa)
 
 
-thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=100, output=True)
-save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npy"), n_trunc, a, alpha_r, thresholds, k_min=0, kmax=3)
+thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=20, output=True)
+save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npy"), n_trunc, a, alpha_r, thresholds, k_min=0, k_max=3)
