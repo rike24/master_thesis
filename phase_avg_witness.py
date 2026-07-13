@@ -11,6 +11,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib import cm
 
+from stellar_witness import select_alpha_fock
 
 
 def witness_phase_avg_diagonal(n_truncate, a, alpha_r):
@@ -28,16 +29,16 @@ def witness_phase_avg_diagonal(n_truncate, a, alpha_r):
 
     witness_diagonal = np.zeros(n_truncate)
     
-    for i in range(n_truncate):
+    for n in range(n_truncate):
 
         if isinstance(alpha_r, (list, np.ndarray)) and isinstance(a, (list, np.ndarray)):
 
             for j in range(len(a)):
 
-                witness_diagonal[i] += a[j] * (-1)**i * np.exp(-2*alpha_r[j]**2) * sp.special.eval_laguerre(i, 4*alpha_r[j]**2)
+                witness_diagonal[n] += a[j] * (-1)**n * np.exp(-2*alpha_r[j]**2) * sp.special.eval_laguerre(n, 4*alpha_r[j]**2)
 
         else: # for one point selection, alpha_r and a are scalars
-            witness_diagonal[i] = a * (-1)**i * np.exp(-2*alpha_r**2) * sp.special.eval_laguerre(i, 4*alpha_r**2)
+            witness_diagonal[n] = a * (-1)**n * np.exp(-2*alpha_r**2) * sp.special.eval_laguerre(n, 4*alpha_r**2)
 
     return witness_diagonal
 
@@ -105,7 +106,7 @@ def gds_element(opt_p, l, n):
     
     gds_element = (
         np.sqrt(math.factorial(l)*math.factorial(n)/mu)
-        *np.sqrt(nu/(2*mu))**(l+n)
+        *np.emath.sqrt(nu/(2*mu))**(l+n)
         *np.exp(-np.abs(gamma)**2 / 2 + nu*np.conjugate(gamma)**2 / (2*mu))
         *gds_sum
     )
@@ -195,13 +196,13 @@ def phase_avg_opt_eig(opt_p, k, n_truncate, a, alpha_r):
     max_eig = np.max(np.linalg.eigvals(pha_opt_matrix))
 
     if not np.isreal(max_eig):
-        print("Warning: Maximum eigenvalue is not real. Returning the real part.")
+        #print("Warning: Maximum eigenvalue is not real. Returning the real part.") # seems to be the general case?
         max_eig = np.real(max_eig)
     
     return -1*max_eig 
 
 
-def find_threshold(k, n_truncate, a, alpha_r, n_attempts=10): 
+def find_threshold_phase_avg(k, n_truncate, a, alpha_r, n_attempts=10): 
     """
     Find the threshold k for the phase averaged witness operator.
     
@@ -266,3 +267,97 @@ def find_threshold(k, n_truncate, a, alpha_r, n_attempts=10):
 
     return best_threshold
 
+
+def compute_phase_avg_thresholds(n_truncate, a, alpha_r, k_min=0, k_max=3, n_attempts=100, output=True):
+    """
+    Compute the thresholds for the phase averaged witness operator for a range of k values.
+
+    Parameters:
+    n_truncate (int):           the truncation level of the Hilbert space, effectively the sum truncation for
+                                the phase symmetric witness operator.
+    a (ndarray, float):         Weights for the point selection.
+    alpha_r (ndarray, float):   Radii of point selection.
+    k_min (int):                minimum stellar rank threshold number.
+    k_max (int):                maximum stellar rank threshold number.
+    n_attempts (int):           number of optimization attempts to find the threshold for each k.
+    output (bool):              if True, print the thresholds for each k.
+    
+    Returns:
+    (list of float): the thresholds k for the phase averaged witness operator.
+    """
+
+    print(f"Computing thresholds for k in range [{k_min}, {k_max}] with n_truncate={n_truncate}, a={a}, alpha_r={alpha_r}")
+
+    threshold_k = []
+
+    for k in range(k_min, k_max + 1):
+
+        threshold = find_threshold_phase_avg(
+            k,
+            n_truncate,
+            a,
+            alpha_r,
+            n_attempts
+        )
+
+        if output:
+            print(f"k = {k}, threshold = {threshold}")
+
+        print()
+
+        threshold_k.append(threshold)
+
+    return threshold_k
+
+
+def save_thresholds_phase_avg(file, n_truncate, a, alpha_r, thresholds, k_min=0, k_max=3):
+
+    data_dict = {
+        "weights": a,
+        "alpha_r": alpha_r,
+        "thresholds": thresholds,
+        "k": np.arange(k_min, k_max + 1),
+        "n_truncate": n_truncate
+    }
+
+    np.savez(file, **data_dict)
+
+    return
+
+
+def open_thresholds(file):
+
+    data = np.load(file)
+
+    thresholds = data["thresholds"]
+    k = data["k"]
+    n_truncate = data["n_truncate"]
+    a = data["weights"]
+    alpha_r = data["alpha_r"]
+
+    return thresholds, k, n_truncate, a, alpha_r 
+
+
+# some testing
+
+# set parameters for hilbertspace and complex coordinate definition
+n_trunc = 32    # even dimension
+g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
+
+# define phase space grid sample
+phase_space_limit = 4
+n_points = 2000
+xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+
+
+alpha_r, a = select_alpha_fock(2, xvec)
+
+# file handling
+cwd = os.getcwd()
+out_dir_pa = os.path.join(cwd, "data")
+if not os.path.exists(out_dir_pa):
+    os.makedirs(out_dir_pa)
+
+
+thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=100, output=True)
+save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npy"), n_trunc, a, alpha_r, thresholds, k_min=0, kmax=3)
