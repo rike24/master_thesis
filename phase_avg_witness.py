@@ -97,7 +97,7 @@ def get_hermite_polynomial(n, x):
     return Hn
 
 
-def gds_element(opt_p, l, n):
+def gds_element(opt_p, l, n, mu, nu, gamma, Hn, Hl):
     """
     Calculate element of generalized displaced squeezed state, with real squeezing
     and complex displacement. Eq. 26 in Fiurasek.
@@ -105,30 +105,16 @@ def gds_element(opt_p, l, n):
     Parameters:
     l (int): matrix index, bra number state of projection.
     n (int): matrix index, ket number state of generalized state.
-    opt_p (3xfloat, ndarray): list of real optimization parameters, [r, Re(gamma), Im(gamma)]
-    
-    Variables:
-    r (float): Real squeezing parameter.
+    mu (float): cosh(r) with real squeezing parameter r.
+    nu (float): sinh(r) with real squeezing parameter r.
     gamma (complex float): Complex displacement parameter.
+    Hn (ndarray): Precomputed Hermite polynomial values for n.
+    Hl (ndarray): Precomputed Hermite polynomial values for l.
     
     Returns:
     float: matrix element of <l|D(gamma)S(r)|n>
     """
-    # rename the optimization parameters for clarity
-    r = opt_p[0]
-    gamma = opt_p[1] + 1.0j * opt_p[2]
-    
-    # precompute additional terms for efficiency
-    mu = np.cosh(r)
-    nu = np.sinh(r)
-    
-    x1 = np.conjugate(gamma) / np.emath.sqrt(2*mu*nu)
-    x2 = (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu)
 
-    # precompute the Hermite polynomials for the given l and n
-    Hn = get_hermite_polynomial(n, x1)
-    Hl = get_hermite_polynomial(l, x2)
-    
     gds_sum = 0
     for j in range(min(l,n)+1):
 
@@ -165,6 +151,17 @@ def gds_matrix(opt_p, k, n_fock):
     Returns:
     (k+1, k+1) ndarray: matrix expression of <l'|D(gamma)S(r)|n><n|D*(gamma)S*(r)|l> for l,l' = 0,1,...,k
     """
+    # rename the optimization parameters for clarity
+    r = opt_p[0]
+    gamma = opt_p[1] + 1.0j * opt_p[2]
+    
+    # precompute additional terms for efficiency
+    mu = np.cosh(r)
+    nu = np.sinh(r)
+
+    # precompute the Hermite polynomials 
+    Hn = get_hermite_polynomial(n_fock, np.conjugate(gamma) / np.emath.sqrt(2*mu*nu))
+    Hl = get_hermite_polynomial(k+1, (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu))
     
     gds = np.zeros((k+1, n_fock), dtype=complex)
 
@@ -172,7 +169,7 @@ def gds_matrix(opt_p, k, n_fock):
 
         for n in range(n_fock):
 
-            gds[l,n] = gds_element(opt_p, l, n) 
+            gds[l,n] = gds_element(opt_p, l, n, mu, nu, gamma, Hn, Hl)
     
     gds_matrix = np.dot(gds, gds.T.conj())
 
