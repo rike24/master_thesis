@@ -30,9 +30,14 @@ def witness_phase_avg_diagonal(n_truncate, alpha_r, a):
     
     for i in range(n_truncate):
 
-        for j in range(len(a)):
+        if isinstance(alpha_r, (list, np.ndarray)) and isinstance(a, (list, np.ndarray)):
 
-            witness_matrix[i] = a[j] * (-1)**i * np.exp(-2*alpha_r[j]**2) * sp.special.eval_laguerre(i, 4*alpha_r[2]**2)
+            for j in range(len(a)):
+
+                witness_matrix[i] += a[j] * (-1)**i * np.exp(-2*alpha_r[j]**2) * sp.special.eval_laguerre(i, 4*alpha_r[j]**2)
+
+        else: # for one point selection, alpha_r and a are scalars
+            witness_matrix[i] = a * (-1)**i * np.exp(-2*alpha_r**2) * sp.special.eval_laguerre(i, 4*alpha_r**2)
     
     #witness_op = qt.Qobj(witness_matrix)
     witness_op = witness_matrix
@@ -256,7 +261,4 @@ def find_threshold(k, a, alpha_r, n_attempts=10): # needs to be adapted for mult
     return best_threshold
 
 
-
-
-print(ph_opt_eig(0, 5, 1.5, 3.0 + 0.5j))
 
