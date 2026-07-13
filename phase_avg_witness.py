@@ -173,7 +173,11 @@ def ph_opt_matrix(k, n_truncate, r, gamma, alpha_r, a):
 def ph_opt_eig(k, n_truncate, r, gamma, alpha_r, a): # chek if prefactors, real??? necessary
     """
     Calculate the maximum eigenvalue of the optimization matrix for the threshold computation
-    of the phase averaged witness operator.
+    of the phase averaged witness operator. This function is used in the optimization routine to find the threshold k,
+    which uses scipy.optimize.minimize to minimize the negative of the maximum eigenvalue of the optimization matrix. 
+    The returned value is multiplied by -1 to convert the maximization problem into a minimization problem. To circumvent
+    unexpected behavior we return the real part of the meximum eigenvalue. In theory, the phase averaged optimization matrix
+    is hermitian and its eigenvalues should be real.
     
     Parameters:
     k (int):                matrix index, bra number state of projection.
@@ -191,8 +195,12 @@ def ph_opt_eig(k, n_truncate, r, gamma, alpha_r, a): # chek if prefactors, real?
     ph_opt = ph_opt_matrix(k, n_truncate, r, gamma, alpha_r, a)
 
     max_eig = np.max(np.linalg.eigvals(ph_opt))
+
+    if not np.isreal(max_eig):
+        print("Warning: Maximum eigenvalue is not real. Returning the real part.")
+        max_eig = np.real(max_eig)
     
-    return max_eig # prefactors, real???
+    return -1*max_eig 
 
 
 def find_threshold(k, a, alpha_r, n_attempts=10): # needs to be adapted for multiple points, new formalism
