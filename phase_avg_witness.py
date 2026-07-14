@@ -97,7 +97,7 @@ def get_hermite_polynomial(n, x):
     return Hn
 
 
-def gds_element(opt_p, l, n, mu, nu, gamma, Hn, Hl):
+def gds_element(l, n, mu, nu, gamma, Hn, Hl):
     """
     Calculate element of generalized displaced squeezed state, with real squeezing
     and complex displacement. Eq. 26 in Fiurasek.
@@ -138,13 +138,12 @@ def gds_element(opt_p, l, n, mu, nu, gamma, Hn, Hl):
     return gds_element
 
 
-def gds_matrix(opt_p, k, n_fock, mu, nu, gamma, Hn, Hl):
+def gds_matrix(k, n_fock, mu, nu, gamma, Hn, Hl):
     """
     Calculate matrix of generalized displaced squeezed state, with real squeezing
     and complex displacement.
     
     Parameters:
-    opt_p (3xfloat, ndarray): list of real optimization parameters, [r, Re(gamma), Im(gamma)]
     k (int):      matrix index, bra number state of projection.
     n_fock (int): the number of the fock state to comepute general displaced squeezed state.
     mu (float): cosh(r) with real squeezing parameter r.
@@ -163,7 +162,7 @@ def gds_matrix(opt_p, k, n_fock, mu, nu, gamma, Hn, Hl):
 
         for n in range(n_fock):
 
-            gds[l,n] = gds_element(opt_p, l, n, mu, nu, gamma, Hn, Hl)
+            gds[l,n] = gds_element(l, n, mu, nu, gamma, Hn, Hl)
     
     gds_matrix = np.dot(gds, gds.T.conj())
 
@@ -204,7 +203,7 @@ def phase_avg_optimization_matrix(opt_p, k, n_truncate, a, alpha_r):
     witness_diagonal = witness_phase_avg_diagonal(n_truncate, a, alpha_r)
 
     for n in range(n_truncate):
-        pha_opt_matrix += gds_matrix(opt_p, k, n, mu, nu, gamma, Hn, Hl) * witness_diagonal[n]
+        pha_opt_matrix += gds_matrix(k, n, mu, nu, gamma, Hn, Hl) * witness_diagonal[n]
     
     return pha_opt_matrix
 
