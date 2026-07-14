@@ -138,7 +138,7 @@ def gds_element(opt_p, l, n, mu, nu, gamma, Hn, Hl):
     return gds_element
 
 
-def gds_matrix(opt_p, k, n_fock):
+def gds_matrix(opt_p, k, n_fock, mu, nu, gamma, Hn, Hl):
     """
     Calculate matrix of generalized displaced squeezed state, with real squeezing
     and complex displacement.
@@ -147,21 +147,15 @@ def gds_matrix(opt_p, k, n_fock):
     opt_p (3xfloat, ndarray): list of real optimization parameters, [r, Re(gamma), Im(gamma)]
     k (int):      matrix index, bra number state of projection.
     n_fock (int): the number of the fock state to comepute general displaced squeezed state.
-    
+    mu (float): cosh(r) with real squeezing parameter r.
+    nu (float): sinh(r) with real squeezing parameter r.
+    gamma (complex float): Complex displacement parameter.
+    Hn (ndarray): Precomputed Hermite polynomial values for n.
+    Hl (ndarray): Precomputed Hermite polynomial values for l.
+
     Returns:
     (k+1, k+1) ndarray: matrix expression of <l'|D(gamma)S(r)|n><n|D*(gamma)S*(r)|l> for l,l' = 0,1,...,k
     """
-    # rename the optimization parameters for clarity
-    r = opt_p[0]
-    gamma = opt_p[1] + 1.0j * opt_p[2]
-    
-    # precompute additional terms for efficiency
-    mu = np.cosh(r)
-    nu = np.sinh(r)
-
-    # precompute the Hermite polynomials 
-    Hn = get_hermite_polynomial(n_fock, np.conjugate(gamma) / np.emath.sqrt(2*mu*nu))
-    Hl = get_hermite_polynomial(k+1, (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu))
     
     gds = np.zeros((k+1, n_fock), dtype=complex)
 
@@ -192,13 +186,25 @@ def phase_avg_optimization_matrix(opt_p, k, n_truncate, a, alpha_r):
     Returns:
     (k+1, k+1) ndarray: matrix expression of <m'|D(gamma)S(r)|n><n|D*(gamma)S*(r)|m> for m,m' = 0,1,...,k
     """
+    # rename the optimization parameters for clarity
+    r = opt_p[0]
+    gamma = opt_p[1] + 1.0j * opt_p[2]
+    
+    # precompute additional terms for efficiency
+    mu = np.cosh(r)
+    nu = np.sinh(r)
 
+    # precompute the Hermite polynomials 
+    Hn = get_hermite_polynomial(n_truncate, np.conjugate(gamma) / np.emath.sqrt(2*mu*nu))
+    Hl = get_hermite_polynomial(k+1, (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu))
+
+    # compute the optimization matrix
     pha_opt_matrix = np.zeros((k+1, k+1), dtype=complex)
 
     witness_diagonal = witness_phase_avg_diagonal(n_truncate, a, alpha_r)
 
     for n in range(n_truncate):
-        pha_opt_matrix += gds_matrix(opt_p, k, n) * witness_diagonal[n]
+        pha_opt_matrix += gds_matrix(opt_p, k, n, mu, nu, gamma, Hn, Hl) * witness_diagonal[n]
     
     return pha_opt_matrix
 
