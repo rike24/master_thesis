@@ -836,7 +836,7 @@ def open_thresholds(file):
     return alpha, a, thresholds, k
 
 
-def measure_witness(psi, alpha, a, n_samples=50, sigma=0.01):
+def measure_witness(psi, alpha, a, n_samples=1, sigma=0):
 
     n_truncate = np.shape(psi)[0]
 
