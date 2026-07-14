@@ -34,7 +34,8 @@ file_names = [f for f in listdir(in_dir) if isfile(join(in_dir, f)) and f.starts
 stellar_ranks = []
 for i in range(len(file_names)):
     alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, file_names[i]))
-    stellar_rank = evaluate_stellar_rank(alpha, a, thresholds, k, psi)
+    witness = disp_parity(a, alpha, n_trunc)
+    stellar_rank = evaluate_stellar_rank(witness, thresholds, k, psi)
     stellar_ranks.append(stellar_rank)
 
 plt.figure()
@@ -56,7 +57,8 @@ file_names = [f for f in listdir(in_dir) if isfile(join(in_dir, f)) and f.starts
 stellar_ranks = []
 for i in range(len(file_names)):
     alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, file_names[i]))
-    stellar_rank = evaluate_stellar_rank(alpha, a, thresholds, k, psi)
+    witness = disp_parity(a, alpha, n_trunc)
+    stellar_rank = evaluate_stellar_rank(witness, thresholds, k, psi)
     stellar_ranks.append(stellar_rank)
 
 plt.figure()

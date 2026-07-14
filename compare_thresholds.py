@@ -66,7 +66,8 @@ data = {"thresholds": [], "n_alphas": [], "type": [], "stellar_rank": []}
 for file_name in file_names:
     
     alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, file_name))
-    stellar_rank = evaluate_stellar_rank(alpha, a, thresholds, k, psi)
+    witness = disp_parity(a, alpha, n_trunc)
+    stellar_rank = evaluate_stellar_rank(witness, thresholds, k, psi)
 
     # check thresholds of saved data
     print(f"--- results for {file_name.split('_')[1]} with {file_name.split('_')[2]} sample and {file_name.split('_')[3][0]} points per radius ---")
