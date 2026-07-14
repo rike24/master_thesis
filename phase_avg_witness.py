@@ -173,8 +173,6 @@ def gds_matrix(opt_p, k, n_fock):
     
     gds_matrix = np.dot(gds, gds.T.conj())
 
-    #gds_op = qt.Qobj(gds_matrix)
-
     return gds_matrix
 
 
@@ -394,5 +392,5 @@ if not os.path.exists(out_dir_pa):
     os.makedirs(out_dir_pa)
 
 
-thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=20, output=True)
+thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=200, output=True)
 save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npy"), n_trunc, a, alpha_r, thresholds, k_min=0, k_max=3)
