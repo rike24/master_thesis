@@ -63,7 +63,7 @@ def witness_phase_avg(n_truncate, a, alpha_r):
     Qobj: The witness operator as a Qobj.
     """
 
-    witness_matrix = np.eye(n_truncate)
+    witness_matrix = np.zeros((n_truncate, n_truncate))
 
     witness_diagonal = witness_phase_avg_diagonal(n_truncate, a, alpha_r)
 
@@ -85,16 +85,16 @@ def get_hermite_polynomial(n, x):
     """
     coeff = np.zeros(n + 1)
 
-    Hn = np.empty(n + 1, dtype=complex)
+    He = np.empty(n + 1, dtype=complex)
 
     for k in range(n + 1):
 
         coeff.fill(0)
         coeff[k] = 1
 
-        Hn[k] = np.polynomial.hermite_e.hermeval(x, coeff)
+        He[k] = np.polynomial.hermite_e.hermeval(x, coeff)
 
-    return Hn
+    return He
 
 
 def gds_element(l, n, mu, nu, gamma, Hn, Hl):
@@ -194,8 +194,11 @@ def phase_avg_optimization_matrix(opt_p, k, n_truncate, a, alpha_r):
     nu = np.sinh(r)
 
     # precompute the Hermite polynomials 
-    Hn = get_hermite_polynomial(n_truncate, np.conjugate(gamma) / np.emath.sqrt(2*mu*nu))
-    Hl = get_hermite_polynomial(k+1, (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu))
+    zn = np.conjugate(gamma) / np.emath.sqrt(2*mu*nu)
+    zl = (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu)
+    
+    Hn = get_hermite_polynomial(n_truncate, zn)
+    Hl = get_hermite_polynomial(k, zl)
 
     # compute the optimization matrix
     pha_opt_matrix = np.zeros((k+1, k+1), dtype=complex)
@@ -400,7 +403,7 @@ if not os.path.exists(out_dir_pa):
     os.makedirs(out_dir_pa)
 
 
-#thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=200, output=True)
+thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=20, output=True)
 #save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"), n_trunc, a, alpha_r, thresholds, k_min=0, k_max=3)
 
 
