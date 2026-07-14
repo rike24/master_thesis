@@ -800,7 +800,6 @@ def compute_stellar_rank(alpha, a, psi, n_attempts=100, k_max=6):
 
 def evaluate_stellar_rank(witness, thresholds, k, psi):
     
-    n_truncate = np.shape(psi)[0]
     measure = np.abs((psi * witness).tr())
     
     stellar_rank = 0
