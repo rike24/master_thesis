@@ -105,7 +105,7 @@ def rotate(n_truncate, phi):
     return R
 
 
-def phase_randomization(rho, n_samples=1000):
+def phase_average(rho, n_samples=1000):
     """
     Perform phase randomization on a given density matrix rho.
     
@@ -132,6 +132,57 @@ def phase_randomization(rho, n_samples=1000):
     rho_randomized /= n_samples
     
     return rho_randomized
+
+
+def phase_randomization(rho, n_samples=1000):
+    """
+    Perform phase randomization on a given density matrix rho.
+    
+    Parameters:
+    rho (Qobj): The input density matrix to be phase randomized.
+    n_samples (int): Number of random phase samples to average over.
+    
+    Returns:
+    Qobj: The phase-randomized density matrix.
+    """
+    # Initialize the phase-randomized density matrix
+    rho_randomized = qt.Qobj(np.zeros(rho.shape), dims=rho.dims)
+
+    theta = np.random.uniform(0, 2 * np.pi, n_samples)  # for uniformly sampled phases 
+    
+    # Generate random phases and apply them to the density matrix
+    for i in range(n_samples):
+        
+        U_theta = rotate(np.shape(rho)[0], theta[i])
+        rho_randomized += U_theta * rho * U_theta.dag()
+    
+    # Average over the number of samples
+    rho_randomized /= n_samples
+    
+    return rho_randomized
+
+
+def phase_average_theoretical(rho):
+    """
+    Perform phase average on a given density matrix rho. According to the theoretical definition, 
+    the phase average of a density matrix is obtained by keeping only its diagonal elements, 
+    as these are invariant under phase rotations.
+    
+    Parameters:
+    rho (Qobj): The input density matrix to be phase averaged.
+    
+    Returns:
+    Qobj: The phase-averaged density matrix.
+    """
+    # Initialize the phase-averaged density matrix
+    rho_averaged = qt.Qobj(np.zeros(rho.shape), dims=rho.dims)
+
+    # return the diagonal elements of the density matrix, which are invariant under phase rotations
+    for n in range(np.shape(rho)[0]):
+        rho_averaged[n, n] = rho[n, n]
+    
+    return rho_averaged
+
 
 
 ####################################################################################
