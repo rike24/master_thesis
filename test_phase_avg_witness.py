@@ -27,13 +27,13 @@ def test_witness_phase_avg():
 
     test_1 = np.array_equal(witness, parity_op)
     if not test_1:
-        print("Error test 1: witness_phase_avg(), testing default witness values does not match theoretical result.")
+        print("Error test 1: witness_phase_avg(), testing default witness value does not match theoretical result.")
 
     # SECOND TEST
     # check if the witness actually is diagonal
     test_2 = True
     alpha_r = np.random.uniform(0,5,5)
-    a = np.random.randint(0,2,5)-1
+    a = 2*np.random.randint(0,2,5)-1
     a = a / np.linalg.norm(a, 1)
 
     witness = witness_phase_avg(10, a, alpha_r)
@@ -55,7 +55,7 @@ def test_witness_phase_avg():
     if np.abs(witness[0,0]-test_value)<1e-8:
         test_3 = True
     if not test_3:
-        print("Error test 3: witness_phase_avg(), the witness values does not match theoretical result.")
+        print("Error test 3: witness_phase_avg(), the witness values do not match theoretical result.")
     
     if test_1 and test_2 and test_3:
         print("No errors found in witness_phase_avg()")
@@ -63,7 +63,50 @@ def test_witness_phase_avg():
     print()
 
 
-def test_gds_element(l, n, mu, nu, gamma, Hn, Hl):
+def test_gds_element():
+    """
+    Test the elements of the generalized displaced squeezed states.
+    """
+    #  FIRST TEST
+    # for no displacement we can easily check the first few elements
+    test_1 = True
+
+    n_truncate = 2
+    k = 2
+    r = np.random.uniform(0,5)
+    gamma = 0.0 + 0.0j
+    
+    # precompute terms as in phase_avg_optimization_matrix()
+    mu = np.cosh(r)
+    nu = np.sinh(r)
+
+    zn = np.conjugate(gamma) / np.emath.sqrt(2*mu*nu)
+    zl = (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu)
+
+    Hn = get_hermite_polynomial(n_truncate, zn)
+    Hl = get_hermite_polynomial(k, zl)
+
+    gds_00 = gds_element(0,0,mu,nu,gamma,Hn,Hl)
+    test_value_00 = 1/np.sqrt(mu)
+    print(gds_00)
+    print(test_value_00)
+    if np.abs(gds_00-test_value_00)>1e-8:
+        test_1 = False
+
+    gds_10 = gds_element(1,0,mu,nu,gamma,Hn,Hl)
+    test_value_10 = 1.0j*np.emath.sqrt(nu/2)*(1/np.sqrt(mu))
+    if np.abs(gds_10-test_value_10)>1e-8:
+        test_1 = False
+
+    gds_01 = gds_element(0,1,mu,nu,gamma,Hn,Hl)
+    test_value_01 = np.emath.sqrt(nu/2)*(1/np.sqrt(mu))
+    if np.abs(gds_01-test_value_01)>1e-8:
+        test_1 = False
+    
+    if not test_1:
+        print("Error test 1: gds_element(), testing default state values do not match theoretical result.")
+
+
     print()
 
 # set parameters for hilbertspace and complex coordinate definition
@@ -88,13 +131,14 @@ if not os.path.exists(out_dir_pa):
     os.makedirs(out_dir_pa)
 
 
-#thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=20, output=True)
+#thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=1000, output=True)
+#k = [0,1,2,3]
+#thresholds, k, n_trunc, a, alpha_r = open_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"))
 #save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"), n_trunc, a, alpha_r, thresholds, k_min=0, k_max=3)
-
-
+#
+#
 #witness = witness_phase_avg(n_trunc, a, alpha_r)
 #measure = np.abs((psi * witness).tr())
-#thresholds, k, n_trunc, a, alpha_r = open_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"))
 #stellar_rank = evaluate_stellar_rank(witness, thresholds, k, psi)
 #
 #print("Stellar rank for n_fock = {} is {}".format(n_fock, stellar_rank))
@@ -103,3 +147,6 @@ if not os.path.exists(out_dir_pa):
 
 
 test_witness_phase_avg()
+test_gds_element()
+
+
