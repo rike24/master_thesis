@@ -6,13 +6,11 @@ Created on Mon Feb 19 16:50:32 2024
 @author: oliver
 """
 
-import os
 import math
 import numpy as np
 import qutip as qt
 import scipy as sp
 import random as rnd
-import heapq
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib import cm

@@ -1,19 +1,9 @@
-# testing file 
-
 import os
-import math
 import numpy as np
 import qutip as qt
-import scipy as sp
-import random as rnd
-import heapq
-import matplotlib as mpl
-import matplotlib.pyplot as plt
-from matplotlib import cm
 
 from stellar_witness import *
 from phase_avg_witness import *
-
 
 
 def test_witness_phase_avg():
