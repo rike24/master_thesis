@@ -154,7 +154,6 @@ def test_gds_matrix():
 
 # set parameters for hilbertspace and complex coordinate definition
 n_trunc = 32    # even dimension
-g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
 
 # define phase space grid sample
 phase_space_limit = 4
