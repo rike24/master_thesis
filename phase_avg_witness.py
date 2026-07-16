@@ -2,6 +2,7 @@
 
 import os
 import math
+import cmath
 import numpy as np
 import qutip as qt
 import scipy as sp
@@ -10,6 +11,7 @@ import heapq
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib import cm
+from scipy.special import gammaln
 
 
 MAX_N = 100
@@ -134,6 +136,90 @@ def gds_element(l, n, mu, nu, gamma, Hn, Hl):
     gds_element = prefactor*gds_sum
     
     return gds_element
+
+
+def Phys_Hermite(n, x): # This is the latered definition
+    """Physicist's Hermite polynomial H_n(x), complex-safe."""
+
+    if n == 0:
+        return 1.0 + 0j
+    if n == 1:
+        return 2.0 * x
+
+    H_nm1 = 1.0 + 0j # H_{n-1}(x)
+    H_n = 2.0 * x # H_n(x)
+
+    for k in range(1, n):
+        H_np1 = 2.0 * x * H_n - 2.0 * k * H_nm1 # H_{n+1}(x)=2xH_n(x)-2nH_{n-1}(x)
+        H_nm1, H_n = H_n, H_np1
+
+    return H_n
+
+def Gaussian_Fock_basis(k, m,alpha,r):
+    mu = np.cosh(r)
+    nu = np.sinh(r)
+
+    if np.isclose(nu, 0.0):
+        raise ValueError("Formula is singular for nu = 0 (r = 0).")
+
+    alpha = complex(alpha)
+
+    # -----------------------------
+    # Overall phase
+    # -----------------------------
+    # pre_phases = np.exp(-1j*k*theta + 1j*m*phi)
+
+    # -----------------------------
+    # Logarithm of the real prefactor
+    # sqrt(k! m! / mu)
+    # * (nu/(2mu))^((k+m)/2)
+    # -----------------------------
+    log_prefactor = (
+        0.5 * (gammaln(k+1) + gammaln(m+1))
+        - 0.5 * np.log(mu)
+        + 0.5 * (k+m) * (np.log(nu)-np.log((2*mu)))
+    )
+
+    # Exponential factor (already complex)
+    exp_factor = cmath.exp(
+        -0.5 * abs(alpha)**2
+        + (nu/(2*mu)) * np.conjugate(alpha)**2
+    )
+
+    prefactor = np.exp(log_prefactor) * exp_factor
+
+    # -----------------------------
+    # Hermite arguments
+    # -----------------------------
+    sqrt_term1 = cmath.sqrt(2*mu*nu)
+    sqrt_term2 = 1j*cmath.sqrt(2*mu*nu)
+
+    arg1 = -np.conjugate(alpha) / sqrt_term1
+    arg2 = (mu*alpha - nu*np.conjugate(alpha)) / sqrt_term2
+
+    # -----------------------------
+    # Sum
+    # -----------------------------
+    total = 0.0 + 0.0j
+
+    for j in range(min(k, m) + 1):
+
+        log_coeff = (
+            j*np.log(2.0)
+            - j*np.log(nu)
+            - gammaln(j+1)
+            - gammaln(m-j+1)
+            - gammaln(k-j+1)
+        )
+
+        coeff = (1j)**(k-j) * np.exp(log_coeff)
+
+        H1 = Phys_Hermite(m-j, arg1)
+        H2 = Phys_Hermite(k-j, arg2)
+
+        total += coeff * H1 * H2
+
+    return prefactor * total
 
 
 def gds_matrix(k, n_fock, mu, nu, gamma, Hn, Hl):
