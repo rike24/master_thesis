@@ -72,7 +72,7 @@ def witness_phase_avg(n_truncate, a, alpha_r):
 
 def get_hermite_polynomial(n, x):
     """
-    Calculate the probabilist's Hermite polynomial He_k(x) using the numpy library.
+    Calculate the physics's Hermite polynomial He_k(x) using the numpy library.
     Parameters:
     n (int): The maximum order of the Hermite polynomial.
     x (complex float or ndarray): The point(s) at which to evaluate the polynomial.
@@ -83,16 +83,16 @@ def get_hermite_polynomial(n, x):
     """
     coeff = np.zeros(n + 1)
 
-    He = np.empty(n + 1, dtype=complex)
+    H = np.empty(n + 1, dtype=complex)
 
     for k in range(n + 1):
 
         coeff.fill(0)
         coeff[k] = 1
 
-        He[k] = np.polynomial.hermite.hermval(x, coeff)
+        H[k] = np.polynomial.hermite.hermval(x, coeff)
 
-    return He
+    return H
 
 
 def gds_element(l, n, mu, nu, gamma, Hn, Hl):
