@@ -72,7 +72,25 @@ def witness_phase_avg(n_truncate, a, alpha_r):
     return qt.Qobj(witness_matrix)
 
 
-def get_hermite_polynomial(n, x):
+def phys_hermite(n, x): # This is the latered definition
+    """Physicist's Hermite polynomial H_n(x), complex-safe."""
+
+    if n == 0:
+        return 1.0 + 0j
+    if n == 1:
+        return 2.0 * x
+
+    H_nm1 = 1.0 + 0j # H_{n-1}(x)
+    H_n = 2.0 * x # H_n(x)
+
+    for k in range(1, n):
+        H_np1 = 2.0 * x * H_n - 2.0 * k * H_nm1 # H_{n+1}(x)=2xH_n(x)-2nH_{n-1}(x)
+        H_nm1, H_n = H_n, H_np1
+
+    return H_n
+
+
+def get_hermite_polynomials(n, x):
     """
     Calculate the physics's Hermite polynomial He_k(x) using the numpy library.
     Parameters:
@@ -91,8 +109,9 @@ def get_hermite_polynomial(n, x):
 
         coeff.fill(0)
         coeff[k] = 1
-
         H[k] = np.polynomial.hermite.hermval(x, coeff)
+
+    #H = [phys_hermite(k,x) for k in range(n+1)]
 
     return H
 
@@ -138,31 +157,28 @@ def gds_element(l, n, mu, nu, gamma, Hn, Hl):
     return gds_element
 
 
-def Phys_Hermite(n, x): # This is the latered definition
-    """Physicist's Hermite polynomial H_n(x), complex-safe."""
-
-    if n == 0:
-        return 1.0 + 0j
-    if n == 1:
-        return 2.0 * x
-
-    H_nm1 = 1.0 + 0j # H_{n-1}(x)
-    H_n = 2.0 * x # H_n(x)
-
-    for k in range(1, n):
-        H_np1 = 2.0 * x * H_n - 2.0 * k * H_nm1 # H_{n+1}(x)=2xH_n(x)-2nH_{n-1}(x)
-        H_nm1, H_n = H_n, H_np1
-
-    return H_n
-
-def Gaussian_Fock_basis(k, m,alpha,r):
-    mu = np.cosh(r)
-    nu = np.sinh(r)
+def gaussian_fock_basis(l, n, mu, nu, gamma, Hn, Hl):
+    """
+    Calculate element of generalized displaced squeezed state, with real squeezing
+    and complex displacement. Eq. 26 in Fiurasek.
+    
+    Parameters:
+    l (int): matrix index, bra number state of projection.
+    n (int): matrix index, ket number state of generalized state.
+    mu (float): cosh(r) with real squeezing parameter r.
+    nu (float): sinh(r) with real squeezing parameter r.
+    gamma (complex float): Complex displacement parameter.
+    Hn (ndarray): Precomputed Hermite polynomial values for n.
+    Hl (ndarray): Precomputed Hermite polynomial values for l.
+    
+    Returns:
+    float: matrix element of <l|D(gamma)S(r)|n>
+    """
 
     if np.isclose(nu, 0.0):
         raise ValueError("Formula is singular for nu = 0 (r = 0).")
 
-    alpha = complex(alpha)
+    gamma = complex(gamma)
 
     # -----------------------------
     # Overall phase
@@ -175,49 +191,37 @@ def Gaussian_Fock_basis(k, m,alpha,r):
     # * (nu/(2mu))^((k+m)/2)
     # -----------------------------
     log_prefactor = (
-        0.5 * (gammaln(k+1) + gammaln(m+1))
+        0.5 * (gammaln(l+1) + gammaln(n+1))
         - 0.5 * np.log(mu)
-        + 0.5 * (k+m) * (np.log(nu)-np.log((2*mu)))
+        + 0.5 * (l+n) * (np.log(nu)-np.log((2*mu)))
     )
 
     # Exponential factor (already complex)
     exp_factor = cmath.exp(
-        -0.5 * abs(alpha)**2
-        + (nu/(2*mu)) * np.conjugate(alpha)**2
+        -0.5 * abs(gamma)**2
+        + (nu/(2*mu)) * np.conjugate(gamma)**2
     )
 
     prefactor = np.exp(log_prefactor) * exp_factor
-
-    # -----------------------------
-    # Hermite arguments
-    # -----------------------------
-    sqrt_term1 = cmath.sqrt(2*mu*nu)
-    sqrt_term2 = 1j*cmath.sqrt(2*mu*nu)
-
-    arg1 = -np.conjugate(alpha) / sqrt_term1
-    arg2 = (mu*alpha - nu*np.conjugate(alpha)) / sqrt_term2
 
     # -----------------------------
     # Sum
     # -----------------------------
     total = 0.0 + 0.0j
 
-    for j in range(min(k, m) + 1):
+    for j in range(min(l, n) + 1):
 
         log_coeff = (
             j*np.log(2.0)
             - j*np.log(nu)
             - gammaln(j+1)
-            - gammaln(m-j+1)
-            - gammaln(k-j+1)
+            - gammaln(n-j+1)
+            - gammaln(l-j+1)
         )
 
-        coeff = (1j)**(k-j) * np.exp(log_coeff)
+        coeff = (1j)**(l-j) * np.exp(log_coeff)
 
-        H1 = Phys_Hermite(m-j, arg1)
-        H2 = Phys_Hermite(k-j, arg2)
-
-        total += coeff * H1 * H2
+        total += coeff * Hl[l-j] * Hn[n-j]
 
     return prefactor * total
 
@@ -246,7 +250,7 @@ def gds_matrix(k, n_fock, mu, nu, gamma, Hn, Hl):
 
         for n in range(n_fock):
 
-            gds[l,n] = gds_element(l, n, mu, nu, gamma, Hn, Hl)
+            gds[l,n] = gaussian_fock_basis(l, n, mu, nu, gamma, Hn, Hl)
     
     gds_matrix = np.dot(gds, gds.T.conj())
 
@@ -278,11 +282,14 @@ def phase_avg_optimization_matrix(opt_p, k, n_truncate, a, alpha_r):
     nu = np.sinh(r)
 
     # precompute the Hermite polynomials 
-    zn = np.conjugate(gamma) / np.emath.sqrt(2*mu*nu)
-    zl = (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu)
+    sqrt_term1 = cmath.sqrt(2*mu*nu)
+    sqrt_term2 = 1j*cmath.sqrt(2*mu*nu)
+
+    arg1 = -np.conjugate(gamma) / sqrt_term1
+    arg2 = (mu*gamma - nu*np.conjugate(gamma)) / sqrt_term2
     
-    Hn = get_hermite_polynomial(n_truncate, zn)
-    Hl = get_hermite_polynomial(k, zl)
+    Hn = get_hermite_polynomials(n_truncate, arg1)
+    Hl = get_hermite_polynomials(k, arg2)
 
     # compute the optimization matrix
     pha_opt_matrix = np.zeros((k+1, k+1), dtype=complex)

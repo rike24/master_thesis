@@ -80,36 +80,32 @@ def test_gds_element():
     mu = np.cosh(r)
     nu = np.sinh(r)
 
-    zn = np.conjugate(gamma) / np.emath.sqrt(2*mu*nu)
+    zn = -np.conjugate(gamma) / np.emath.sqrt(2*mu*nu)
     zl = (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu)
 
-    Hn = get_hermite_polynomial(n_truncate, zn)
-    Hl = get_hermite_polynomial(k, zl)
+    Hn = get_hermite_polynomials(n_truncate, zn)
+    Hl = get_hermite_polynomials(k, zl)
 
     gds_00 = gds_element(0,0,mu,nu,gamma,Hn,Hl)
     test_value_00 = 1/np.sqrt(mu)
-    print(gds_00)
-    print(test_value_00)
     if np.abs(gds_00-test_value_00)>1e-8:
         test_1 = False
 
     gds_10 = gds_element(1,0,mu,nu,gamma,Hn,Hl)
-    test_value_10 = 0.0
+    test_value_10 = 0.0 + 0.0j
     if np.abs(gds_10-test_value_10)>1e-8:
         test_1 = False
-    print(gds_10)
-    print(test_value_10)
 
     gds_01 = gds_element(0,1,mu,nu,gamma,Hn,Hl)
-    test_value_01 = 0.0
+    test_value_01 = 0.0 + 0.0j
     if np.abs(gds_01-test_value_01)>1e-8:
         test_1 = False
-    print(gds_01)
-    print(test_value_01)
     
     if not test_1:
         print("Error test 1: gds_element(), testing default state values do not match theoretical result.")
 
+    if test_1:
+        print("No errors found in gds_element()")
 
     print()
 
@@ -128,34 +124,42 @@ def test_gaussian_fock_basis():
     gamma = 0.0 + 0.0j
     mu = np.cosh(r)
     nu = np.sinh(r)
+
+    zn = -np.conjugate(gamma) / np.emath.sqrt(2*mu*nu)
+    zl = (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu)
+
+    Hn = get_hermite_polynomials(n_truncate, zn)
+    Hl = get_hermite_polynomials(k, zl)
     
-    gds_00 = Gaussian_Fock_basis(0, 0,gamma,r)
+    gds_00 = gaussian_fock_basis(0,0,mu,nu,gamma,Hn,Hl)
     test_value_00 = 1/np.sqrt(mu)
-    print(gds_00)
-    print(test_value_00)
     if np.abs(gds_00-test_value_00)>1e-8:
         test_1 = False
 
-    gds_10 = Gaussian_Fock_basis(1, 0,gamma,r)
+    gds_10 = gaussian_fock_basis(1,0,mu,nu,gamma,Hn,Hl)
     test_value_10 = 0.0
     if np.abs(gds_10-test_value_10)>1e-8:
         test_1 = False
-    print(gds_10)
-    print(test_value_10)
 
-    gds_01 = Gaussian_Fock_basis(0, 1,gamma,r)
+    gds_01 = gaussian_fock_basis(0,1,mu,nu,gamma,Hn,Hl)
     test_value_01 = 0.0
     if np.abs(gds_01-test_value_01)>1e-8:
         test_1 = False
-    print(gds_01)
-    print(test_value_01)
     
     if not test_1:
-        print("Error test 1: gds_element(), testing default state values do not match theoretical result.")
+        print("Error test 1: gaussian_fock_basis(), testing default state values do not match theoretical result.")
 
+    if test_1:
+        print("No errors found in gaussian_fock_basis()")
 
     print()
 
+
+def test_gds_matrix():
+    """
+    Test the projection of the generalized displaced squeezed states matrix.
+    """
+    
 
 
 # set parameters for hilbertspace and complex coordinate definition
@@ -180,23 +184,21 @@ if not os.path.exists(out_dir_pa):
     os.makedirs(out_dir_pa)
 
 
-thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=100, output=True)
-k = [0,1,2,3]
+#thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=100, output=True)
+#k = [0,1,2,3]
 #thresholds, k, n_trunc, a, alpha_r = open_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"))
-save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"), n_trunc, a, alpha_r, thresholds, k_min=0, k_max=3)
+#save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"), n_trunc, a, alpha_r, thresholds, k_min=0, k_max=3)
 
 
-witness = witness_phase_avg(n_trunc, a, alpha_r)
-measure = np.abs((psi * witness).tr())
-stellar_rank = evaluate_stellar_rank(witness, thresholds, k, psi)
-
-print("Stellar rank for n_fock = {} is {}".format(n_fock, stellar_rank))
-print("Measure = {}".format(measure))
-print("Thresholds = {}".format(thresholds))
+#witness = witness_phase_avg(n_trunc, a, alpha_r)
+#measure = np.abs((psi * witness).tr())
+#stellar_rank = evaluate_stellar_rank(witness, thresholds, k, psi)
+#
+#print("Stellar rank for n_fock = {} is {}".format(n_fock, stellar_rank))
+#print("Measure = {}".format(measure))
+#print("Thresholds = {}".format(thresholds))
 
 
 test_witness_phase_avg()
 test_gds_element()
 test_gaussian_fock_basis()
-
-
