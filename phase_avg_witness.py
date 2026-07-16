@@ -90,7 +90,7 @@ def get_hermite_polynomial(n, x):
         coeff.fill(0)
         coeff[k] = 1
 
-        He[k] = np.polynomial.hermite.hermeval(x, coeff)
+        He[k] = np.polynomial.hermite.hermval(x, coeff)
 
     return He
 
