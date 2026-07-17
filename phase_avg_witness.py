@@ -297,6 +297,54 @@ def phase_avg_optimization_matrix(opt_p, k, n_truncate, a, alpha_r):
     return pha_opt_matrix
 
 
+def phase_avg_opt_matrix_cumsum(opt_p, k, n_truncate, a, alpha_r, previous_sum=None, previous_n=0):
+    """
+    Calculate optimization matrix for the eigenvalue problem of the phase averaged witness operator,
+    for the threshold computation.
+    
+    Parameters:
+    opt_p (3xfloat, ndarray): list of real optimization parameters, [r, Re(gamma), Im(gamma)]
+    k (int):                  matrix index, bra number state of projection.
+    n_truncate (int):         the truncation level of the Hilbert space, effectively the sum truncation for
+                              the phase symmetric witness operator.
+    a (ndarray, float):       Weights for the point selection.
+    alpha_r (ndarray, float): Radii of point selection.
+    
+    Returns:
+    (k+1, k+1) ndarray: matrix expression of <m'|D(gamma)S(r)|n><n|D*(gamma)S*(r)|m> for m,m' = 0,1,...,k
+    """
+    # rename the optimization parameters for clarity
+    r = opt_p[0]
+    gamma = opt_p[1] + 1.0j * opt_p[2]
+    
+    # precompute additional terms for efficiency
+    mu = np.cosh(r)
+    nu = np.sinh(r)
+
+    # precompute the Hermite polynomials 
+    sqrt_term1 = cmath.sqrt(2*mu*nu)
+    sqrt_term2 = 1j*cmath.sqrt(2*mu*nu)
+
+    arg1 = -np.conjugate(gamma) / sqrt_term1
+    arg2 = (mu*gamma - nu*np.conjugate(gamma)) / sqrt_term2
+    
+    Hn = get_hermite_polynomials(n_truncate, arg1)
+    Hl = get_hermite_polynomials(k, arg2)
+
+    # compute the optimization matrix
+    if previous_sum is None:
+        pha_opt_matrix = np.zeros((k+1, k+1), dtype=complex)
+    else:
+        pha_opt_matrix = previous_sum
+
+    witness_diagonal = witness_phase_avg_diagonal(n_truncate, a, alpha_r)
+
+    for n in range(previous_n, n_truncate):
+        pha_opt_matrix += gds_matrix(k, n, mu, nu, gamma, Hn, Hl) * witness_diagonal[n]
+    
+    return pha_opt_matrix
+
+
 def phase_avg_opt_eig(opt_p, k, n_truncate, a, alpha_r): 
     """
     Calculate the maximum eigenvalue of the optimization matrix for the threshold computation
