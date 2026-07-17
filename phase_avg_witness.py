@@ -101,10 +101,9 @@ def get_hermite_polynomials(max_order, x):
     H = np.empty(max_order + 1, dtype=complex)
 
     H[0] = 1.0 + 0j
-    H[1] = 2.0 * x
-
-    if max_order < 2:
-        return H
+    
+    if max_order > 0:
+        H[1] = 2.0 * x
 
     for n in range(1, max_order):
         H[n+1] = 2.0 * x * H[n] - 2.0 * n * H[n-1] # H_{n+1}(x)=2xH_n(x)-2nH_{n-1}(x)    
