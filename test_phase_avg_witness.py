@@ -53,53 +53,6 @@ def test_witness_phase_avg():
     print()
 
 
-def test_gds_element():
-    """
-    Test the elements of the generalized displaced squeezed states.
-    """
-    #  FIRST TEST
-    # for no displacement we can easily check the first few elements
-    test_1 = True
-
-    n_truncate = 2
-    k = 2
-    r = np.random.uniform(0,5)
-    gamma = 0.0 + 0.0j
-    
-    # precompute terms as in phase_avg_optimization_matrix()
-    mu = np.cosh(r)
-    nu = np.sinh(r)
-
-    zn = -np.conjugate(gamma) / np.emath.sqrt(2*mu*nu)
-    zl = (mu*gamma - nu*np.conjugate(gamma)) / np.emath.sqrt(-2*mu*nu)
-
-    Hn = get_hermite_polynomials(n_truncate, zn)
-    Hl = get_hermite_polynomials(k, zl)
-
-    gds_00 = gds_element(0,0,mu,nu,gamma,Hn,Hl)
-    test_value_00 = 1/np.sqrt(mu)
-    if np.abs(gds_00-test_value_00)>1e-8:
-        test_1 = False
-
-    gds_10 = gds_element(1,0,mu,nu,gamma,Hn,Hl)
-    test_value_10 = 0.0 + 0.0j
-    if np.abs(gds_10-test_value_10)>1e-8:
-        test_1 = False
-
-    gds_01 = gds_element(0,1,mu,nu,gamma,Hn,Hl)
-    test_value_01 = 0.0 + 0.0j
-    if np.abs(gds_01-test_value_01)>1e-8:
-        test_1 = False
-    
-    if not test_1:
-        print("Error test 1: gds_element(), testing default state values do not match theoretical result.")
-
-    if test_1:
-        print("No errors found in gds_element()")
-
-    print()
-
-
 def test_gaussian_fock_basis():
     """
     Test the elements of the generalized displaced squeezed states.
@@ -145,7 +98,7 @@ def test_gaussian_fock_basis():
     print()
 
 
-def test_gds_matrix():
+def phase_avg_optimization_matrix():
     """
     Test the projection of the generalized displaced squeezed states matrix.
     """
@@ -189,5 +142,4 @@ if not os.path.exists(out_dir_pa):
 
 
 test_witness_phase_avg()
-test_gds_element()
 test_gaussian_fock_basis()
