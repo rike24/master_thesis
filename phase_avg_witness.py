@@ -56,7 +56,7 @@ def witness_phase_avg(n_truncate, a, alpha_r):
     alpha_r (ndarray, float):   Radii of point selection.
     
     Returns:
-    Qobj: The witness operator as a Qobj.
+    (ndarray, float): The witness operator as a matrix.
     """
 
     witness_matrix = np.zeros((n_truncate, n_truncate))
@@ -65,7 +65,7 @@ def witness_phase_avg(n_truncate, a, alpha_r):
 
     np.fill_diagonal(witness_matrix, witness_diagonal)
 
-    return qt.Qobj(witness_matrix)
+    return witness_matrix
 
 
 def phys_hermite(n, x): # This is the latered definition

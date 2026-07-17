@@ -23,15 +23,14 @@ alpha_r = 1
 opt_p = [0.5, 1, 2]
 
 # for testing: set n and k
-n_values = 1000
+n_values = 100
 n_values += 1
 k = 3
 
 # calculate the series values for certain truncations
 matrix_values = np.zeros((n_values, k+1, k+1), dtype=complex)
-matrix_values[0] = phase_avg_opt_matrix_cumsum(opt_p, k, 0, a, alpha_r)
-for n in range(1, n_values):
-    matrix_values[n] = phase_avg_opt_matrix_cumsum(opt_p, k, n, a, alpha_r, previous_sum=matrix_values[n-1], previous_n=n-1)
+for n in range(0, n_values):
+    matrix_values[n] = phase_avg_optimization_matrix(opt_p, k, n, a, alpha_r)
 
 # save intermediate data and read in if previously saved
 
@@ -47,8 +46,8 @@ plt.savefig(os.path.join(out_dir, "truncation_matrix_elements.png"))
 
 # plot the absolute values of the sequences elements
 # if the summation elements correspond to a sequence approaching zero, with Leibniz criteria the series converges
-cumsum_series = np.insert(matrix_values, 0, np.zeros((k+1, k+1), dtype=complex), axis=0)
-summation_sequence = np.diff(cumsum_series, axis=0)
+series = np.insert(matrix_values, 0, np.zeros((k+1, k+1), dtype=complex), axis=0)
+summation_sequence = np.diff(series, axis=0)
 
 plt.figure()
 plt.plot(np.arange(0, n_values), np.abs(summation_sequence[:,0,0]), label='0,0')
@@ -61,4 +60,10 @@ plt.savefig(os.path.join(out_dir, "truncation_series_leibniz.png"))
 
 # plot the behavior of the sum
 # plot error estimate of the series
+
+
+
+
+
+
 
