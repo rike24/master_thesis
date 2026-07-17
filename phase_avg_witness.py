@@ -112,47 +112,6 @@ def get_hermite_polynomials(max_order, x):
     return H
 
 
-def gds_element(l, n, mu, nu, gamma, Hn, Hl):
-    """
-    Calculate element of generalized displaced squeezed state, with real squeezing
-    and complex displacement. Eq. 26 in Fiurasek.
-    
-    Parameters:
-    l (int): matrix index, bra number state of projection.
-    n (int): matrix index, ket number state of generalized state.
-    mu (float): cosh(r) with real squeezing parameter r.
-    nu (float): sinh(r) with real squeezing parameter r.
-    gamma (complex float): Complex displacement parameter.
-    Hn (ndarray): Precomputed Hermite polynomial values for n.
-    Hl (ndarray): Precomputed Hermite polynomial values for l.
-    
-    Returns:
-    float: matrix element of <l|D(gamma)S(r)|n>
-    """
-
-    gds_sum = 0
-    for j in range(min(l,n)+1):
-
-        gds_sum += (
-            2**j * 1.0j**(l-j) * nu**(-j)
-            *Hn[n-j]
-            *Hl[l-j]
-            / (FACTORIAL[j]*FACTORIAL[n-j]*FACTORIAL[l-j])
-        )
-    
-    prefactor = (
-        SQRT_FACTORIAL[l]
-        *SQRT_FACTORIAL[n]
-        / np.sqrt(mu)
-        *np.emath.sqrt(nu/(2*mu))**(l+n)
-        *np.exp(-np.abs(gamma)**2/2 + nu*np.conjugate(gamma)**2/(2*mu))
-    )
-
-    gds_element = prefactor*gds_sum
-    
-    return gds_element
-
-
 def gaussian_fock_basis(l, n, mu, nu, gamma, Hn, Hl):
     """
     Calculate element of generalized displaced squeezed state, with real squeezing
@@ -222,37 +181,6 @@ def gaussian_fock_basis(l, n, mu, nu, gamma, Hn, Hl):
     return prefactor * total
 
 
-def gds_matrix(k, n_fock, mu, nu, gamma, Hn, Hl):
-    """
-    Calculate matrix of generalized displaced squeezed state, with real squeezing
-    and complex displacement.
-    
-    Parameters:
-    k (int):      matrix index, bra number state of projection.
-    n_fock (int): the number of the fock state to comepute general displaced squeezed state.
-    mu (float): cosh(r) with real squeezing parameter r.
-    nu (float): sinh(r) with real squeezing parameter r.
-    gamma (complex float): Complex displacement parameter.
-    Hn (ndarray): Precomputed Hermite polynomial values for n.
-    Hl (ndarray): Precomputed Hermite polynomial values for l.
-
-    Returns:
-    (k+1, k+1) ndarray: matrix expression of <l'|D(gamma)S(r)|n><n|D*(gamma)S*(r)|l> for l,l' = 0,1,...,k
-    """
-    
-    gds = np.zeros((k+1, n_fock), dtype=complex)
-
-    for l in range(k+1):
-
-        for n in range(n_fock):
-
-            gds[l,n] = gaussian_fock_basis(l, n, mu, nu, gamma, Hn, Hl)
-    
-    gds_matrix = np.dot(gds, gds.T.conj())
-
-    return gds_matrix
-
-
 def phase_avg_optimization_matrix(opt_p, k, n_truncate, a, alpha_r):
     """
     Calculate optimization matrix for the eigenvalue problem of the phase averaged witness operator,
@@ -287,13 +215,15 @@ def phase_avg_optimization_matrix(opt_p, k, n_truncate, a, alpha_r):
     Hn = get_hermite_polynomials(n_truncate, arg1)
     Hl = get_hermite_polynomials(k, arg2)
 
-    # compute the optimization matrix
-    pha_opt_matrix = np.zeros((k+1, k+1), dtype=complex)
+    # compute the amplitude matrix
+    W = witness_phase_avg(n_truncate, a, alpha_r)
+    G = np.empty((k+1, n_truncate), dtype=complex)
 
-    witness_diagonal = witness_phase_avg_diagonal(n_truncate, a, alpha_r)
+    for l in range(k+1):
+        for n in range(n_truncate):
+            G[l,n] = gaussian_fock_basis(l, n, mu, nu, gamma, Hn, Hl)
 
-    for n in range(n_truncate):
-        pha_opt_matrix += gds_matrix(k, n, mu, nu, gamma, Hn, Hl) * witness_diagonal[n]
+    pha_opt_matrix = G @ W @ G.conj().T
     
     return pha_opt_matrix
 
