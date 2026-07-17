@@ -6,13 +6,13 @@ from stellar_witness import *
 from phase_avg_witness import *
 
 
-def test_witness_phase_avg():
+def test_witness_phase_avg_operator():
     """
     Test the phase-averaged witness for a specific Fock state.
     """
     #  FIRST TEST
     # for N=1, a=1, alpha_r=0 the phase average witness should be equivalent to the parity operator
-    witness = witness_phase_avg(10, a=1.0, alpha_r=0.0)
+    witness = witness_phase_avg_operator(10, a=1.0, alpha_r=0.0)
     parity_op = parity(10)
 
     test_1 = np.array_equal(witness, parity_op)
@@ -126,9 +126,10 @@ if not os.path.exists(out_dir_pa):
     os.makedirs(out_dir_pa)
 
 
-thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=100, output=True)
-k = [0,1,2,3]
-save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"), n_trunc, a, alpha_r, thresholds, k_min=0, k_max=3)
+#thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=100, output=True)
+#k = [0,1,2,3]
+#save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"), n_trunc, a, alpha_r, thresholds, k_min=0, k_max=3)
+
 thresholds, k, n_trunc, a, alpha_r = open_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"))
 
 
@@ -141,5 +142,5 @@ print("Measure = {}".format(measure))
 print("Thresholds = {}".format(thresholds))
 
 
-test_witness_phase_avg()
+test_witness_phase_avg_operator()
 test_gaussian_fock_basis()
