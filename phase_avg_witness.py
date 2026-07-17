@@ -13,7 +13,8 @@ MAX_N = 100
 
 FACTORIAL = np.array([math.factorial(i) for i in range(MAX_N + 1)], dtype=float)
 SQRT_FACTORIAL = np.sqrt(FACTORIAL)
-print("Precomputed factorials and square roots of factorials up to MAX_N = ", MAX_N)
+LOG_FACT = gammaln(np.arange(MAX_N+2))
+print("Precomputed factorials, square roots and ln of factorials up to MAX_N = ", MAX_N)
 
 
 def witness_phase_avg_diagonal(n_truncate, a, alpha_r):
@@ -186,7 +187,7 @@ def gaussian_fock_basis(l, n, mu, nu, gamma, Hn, Hl):
     # * (nu/(2mu))^((k+m)/2)
     # -----------------------------
     log_prefactor = (
-        0.5 * (gammaln(l+1) + gammaln(n+1))
+        0.5 * (LOG_FACT[l+1] + LOG_FACT[n+1])
         - 0.5 * np.log(mu)
         + 0.5 * (l+n) * (np.log(nu)-np.log((2*mu)))
     )
@@ -209,9 +210,9 @@ def gaussian_fock_basis(l, n, mu, nu, gamma, Hn, Hl):
         log_coeff = (
             j*np.log(2.0)
             - j*np.log(nu)
-            - gammaln(j+1)
-            - gammaln(n-j+1)
-            - gammaln(l-j+1)
+            - LOG_FACT[j+1]
+            - LOG_FACT[n-j+1]
+            - LOG_FACT[l-j+1]
         )
 
         coeff = (1j)**(l-j) * np.exp(log_coeff)
