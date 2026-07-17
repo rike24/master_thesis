@@ -85,28 +85,29 @@ def phys_hermite(n, x): # This is the latered definition
     return H_n
 
 
-def get_hermite_polynomials(n, x):
+def get_hermite_polynomials(max_order, x):
     """
-    Calculate the physics's Hermite polynomial He_k(x) using the numpy library.
+    Calculate the physics's Hermite polynomial H_n(x), complex-safe..
+
     Parameters:
-    n (int): The maximum order of the Hermite polynomial.
+    max_order (int): The maximum order of the Hermite polynomial.
     x (complex float or ndarray): The point(s) at which to evaluate the polynomial.
 
     Returns:
-    (complex ndarray): The values of the Hermite polynomial He_k(x) at the specified point.
-                       For k=0,...n.
+    (complex ndarray): The values of the Hermite polynomial H_n(x) at the specified point.
+                       For n=0,...max_order.
     """
-    coeff = np.zeros(n + 1)
 
-    H = np.empty(n + 1, dtype=complex)
+    H = np.empty(max_order + 1, dtype=complex)
 
-    for k in range(n + 1):
+    H[0] = 1.0 + 0j
+    H[1] = 2.0 * x
 
-        coeff.fill(0)
-        coeff[k] = 1
-        H[k] = np.polynomial.hermite.hermval(x, coeff)
+    if max_order < 2:
+        return H
 
-    #H = [phys_hermite(k,x) for k in range(n+1)]
+    for n in range(1, max_order):
+        H[n+1] = 2.0 * x * H[n] - 2.0 * n * H[n-1] # H_{n+1}(x)=2xH_n(x)-2nH_{n-1}(x)    
 
     return H
 
