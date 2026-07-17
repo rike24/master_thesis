@@ -126,19 +126,19 @@ if not os.path.exists(out_dir_pa):
     os.makedirs(out_dir_pa)
 
 
-#thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=100, output=True)
-#k = [0,1,2,3]
-#thresholds, k, n_trunc, a, alpha_r = open_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"))
-#save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"), n_trunc, a, alpha_r, thresholds, k_min=0, k_max=3)
+thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=100, output=True)
+k = [0,1,2,3]
+save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"), n_trunc, a, alpha_r, thresholds, k_min=0, k_max=3)
+thresholds, k, n_trunc, a, alpha_r = open_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"))
 
 
-#witness = witness_phase_avg(n_trunc, a, alpha_r)
-#measure = np.abs((psi * witness).tr())
-#stellar_rank = evaluate_stellar_rank(witness, thresholds, k, psi)
-#
-#print("Stellar rank for n_fock = {} is {}".format(n_fock, stellar_rank))
-#print("Measure = {}".format(measure))
-#print("Thresholds = {}".format(thresholds))
+witness = witness_phase_avg_operator(n_trunc, a, alpha_r)
+measure = np.abs((psi * witness).tr())
+stellar_rank = evaluate_stellar_rank(witness, thresholds, k, psi)
+
+print("Stellar rank for n_fock = {} is {}".format(n_fock, stellar_rank))
+print("Measure = {}".format(measure))
+print("Thresholds = {}".format(thresholds))
 
 
 test_witness_phase_avg()

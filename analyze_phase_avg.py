@@ -36,8 +36,9 @@ for n in range(0, n_values):
 
 # plot the behavior of one matrix element
 plt.figure()
-plt.plot(np.arange(0, n_values), np.abs(matrix_values[:,0,0]), label='0,0')
-plt.plot(np.arange(0, n_values), np.abs(matrix_values[:,k,0]), label='{},0'.format(k))
+plt.plot(np.arange(0, n_values), matrix_values[:,0,0], label='0,0')
+plt.plot(np.arange(0, n_values), matrix_values[:,k,0], label='{},0'.format(k))
+plt.plot(np.arange(0, n_values), matrix_values[:,1,2], label='1,2')
 plt.xlabel("number of terms")
 plt.ylabel("absolute summation value")
 plt.title("Phase average optimization matrix elements truncation")

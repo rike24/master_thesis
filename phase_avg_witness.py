@@ -11,8 +11,8 @@ from scipy.special import gammaln
 
 MAX_N = 100
 
-FACTORIAL = np.array([math.factorial(i) for i in range(MAX_N + 1)], dtype=float)
-SQRT_FACTORIAL = np.sqrt(FACTORIAL)
+#FACTORIAL = np.array([math.factorial(i) for i in range(MAX_N + 1)], dtype=float)
+#SQRT_FACTORIAL = np.sqrt(FACTORIAL)
 LOG_FACT = gammaln(np.arange(MAX_N+2))
 print("Precomputed factorials, square roots and ln of factorials up to MAX_N = ", MAX_N)
 
@@ -66,6 +66,28 @@ def witness_phase_avg(n_truncate, a, alpha_r):
     np.fill_diagonal(witness_matrix, witness_diagonal)
 
     return witness_matrix
+
+
+def witness_phase_avg_operator(n_truncate, a, alpha_r):
+    """
+    Returns the phase averaged diplaced parity operator for a given truncation.
+    
+    Parameters:
+    n_truncate (int): The truncation level.
+    a (ndarray, float):         Weights for the point selection.
+    alpha_r (ndarray, float):   Radii of point selection.
+    
+    Returns:
+    (Qobj): The witness operator as a qutip operator.
+    """
+
+    witness_matrix = np.zeros((n_truncate, n_truncate))
+
+    witness_diagonal = witness_phase_avg_diagonal(n_truncate, a, alpha_r)
+
+    np.fill_diagonal(witness_matrix, witness_diagonal)
+
+    return qt.Qobj(witness_matrix)
 
 
 def phys_hermite(n, x): # This is the latered definition
