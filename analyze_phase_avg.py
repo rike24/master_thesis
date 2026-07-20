@@ -34,6 +34,20 @@ for n in range(0, n_values):
 
 # save intermediate data and read in if previously saved
 
+
+# plot decay of the coefficients
+n_witness = 5000
+witness_diag = witness_phase_avg_diagonal(n_witness, a, alpha_r)
+
+plt.figure()
+plt.plot(np.arange(0, n_witness), witness_diag)
+plt.xlabel(r"n")
+plt.ylabel(r"$W{nn}$")
+plt.title("Diagonal witness elements")
+plt.legend()
+plt.savefig(os.path.join(out_dir, "truncation_witness_prefactors.png"))
+
+
 # plot the behavior of one matrix element
 plt.figure()
 plt.plot(np.arange(0, n_values), matrix_values[:,0,0], label='0,0')
@@ -44,6 +58,7 @@ plt.ylabel("absolute summation value")
 plt.title("Phase average optimization matrix elements truncation")
 plt.legend()
 plt.savefig(os.path.join(out_dir, "truncation_matrix_elements.png"))
+
 
 # plot the absolute values of the sequences elements
 # if the summation elements correspond to a sequence approaching zero, with Leibniz criteria the series converges
@@ -57,10 +72,35 @@ plt.xlabel("number of terms")
 plt.ylabel("absolute value of sequence")
 plt.title("Phase average optimization matrix elements truncation")
 plt.legend()
-plt.savefig(os.path.join(out_dir, "truncation_series_leibniz.png"))
+plt.savefig(os.path.join(out_dir, "truncation_sequence_leibniz.png"))
 
-# plot the behavior of the sum
+
+# plot the frobenius matrix norm 
+norm_values = []
+for n in range(0, n_values):
+    norm_values.append(np.linalg.norm(matrix_values[n]))
+
+plt.figure()
+plt.plot(np.arange(0, n_values), norm_values)
+plt.xlabel(r"number of terms $N$")
+plt.ylabel(r"$||M_N||$")
+plt.title("Norm of phase average optimization matrix")
+plt.legend()
+plt.savefig(os.path.join(out_dir, "truncation_norm.png"))
+
+
 # plot error estimate of the series
+norm_diff_values = []
+for n in range(0, n_values):
+    norm_diff_values.append(np.linalg.norm(summation_sequence[n]))
+
+plt.figure()
+plt.plot(np.arange(0, n_values), norm_diff_values)
+plt.xlabel(r"number of terms $N$")
+plt.ylabel(r"$||M_N-M_{N-1}||$")
+plt.title("Norm of phase average optimization matrix")
+plt.legend()
+plt.savefig(os.path.join(out_dir, "truncation_norm_diff.png"))
 
 
 
