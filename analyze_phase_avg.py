@@ -102,6 +102,18 @@ plt.yscale('log')
 plt.title("Norm of phase average optimization matrix")
 plt.savefig(os.path.join(out_dir, "truncation_norm_diff.png"))
 
+norm_diff_values = []
+for n in range(0, n_values):
+    norm_diff_values.append(np.linalg.norm(matrix_values[n]-matrix_values[-1]))
+
+plt.figure()
+plt.plot(np.arange(0, n_values), norm_diff_values)
+plt.xlabel(r"number of terms $N$")
+plt.ylabel(r"$||M_N-M_{100}||$")
+plt.yscale('log')
+plt.title("Norm of phase average optimization matrix")
+plt.savefig(os.path.join(out_dir, "truncation_norm_diff_final.png"))
+
 
 # plot the behavior of the maximum eigenvalue
 max_eig_values = [0]
@@ -116,8 +128,6 @@ plt.yscale('log')
 plt.title("Max eigenvalue of phase average optimization matrix")
 plt.savefig(os.path.join(out_dir, "truncation_max_eigenvalue.png"))
 
-
-
 plt.figure()
 plt.plot(np.arange(0, n_values), np.abs(np.diff(max_eig_values, axis=0)))
 plt.xlabel(r"number of terms $N$")
@@ -125,5 +135,14 @@ plt.ylabel(r"max$(\lambda_N)$-max$(\lambda_{N-1})$")
 plt.yscale('log')
 plt.title("Max eigenvalue of phase average optimization matrix")
 plt.savefig(os.path.join(out_dir, "truncation_max_eigenvalue_diff.png"))
+
+plt.figure()
+plt.plot(np.arange(0, n_values), np.abs(max_eig_values[:-1]-max_eig_values[-1]))
+plt.xlabel(r"number of terms $N$")
+plt.ylabel(r"max$(\lambda_N)$-max$(\lambda_{100})$")
+plt.yscale('log')
+plt.title("Max eigenvalue of phase average optimization matrix")
+plt.savefig(os.path.join(out_dir, "truncation_max_eigenvalue_diff_final.png"))
+
 
 
