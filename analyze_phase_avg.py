@@ -118,7 +118,9 @@ plt.savefig(os.path.join(out_dir, "truncation_norm_diff_final.png"))
 # plot the behavior of the maximum eigenvalue
 max_eig_values = [0]
 for n in range(0, n_values):
-    max_eig_values.append(np.max(np.linalg.eigvals(matrix_values[n])))
+    max_eig_values.append(np.max(np.real(np.linalg.eigvals(matrix_values[n]))))
+
+    print(max_eig_values[n])
 
 plt.figure()
 plt.plot(np.arange(0, n_values), max_eig_values[1::])

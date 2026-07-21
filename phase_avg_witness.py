@@ -279,7 +279,7 @@ def phase_avg_opt_eig(opt_p, k, n_truncate, a, alpha_r):
     #    #print("Warning: Maximum eigenvalue is not real. Returning the real part.") # seems to be the general case?
     #    max_eig = np.real(max_eig)
     
-    return -1*np.real(max_eig)
+    return -1*np.real(max_eig) # real part is important to avoid numeric curvature of complex part
 
 
 def find_threshold_phase_avg(k, n_truncate, a, alpha_r, n_attempts=10): 
