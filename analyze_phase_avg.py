@@ -120,8 +120,6 @@ max_eig_values = [0]
 for n in range(0, n_values):
     max_eig_values.append(np.max(np.real(np.linalg.eigvals(matrix_values[n]))))
 
-    print(max_eig_values[n])
-
 plt.figure()
 plt.plot(np.arange(0, n_values), max_eig_values[1::])
 plt.xlabel(r"number of terms $N$")
