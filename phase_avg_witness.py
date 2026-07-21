@@ -304,9 +304,9 @@ def find_threshold_phase_avg(k, n_truncate, a, alpha_r, n_attempts=10):
 
         try:
             initial_guess = [
+                rnd.uniform(0, 2),
                 rnd.uniform(-4, 4),
-                rnd.uniform(-4, 4),
-                rnd.uniform(0, 2)
+                rnd.uniform(-4, 4)
             ]
 
             result1 = sp.optimize.minimize(
