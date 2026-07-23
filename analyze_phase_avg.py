@@ -21,7 +21,7 @@ alpha_r = 3
 # opt_p (3xfloat, ndarray): list of real optimization parameters, [r, Re(gamma), Im(gamma)]
 # reasonable values are within the phase space limit with absolute values between [0,10], 
 # however r!=0, otherwise devide by zero and overflow 
-opt_p = [10, 0.1, 0.1]
+opt_p = [2, 0.1, 0.1]
 
 # for testing: set n and k
 n_values = 100

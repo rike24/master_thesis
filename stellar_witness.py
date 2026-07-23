@@ -847,7 +847,7 @@ def compute_stellar_rank(alpha, a, psi, n_attempts=100, k_max=6):
     return stellar_rank, np.array(threshold_k)
 
 
-def evaluate_stellar_rank(witness, thresholds, k, psi):
+def evaluate_stellar_rank_old(witness, thresholds, k, psi):
     
     measure = np.abs((psi * witness).tr())
     
@@ -858,6 +858,15 @@ def evaluate_stellar_rank(witness, thresholds, k, psi):
             break
     
     return stellar_rank
+
+
+def evaluate_stellar_rank(witness, thresholds, k, psi):
+    measure = np.abs((psi * witness).tr())
+
+    idx = np.searchsorted(thresholds, measure, side='right')
+    idx = min(idx, len(k) - 1)
+
+    return k[idx]
 
 
 def save_thresholds(file, alpha, a, thresholds, k_min=0, k_max=3):

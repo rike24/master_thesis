@@ -126,7 +126,7 @@ if not os.path.exists(out_dir_pa):
     os.makedirs(out_dir_pa)
 
 
-#thresholds = compute_phase_avg_thresholds(n_trunc, a, alpha_r, k_min=0, k_max=3, n_attempts=100, output=True)
+#thresholds = compute_phase_avg_thresholds(100, a, alpha_r, k_min=0, k_max=3, n_attempts=100, output=True)
 #k = [0,1,2,3]
 #save_thresholds_phase_avg(os.path.join(out_dir_pa, "thresholds_phase_avg.npz"), n_trunc, a, alpha_r, thresholds, k_min=0, k_max=3)
 
