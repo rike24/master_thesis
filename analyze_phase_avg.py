@@ -2,6 +2,7 @@ import os
 import numpy as np
 import qutip as qt
 import matplotlib.pyplot as plt
+from scipy.signal import find_peaks
 
 from stellar_witness import *
 from phase_avg_witness import *
@@ -36,16 +37,37 @@ for n in range(0, n_values):
 
 
 # plot decay of the coefficients
-n_witness = 10000
+n_witness = 100
 witness_diag = witness_phase_avg_diagonal(n_witness, a, alpha_r)
+witness_diag_10 = witness_phase_avg_diagonal(n_witness, a, 10)
+witness_diag_01 = witness_phase_avg_diagonal(n_witness, a, 0)
+witness_diag_00 = witness_phase_avg_diagonal(n_witness, a, 1)
 
 plt.figure()
-plt.plot(np.arange(0, n_witness), np.abs(witness_diag))
+plt.plot(np.arange(0, n_witness), witness_diag_10, label=r'$|\alpha|$=10', linestyle='', marker='.')
+plt.plot(np.arange(0, n_witness), witness_diag_01, label=r'$|\alpha|$=1', linestyle='', marker='.')
+plt.plot(np.arange(0, n_witness), witness_diag_00, label=r'$|\alpha|$=0', linestyle='', marker='.')
+plt.xlabel(r"n")
+plt.ylabel(r"$|W{nn}|$")
+#plt.yscale('log')
+plt.title("Diagonal witness elements")
+plt.legend()
+plt.savefig(os.path.join(out_dir, "truncation_witness_prefactors.png"))
+
+n_witness = 10000
+witness_diag_2 = witness_phase_avg_diagonal(n_witness, a, 2)
+peaks, _ = find_peaks(witness_diag_2, distance=50, height=0.00001)
+x = np.arange(0, n_witness)
+
+plt.figure()
+#plt.plot(x, witness_diag_2, label=r'$|\alpha|$=2', linestyle='', marker='.')
+plt.plot(x[peaks], witness_diag_2[peaks], label=r'Maxima, $|\alpha|$=2')
 plt.xlabel(r"n")
 plt.ylabel(r"$|W{nn}|$")
 plt.yscale('log')
 plt.title("Diagonal witness elements")
-plt.savefig(os.path.join(out_dir, "truncation_witness_prefactors.png"))
+plt.legend()
+plt.savefig(os.path.join(out_dir, "truncation_witness_prefactors_long.png"))
 
 
 # plot the behavior of one matrix element
