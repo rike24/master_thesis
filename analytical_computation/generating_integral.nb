@@ -1,0 +1,254 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.2' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[      8782,        244]
+NotebookOptionsPosition[      7206,        212]
+NotebookOutlinePosition[      7611,        228]
+CellTagsIndexPosition[      7568,        225]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Phase average integral with generating functions", "Section",
+ CellChangeTimes->{{3.994306336722048*^9, 
+  3.9943063538121147`*^9}},ExpressionUUID->"bf33e2fa-df8c-2a48-9112-\
+0f5d42844bc0"],
+
+Cell[TextData[{
+ "In this notebook we are checking the analytical calculations of the phase \
+averaging integral of the function ",
+ Cell[BoxData[
+  FormBox[
+   TemplateBox[<|"boxes" -> FormBox[
+       RowBox[{"\[Pi]", "(", 
+         StyleBox["z", "TI"], ")"}], TraditionalForm], "errors" -> {}, 
+     "input" -> "\\pi(z)", "state" -> "Boxes"|>,
+    "TeXAssistantTemplate"], TraditionalForm]],ExpressionUUID->
+  "70b3d950-5283-bf41-af69-dd5b42db0838"],
+ " for the displaced parity witness. Specifically checking the approach of \
+using generating functions for the Hermite polynomials and computing the \
+differentiated final result. "
+}], "Text",
+ CellChangeTimes->{{3.9943061134377327`*^9, 3.9943062604228096`*^9}, {
+  3.994306296778322*^9, 3.9943063011190968`*^9}, {3.994306374028244*^9, 
+  3.9943063751249943`*^9}, {3.994306417510002*^9, 
+  3.994306442570591*^9}},ExpressionUUID->"f9d3b146-5e7f-4443-8d97-\
+041e0f110a77"],
+
+Cell[BoxData[
+ RowBox[{"ClearAll", "[", "\"\<Global`*\>\"", "]"}]], "Input",
+ CellChangeTimes->{3.9943060656247883`*^9},
+ CellLabel->"In[6]:=",ExpressionUUID->"4ec0488d-096a-c34d-ad3b-2637f234c925"],
+
+Cell["Define the assumptions for all variables that are used.", "Text",
+ CellChangeTimes->{{3.994306532718376*^9, 
+  3.9943065472609673`*^9}},ExpressionUUID->"9147e7e2-57d3-5a4e-938b-\
+21d67fea8e67"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"$Assumptions", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"n", "\[Element]", "Integers"}], ",", 
+     RowBox[{"n", ">=", "0"}], ",", 
+     RowBox[{"l", "\[Element]", "Integers"}], ",", 
+     RowBox[{"l", ">=", "0"}], ",", 
+     RowBox[{"m", "\[Element]", "Integers"}], ",", 
+     RowBox[{"m", ">=", "0"}], ",", 
+     RowBox[{"r", "\[Element]", "Reals"}], ",", 
+     RowBox[{"r", ">=", "0"}], ",", 
+     RowBox[{"x", "\[Element]", "Reals"}], ",", 
+     RowBox[{"y", "\[Element]", "Reals"}], ",", 
+     RowBox[{"0", "<=", "\[Theta]", "<=", 
+      RowBox[{"2", " ", "Pi"}]}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"simplifyExpr", "[", "expr_", "]"}], ":=", 
+   RowBox[{
+    RowBox[{"expr", "//", "FunctionExpand"}], "//", "FullSimplify"}]}], 
+  ";"}]}], "Input",
+ CellChangeTimes->{3.9943064600403633`*^9},
+ CellLabel->"In[7]:=",ExpressionUUID->"b37592cc-a6e2-674c-8349-9eb7b9f375f4"],
+
+Cell["\<\
+Implement some helping expressions for simplicity, that originate from the \
+harmonic addition for the cosine. \
+\>", "Text",
+ CellChangeTimes->{{3.994306557610876*^9, 3.994306605689148*^9}, {
+  3.9943069943541527`*^9, 3.994307010632347*^9}, {3.9943080665401993`*^9, 
+  3.99430811832831*^9}},ExpressionUUID->"d1e1600b-ebf6-864c-96cc-\
+a4220021ece7"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"a", "[", 
+   RowBox[{"u_", ",", " ", "v_", ",", " ", "r_", ",", "  ", "\[Gamma]_"}], 
+   "]"}], " ", ":=", 
+  RowBox[{
+   RowBox[{"Sign", "[", 
+    RowBox[{"u", "-", 
+     RowBox[{"Re", "[", "\[Gamma]", "]"}]}], "]"}], "*", 
+   RowBox[{"Sqrt", "[", 
+    RowBox[{
+     RowBox[{"4", "*", 
+      RowBox[{"Exp", "[", 
+       RowBox[{
+        RowBox[{"-", "2"}], "*", "r"}], "]"}], "*", 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{"u", "-", 
+         RowBox[{"Re", "[", "\[Gamma]", "]"}]}], ")"}], "^", "2"}]}], "+", 
+     RowBox[{"4", "*", 
+      RowBox[{"Exp", "[", 
+       RowBox[{"2", "*", "r"}], "]"}], "*", 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{"v", "-", 
+         RowBox[{"Im", "[", "\[Gamma]", "]"}]}], ")"}], "^", "2"}]}]}], 
+    "]"}]}]}]], "Input",
+ CellChangeTimes->{{3.994306652865698*^9, 3.9943069205905933`*^9}},
+ CellLabel->"In[9]:=",ExpressionUUID->"a2bc8b48-8cfc-3c4c-a980-83be6c89c2e2"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"a", "[", 
+   RowBox[{"u", ",", " ", "v", ",", " ", "r", ",", "  ", "\[Gamma]"}], "]"}], 
+  " "}]], "Input",
+ CellChangeTimes->{{3.994306939315462*^9, 3.994306946799658*^9}},
+ CellLabel->"In[10]:=",ExpressionUUID->"ee153a9e-2461-2d4b-828f-cb3da562af83"],
+
+Cell[BoxData[
+ RowBox[{
+  SqrtBox[
+   RowBox[{
+    RowBox[{"4", " ", 
+     SuperscriptBox["\[ExponentialE]", 
+      RowBox[{"2", " ", "r"}]], " ", 
+     SuperscriptBox[
+      RowBox[{"(", 
+       RowBox[{"v", "-", 
+        RowBox[{"Im", "[", "\[Gamma]", "]"}]}], ")"}], "2"]}], "+", 
+    RowBox[{"4", " ", 
+     SuperscriptBox["\[ExponentialE]", 
+      RowBox[{
+       RowBox[{"-", "2"}], " ", "r"}]], " ", 
+     SuperscriptBox[
+      RowBox[{"(", 
+       RowBox[{"u", "-", 
+        RowBox[{"Re", "[", "\[Gamma]", "]"}]}], ")"}], "2"]}]}]], " ", 
+  RowBox[{"Sign", "[", 
+   RowBox[{"u", "-", 
+    RowBox[{"Re", "[", "\[Gamma]", "]"}]}], "]"}]}]], "Output",
+ CellChangeTimes->{3.9943069580743465`*^9, 3.9943071289387302`*^9},
+ CellLabel->"Out[10]=",ExpressionUUID->"bd339484-83d4-4741-9bc2-ef91391ac64c"]
+}, Open  ]],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"\[Phi]", "[", 
+   RowBox[{"u_", ",", " ", "v_", ",", " ", "r_", ",", "  ", "\[Gamma]_"}], 
+   "]"}], ":=", 
+  RowBox[{"ArcTan", "[", 
+   RowBox[{
+    RowBox[{"Exp", "[", 
+     RowBox[{"2", "*", "r"}], "]"}], "*", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{"v", "-", 
+       RowBox[{"Im", "[", "\[Gamma]", "]"}]}], ")"}], "/", 
+     RowBox[{"(", 
+      RowBox[{"u", "-", 
+       RowBox[{"Re", "[", "\[Gamma]", "]"}]}], ")"}]}]}], "]"}]}]], "Input",
+ CellChangeTimes->{{3.9943070198187256`*^9, 3.994307100889183*^9}},
+ CellLabel->"In[11]:=",ExpressionUUID->"5b762dc4-96a6-bd4d-bc7f-7f3b1ddc563e"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"\[Phi]", "[", 
+   RowBox[{"u", ",", " ", "v", ",", " ", "r", ",", "  ", "\[Gamma]"}], "]"}], 
+  " "}]], "Input",
+ CellChangeTimes->{{3.994307118546526*^9, 3.994307124435169*^9}},
+ CellLabel->"In[12]:=",ExpressionUUID->"acab4b43-d738-8648-80b5-f6ed68edda48"],
+
+Cell[BoxData[
+ RowBox[{"ArcTan", "[", 
+  FractionBox[
+   RowBox[{
+    SuperscriptBox["\[ExponentialE]", 
+     RowBox[{"2", " ", "r"}]], " ", 
+    RowBox[{"(", 
+     RowBox[{"v", "-", 
+      RowBox[{"Im", "[", "\[Gamma]", "]"}]}], ")"}]}], 
+   RowBox[{"u", "-", 
+    RowBox[{"Re", "[", "\[Gamma]", "]"}]}]], "]"}]], "Output",
+ CellChangeTimes->{3.9943071289698544`*^9},
+ CellLabel->"Out[12]=",ExpressionUUID->"50d49bfa-6d58-3442-b161-6a98faa08f12"]
+}, Open  ]],
+
+Cell["\<\
+Implement the solution for the integral over the generating function of the \
+Hermite polynomials that we have found by hand. \
+\>", "Text",
+ CellChangeTimes->{
+  3.9943080571853943`*^9},ExpressionUUID->"bfa4d6ba-4f33-d041-9d2a-\
+830fb9abe913"]
+}, Open  ]]
+},
+WindowSize->{478, 465.5},
+WindowMargins->{{-4.5, Automatic}, {Automatic, 0}},
+FrontEndVersion->"14.2 for Microsoft Windows (64-bit) (December 26, 2024)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"0c35e25f-c114-4947-a8a3-fee953b178bf"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[576, 22, 195, 3, 103, "Section",ExpressionUUID->"bf33e2fa-df8c-2a48-9112-0f5d42844bc0"],
+Cell[774, 27, 925, 19, 121, "Text",ExpressionUUID->"f9d3b146-5e7f-4443-8d97-041e0f110a77"],
+Cell[1702, 48, 198, 3, 28, "Input",ExpressionUUID->"4ec0488d-096a-c34d-ad3b-2637f234c925"],
+Cell[1903, 53, 199, 3, 33, "Text",ExpressionUUID->"9147e7e2-57d3-5a4e-938b-21d67fea8e67"],
+Cell[2105, 58, 959, 24, 104, "Input",ExpressionUUID->"b37592cc-a6e2-674c-8349-9eb7b9f375f4"],
+Cell[3067, 84, 359, 7, 55, "Text",ExpressionUUID->"d1e1600b-ebf6-864c-96cc-a4220021ece7"],
+Cell[3429, 93, 959, 28, 85, "Input",ExpressionUUID->"a2bc8b48-8cfc-3c4c-a980-83be6c89c2e2"],
+Cell[CellGroupData[{
+Cell[4413, 125, 287, 6, 28, "Input",ExpressionUUID->"ee153a9e-2461-2d4b-828f-cb3da562af83"],
+Cell[4703, 133, 803, 23, 53, "Output",ExpressionUUID->"bd339484-83d4-4741-9bc2-ef91391ac64c"]
+}, Open  ]],
+Cell[5521, 159, 633, 17, 47, "Input",ExpressionUUID->"5b762dc4-96a6-bd4d-bc7f-7f3b1ddc563e"],
+Cell[CellGroupData[{
+Cell[6179, 180, 292, 6, 28, "Input",ExpressionUUID->"acab4b43-d738-8648-80b5-f6ed68edda48"],
+Cell[6474, 188, 447, 12, 51, "Output",ExpressionUUID->"50d49bfa-6d58-3442-b161-6a98faa08f12"]
+}, Open  ]],
+Cell[6936, 203, 254, 6, 77, "Text",ExpressionUUID->"bfa4d6ba-4f33-d041-9d2a-830fb9abe913"]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+
