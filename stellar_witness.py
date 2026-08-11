@@ -319,7 +319,7 @@ def opt_dis(displacement, state, delta):
     y = displacement[1]
     alpha = x + 1.0j * y
     witness = disp_parity(np.array([0.5, -0.5]), np.array([delta, -delta]))
-    witness - qt.displace(n_truncate, alpha) * witness * qt.displace(n_truncate, alpha).dag()  
+    witness = witness - qt.displace(n_truncate, alpha) * witness * qt.displace(n_truncate, alpha).dag()  
     return np.real((-1) * (state * witness).tr())
 
     
