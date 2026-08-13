@@ -7,3 +7,4 @@ __pycache__/
 
 # ignore local conda environment
 .conda
+master_thesis.code-workspace

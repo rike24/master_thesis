@@ -17,12 +17,19 @@
 			"statusBar.background": "#57b4a1",
 			"statusBar.foreground": "#15202b",
 			"statusBarItem.hoverBackground": "#439584",
-			"statusBarItem.remoteBackground": "#57b4a1",
+			"statusBarItem.remoteBackground": "#9c4fb0",
 			"statusBarItem.remoteForeground": "#15202b",
 			"titleBar.activeBackground": "#57b4a1",
 			"titleBar.activeForeground": "#15202b",
 			"titleBar.inactiveBackground": "#57b4a199",
-			"titleBar.inactiveForeground": "#15202b99"
+			"titleBar.inactiveForeground": "#15202b99",
+			"activityBarTop.activeBackground": "#7ac4b5",
+			"activityBarTop.background": "#7ac4b5",
+			"activityBarTop.foreground": "#15202b",
+			"activityBarTop.inactiveForeground": "#15202b99",
+			"commandCenter.foreground": "#15202b",
+			"statusBar.debuggingBackground": "#57b4a1",
+			"statusBar.debuggingForeground": "#15202b"
 		},
 		"peacock.color": "#57b4a1",
 		"cSpell.customDictionaries": {
