@@ -18,7 +18,6 @@ opt_p = [1.0, -1.0, 0.5, 0.0]
 matrices = []
 for n in n_phases:
     matrices.append(dis_parity_pi_phase_average(k, a, alpha, opt_p, n_phases=n))
-    #print(matrices[-1])
     print(f"Computed phase averaged pi-matrix for n={n} phases.")
 
 # plot behavior of the eigenvalues to test convergence of the numerical method
