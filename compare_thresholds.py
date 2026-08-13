@@ -3,6 +3,7 @@ import numpy as np
 import qutip as qt
 import pandas as pd
 import matplotlib.pyplot as plt
+import matplotlib as mpl
 
 from stellar_witness import *
 
@@ -54,11 +55,11 @@ for file_name in file_names:
         # ax.annotate("{0:.2f}".format(W[indices[i][0], indices[i][1]]), (x, y), textcoords="offset points", xytext=(0, 10), ha="center")
         # ax.annotate("{0:.2f}".format(a[i]), (x, y), textcoords="offset points", xytext=(10, 0), ha="center")
         
-    ax.set_title("Theoretical Wigner Function")
+    #ax.set_title("Theoretical Wigner Function")
     fig.colorbar(plt_wigner, ax=ax)
 
     fig.tight_layout()
-    fig.savefig(os.path.join(out_dir, "wigner"+file_name[10:-4]+".png"))
+    fig.savefig(os.path.join(out_dir, "wigner"+file_name[10:-4]+".pdf"))
     #plt.show()
 """
 
@@ -75,6 +76,7 @@ for file_name in file_names:
     alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, file_name))
     for i in range(len(k)):
         print("k = {0}, threshold = {1:.4f}".format(k[i], thresholds[i]))
+    print("theoretical measure = {0}".format(np.abs((psi * witness).tr())))
     print("stellar rank = {0}".format(stellar_rank))
     print()
 
