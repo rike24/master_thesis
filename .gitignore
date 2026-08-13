@@ -10,5 +10,8 @@ __pycache__/
 
 # ignore local conda environment
 .conda
+<<<<<<< HEAD
+=======
 .gitignore
+>>>>>>> 1cec0965acf482c192729d01267520dee98e27d4
 master_thesis.code-workspace

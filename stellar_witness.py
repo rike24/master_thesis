@@ -219,12 +219,43 @@ def pi_element(m, n, z):
     return f
 
 
+def pi_element_simplified(m, n, z):
+    """
+    Calculate matrix elements n, m of the pi matrix using the simplified formula from typos by chat,
+    the result should be identical to the original pi_element function.
+        
+    Parameters:
+    m (int): index of matrix element
+    n (int): index of matrix element
+    z (complex float): argument of the pi matrix, z, dependent on points and optimization parameters.
+        
+    Returns:
+    (complex float): matrix element nm of the pi matrix
+    """
+    pi_element_nm = 0
+    for p in range(min(m, n) + 1):
+        pi_element_nm = pi_element_nm + (-1)**p * (2*z)**(m-p) * (2*np.conj(z))**(n-p) / (math.factorial(p) * math.factorial(m - p) * math.factorial(n - p))
+    
+    pi_element_nm = pi_element_nm * np.sqrt(math.factorial(m) * math.factorial(n)) * np.exp(-2 * np.abs(z) ** 2)
+
+    return pi_element_nm
+
+
 def pi_matrix(k, z):
     f = np.zeros((k + 1, k + 1), dtype=complex)
     for i in range(k + 1):
         for j in range(k + 1):
             
             f[i, j] = pi_element(i, j, z)
+    return f
+
+
+def pi_matrix_simplified(k, z):
+    f = np.zeros((k + 1, k + 1), dtype=complex)
+    for i in range(k + 1):
+        for j in range(k + 1):
+            
+            f[i, j] = pi_element_simplified(i, j, z)
     return f
 
 
@@ -237,10 +268,10 @@ def dis_parity_pi(k, a, alpha, opt_p):
     z = x + 1.0j * y
     if len(a) == 1:
        
-        f = pi_matrix(k, z + alpha[0] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[0]) * np.sinh(r))
+        f = pi_matrix_simplified(k, z + alpha[0] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[0]) * np.sinh(r))
     else:
         for i in range(len(a)):
-            p = pi_matrix(k, z + alpha[i] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[i]) * np.sinh(r))
+            p = pi_matrix_simplified(k, z + alpha[i] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[i]) * np.sinh(r))
             f = f + a[i] * p
             # print(sp.linalg.ishermitian(p))
     
@@ -340,16 +371,50 @@ def opt_wit(state, delta):
 # 
 # ##################################################################################
 
-def witness_phase_avg(n_truncate, r):
+def pi_arg(alpha, opt_p):
+    """
+    Calculates the argument of the pi-function z.
+            
+    Parameters:
+    alpha (ndarray, float):   Point selection in phase space.
+    opt_p (4xfloat, ndarray): list of real optimization parameters, [Re(gamma), Im(gamma), r, phi]
+            
+    Returns:
+    (complex float): complex argument of pi matrix, z, dependent on points and optimization parameters.
+    """
+    gamma = opt_p[0] + 1.0j * opt_p[1]
+    r = opt_p[2]
+    phi = opt_p[3]
+
+    z = gamma + alpha * np.cosh(r) + np.exp(1.0j*phi) * np.conj(alpha) * np.sinh(r)
     
-    witness_matrix = np.eye(n_truncate)
+    return z
+
+
+def dis_parity_pi_phase_average(k, a, alpha, opt_p, n_phases=100):
+    """
+    Calculate the phase averaged optimization matrix for the eigenvalue problem of the witness operator,
+    for the threshold computation. Here we commpute the phase average numerically by sampling the phase space.
+        
+    Parameters:
+    k (int):                  matrix index, bra number state of projection.
+    a (ndarray, float):       Weights for the point selection.
+    alpha (ndarray, float):   Point selection in phase space.
+    opt_p (4xfloat, ndarray): list of real optimization parameters, [Re(gamma), Im(gamma), r, phi]
+    n_phases (int):           number of phase samples for the numerical phase average.
+        
+    Returns:
+    (k+1, k+1) ndarray: matrix expression of the phase average of the pi matrix.
+    """
+    alpha_r = np.abs(alpha)
+    theta = np.linspace(0, 2 * np.pi, n_phases)
+
+    pa_matrix = np.zeros((k + 1, k + 1), dtype=complex)
+    for j in range(n_phases):
+        pa_matrix += dis_parity_pi(k, a, alpha_r*np.exp(1.0j*theta[j]), opt_p)
+    pa_matrix /= n_phases
     
-    for i in range(n_truncate):
-        witness_matrix[i,i] = (-1)**i * np.exp(-2*r**2) * sp.special.eval_laguerre(i, 4*r**2)
-    
-    witness_op = qt.Qobj(witness_matrix)
-    
-    return witness_op
+    return pa_matrix
 
 
 ####################################################################################
@@ -939,26 +1004,6 @@ def measure_witness_raw(psi, alpha, a, n_samples=50, sigma=0.01):
     witness_measurements = np.array(witness_measurements)
 
     return witness_measurements
-
-
-
-# some testing code for the point selection, not to be included in the final version
-#n_trunc = 32
-#phase_space_limit = 3.7
-#precision = 6 / 1000 # to be consistent with
-#n_points = int(phase_space_limit/precision + 0.5)
-#xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
-#cwd     = os.getcwd()
-#in_dir  = os.path.join(cwd, "data")
-#rho_gkp = qt.Qobj(np.load(os.path.join(in_dir, "rho_reconstructed_GKP.npy"), allow_pickle=True))
-#rho_gkp = GKP(mu=0,  Delta=0.35, n_max=15, n_truncate=n_trunc)
-#n_fock = 7
-#n_phase = 2
-#psi = qt.fock_dm(n_trunc, n_fock)
-#W = qt.wigner(psi, xvec, xvec)
-#alpha_radii, a_radii = select_alpha_fock(xvec=xvec, n=n_fock)
-#alpha, a = random_phase_displacement(n_points=n_phase, alpha_radii=alpha_radii, a_radii=a_radii)
-#plot_point_selection(W, alpha, xvec)
 
 
 
