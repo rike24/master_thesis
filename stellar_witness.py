@@ -266,10 +266,10 @@ def dis_parity_pi(k, a, alpha, opt_p):
     z = x + 1.0j * y
     if len(a) == 1:
        
-        f = pi_matrix(k, z + alpha[0] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[0]) * np.sinh(r))
+        f = pi_matrix_simplified(k, z + alpha[0] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[0]) * np.sinh(r))
     else:
         for i in range(len(a)):
-            p = pi_matrix(k, z + alpha[i] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[i]) * np.sinh(r))
+            p = pi_matrix_simplified(k, z + alpha[i] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[i]) * np.sinh(r))
             f = f + a[i] * p
             # print(sp.linalg.ishermitian(p))
     
