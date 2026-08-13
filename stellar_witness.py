@@ -410,7 +410,8 @@ def dis_parity_pi_phase_average(k, a, alpha, opt_p, n_phases=100):
     pa_matrix = np.zeros((k + 1, k + 1), dtype=complex)
     for j in range(n_phases):
         pa_matrix += dis_parity_pi(k, a, alpha_r*np.exp(1.0j*theta[j]), opt_p)
-        
+    pa_matrix /= n_phases
+    
     return pa_matrix
 
 
