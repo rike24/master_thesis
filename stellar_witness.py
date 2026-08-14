@@ -258,21 +258,35 @@ def pi_matrix_simplified(k, z):
     return f
 
 
-def dis_parity_pi(k, a, alpha, opt_p):
-    f = 0
-    x = opt_p[0]
-    y = opt_p[1]
+def pi_arg(alpha, opt_p):
+    """
+    Calculates the argument of the pi-function z.
+            
+    Parameters:
+    alpha (ndarray, float):   Point selection in phase space.
+    opt_p (4xfloat, ndarray): list of real optimization parameters, [Re(gamma), Im(gamma), r, phi]
+            
+    Returns:
+    (complex float): complex argument of pi matrix, z, dependent on points and optimization parameters.
+    """
+    gamma = opt_p[0] + 1.0j * opt_p[1]
     r = opt_p[2]
     phi = opt_p[3]
-    z = x + 1.0j * y
+
+    z = gamma + alpha * np.cosh(r) + np.exp(1.0j*phi) * np.conj(alpha) * np.sinh(r)
+    
+    return z
+
+
+def dis_parity_pi(k, a, alpha, opt_p):
+
+    f = 0
     if len(a) == 1:
-       
-        f = pi_matrix_simplified(k, z + alpha[0] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[0]) * np.sinh(r))
+        f = pi_matrix_simplified(k, pi_arg(alpha[0], opt_p))
     else:
         for i in range(len(a)):
-            p = pi_matrix_simplified(k, z + alpha[i] * np.cosh(r) + np.exp(1.0j * phi) * np.conj(alpha[i]) * np.sinh(r))
+            p = pi_matrix_simplified(k, pi_arg(alpha[i], opt_p))
             f = f + a[i] * p
-            # print(sp.linalg.ishermitian(p))
     
     return f
 
@@ -369,26 +383,6 @@ def opt_wit(state, delta):
 #  Section for constructing the phase averaged witness
 # 
 # ##################################################################################
-
-def pi_arg(alpha, opt_p):
-    """
-    Calculates the argument of the pi-function z.
-            
-    Parameters:
-    alpha (ndarray, float):   Point selection in phase space.
-    opt_p (4xfloat, ndarray): list of real optimization parameters, [Re(gamma), Im(gamma), r, phi]
-            
-    Returns:
-    (complex float): complex argument of pi matrix, z, dependent on points and optimization parameters.
-    """
-    gamma = opt_p[0] + 1.0j * opt_p[1]
-    r = opt_p[2]
-    phi = opt_p[3]
-
-    z = gamma + alpha * np.cosh(r) + np.exp(1.0j*phi) * np.conj(alpha) * np.sinh(r)
-    
-    return z
-
 
 def dis_parity_pi_phase_average(k, a, alpha, opt_p, n_phases=100):
     """
