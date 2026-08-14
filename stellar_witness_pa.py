@@ -13,7 +13,7 @@ n_phases = np.linspace(10, 500, 50, dtype=int)
 k = 5
 a = np.array([0.5, -0.5])
 alpha = np.array([1.0, 2.0j])
-opt_p = [1.0, -1.0, 0.5, 0.0]
+opt_p = [1.0, -1.0, 0.5]
 
 matrices = []
 for n in n_phases:
@@ -21,7 +21,7 @@ for n in n_phases:
     print(f"Computed phase averaged pi-matrix for n={n} phases.")
 
 # plot behavior of the eigenvalues to test convergence of the numerical method
-def eig_pi_pa(matrix):
+def eig_pi_pa_matrix(matrix):
     
     eigenvalue = 0
     if k == 0:
@@ -35,7 +35,7 @@ def eig_pi_pa(matrix):
 
 eigenvalues = []
 for matrix in matrices:
-    eigenvalues.append(eig_pi_pa(matrix))
+    eigenvalues.append(eig_pi_pa_matrix(matrix))
 
 # plot the eigenvalues
 plt.figure()
@@ -57,3 +57,54 @@ plt.ylabel("Norm Difference")
 plt.plot(n_phases[1:], norm_diffs, 'o-')
 
 plt.show()
+
+def find_threshold(k, a, alpha, n_attempts=10):
+
+    best_threshold = None
+
+    for _ in range(n_attempts):
+
+        try:
+            initial_guess = [
+                rnd.uniform(-4, 4),
+                rnd.uniform(-4, 4),
+                rnd.uniform(0, 2)
+            ]
+
+            result1 = sp.optimize.minimize(
+                eig_pi_pa_matrix,
+                initial_guess,
+                args=(k, a, alpha),
+                method='Nelder-Mead'
+            )
+
+            if not np.all(np.isfinite(result1.x)):
+                continue
+
+            result2 = sp.optimize.minimize(
+                eig_pi_pa_matrix,
+                result1.x,
+                args=(k, a, alpha),
+                method='BFGS'
+            )
+
+            if not np.all(np.isfinite(result2.x)):
+                continue
+
+            threshold = -eig_pi_pa_matrix(result2.x, k, a, alpha)
+
+            if not np.isfinite(threshold):
+                continue
+
+            if best_threshold is None or threshold > best_threshold:
+                best_threshold = threshold
+
+        except Exception:
+            continue
+
+    if best_threshold is None:
+        raise RuntimeError(
+            f"No successful optimization found for k={k}, a={a}, alpha={alpha}"
+        )
+
+    return best_threshold
