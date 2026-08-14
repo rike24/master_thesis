@@ -22,8 +22,10 @@ from matplotlib import cm
 # 
 # ##################################################################################
 
-def binomial_state(n_truncate):
-    out = qt.fock(n_truncate, 0) + qt.fock(n_truncate, 4)
+def binomial_state(n_truncate, fock_states=(0,4)):
+    out = qt.fock(n_truncate, fock_states[0]) 
+    for i in range(1, len(fock_states)):
+        out = out + qt.fock(n_truncate, fock_states[i])
     return qt.ket2dm(out.unit())
 
 
