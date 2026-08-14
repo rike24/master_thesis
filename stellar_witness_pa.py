@@ -1,12 +1,13 @@
 # testing file 
 
+import os
 import numpy as np
 import qutip as qt
 import matplotlib.pyplot as plt
 
 from stellar_witness import *
 
-
+# define functions to be tested
 
 def dis_parity_pi_phase_average(k, a, alpha, opt_p, n_phases=100):
     """
@@ -24,13 +25,16 @@ def dis_parity_pi_phase_average(k, a, alpha, opt_p, n_phases=100):
     (k+1, k+1) ndarray: matrix expression of the phase average of the pi matrix.
     """
     alpha_r = np.abs(alpha)
-    theta = np.linspace(0, 2 * np.pi, n_phases)
-    opt_p.append(0.0)  # add phi=0 for the phase average
+    theta = np.linspace(0, 2 * np.pi, n_phases, endpoint=False)
+    opt_p_phase = np.append(np.asarray(opt_p), 0.0)  # add phi=0 for the phase average
 
     pa_matrix = np.zeros((k + 1, k + 1), dtype=complex)
     for j in range(n_phases):
-        pa_matrix += dis_parity_pi(k, a, alpha_r*np.exp(1.0j*theta[j]), opt_p)
+        pa_matrix += dis_parity_pi(k, a, alpha_r*np.exp(1.0j*theta[j]), opt_p_phase)
     pa_matrix /= n_phases
+
+    # Remove tiny numerical non-Hermiticity
+    pa_matrix = 0.5 * (pa_matrix + pa_matrix.conj().T)
     
     return pa_matrix
 
@@ -50,7 +54,7 @@ def eig_pi_pa(opt_p, k, a, alpha):
     float: the maximum eigenvalue of the optimization matrix
     """
     max_eigenvalue = 0
-
+    
     if k == 0:
         max_eigenvalue = dis_parity_pi_phase_average(k, a, alpha, opt_p)[0][0]
         
@@ -61,7 +65,7 @@ def eig_pi_pa(opt_p, k, a, alpha):
     return np.real(max_eigenvalue) * (-1)  # real part is important to avoid numeric curvature of complex part, prefactor -1 is important to convert the maximization problem to a minimization problem for the optimization algorithm.
 
 
-def find_threshold(k, a, alpha, n_attempts=10):
+def find_threshold_pa(k, a, alpha, n_attempts=10):
     """
     Find the threshold k for the phase averaged witness operator.
         
@@ -87,27 +91,22 @@ def find_threshold(k, a, alpha, n_attempts=10):
                 rnd.uniform(0, 2)
             ]
 
-            result1 = sp.optimize.minimize(
+            result = sp.optimize.minimize(
                 eig_pi_pa,
                 initial_guess,
                 args=(k, a, alpha),
-                method='Nelder-Mead'
+                method='Nelder-Mead',
+                options={
+                    'maxiter': 2000,
+                    'xatol': 1e-8,
+                    'fatol': 1e-8
+                }
             )
 
-            if not np.all(np.isfinite(result1.x)):
+            if not np.all(np.isfinite(result.x)):
                 continue
 
-            result2 = sp.optimize.minimize(
-                eig_pi_pa,
-                result1.x,
-                args=(k, a, alpha),
-                method='BFGS'
-            )
-
-            if not np.all(np.isfinite(result2.x)):
-                continue
-
-            threshold = -eig_pi_pa(result2.x, k, a, alpha)
+            threshold = -eig_pi_pa(result.x, k, a, alpha)
 
             if not np.isfinite(threshold):
                 continue
@@ -124,4 +123,84 @@ def find_threshold(k, a, alpha, n_attempts=10):
         )
 
     return best_threshold
+
+
+def compute_thresholds_pa(alpha, a, k_min=0, k_max=3, n_attempts=100, output=True):
+
+    threshold_k = []
+
+    for k in range(k_min, k_max + 1):
+
+        threshold = find_threshold_pa(
+            k,
+            a,
+            alpha,
+            n_attempts
+        )
+
+        if output:
+            print(f"k = {k}, threshold = {threshold}")
+
+        threshold_k.append(threshold)
+
+    return threshold_k
+
+
+# check if matrix is hermitian
+
+
+
+# run threshold optimization for fock 1 and 2 as in preprint
+n_trunc = 32    # even dimension
+g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
+
+cwd = os.getcwd()
+rho_2 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock2.npy"), allow_pickle=True))
+rho_1 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock1_61x61.npy"), allow_pickle=True))
+psi_1 = fock_1(n_trunc)
+psi_2 = fock_2(n_trunc)
+
+    
+phase_space_limit = 3
+n_points = 1000
+xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+
+alpha_r1, a1 = select_alpha_fock(1, xvec)
+alpha_r2, a2 = select_alpha_fock(2, xvec)
+
+alpha = np.array(
+    [
+        0,
+        2 * (-0.8798798798798799),
+        2 * (0.8798798798798799),
+        0.8798798798798799,
+        -0.8798798798798799,
+        0.8798798798798799j,
+        -0.8798798798798799j,
+    ]
+)
+a = np.array([1, 1, 1, -1, -1, -1, 0])
+a = a / np.linalg.norm(a, 1)
+
+#print("conventional thresholds for fock 1")
+#compute_thresholds(alpha_r1, a1, k_max=1, n_attempts=200)
+#witness = disp_parity(a1, alpha_r1, n_trunc)
+#print("Tr[psi W] = ", np.abs((psi_1 * witness).tr()))
+#print("Tr[rho W] = ", np.abs((rho_1 * witness).tr()))
+#print()
+#print("conventional thresholds for fock 2")
+#compute_thresholds(alpha, a, k_max=2, n_attempts=200)
+#witness = disp_parity(a, alpha, n_trunc)
+#print("Tr[psi W] = ", np.abs((psi_1 * witness).tr()))
+#print("Tr[rho W] = ", np.abs((rho_1 * witness).tr()))
+#print()
+print("phase averaged thresholds for fock 2")
+compute_thresholds_pa(alpha_r2, a2, k_min=0, k_max=2, n_attempts=100)
+witness = disp_parity(a2, alpha_r2, n_trunc)
+rho_2_pa = phase_average(rho_2)
+#if witness.isherm: print("witness is hermitian")
+print("Tr[psi W] = ", np.abs((psi_2 * witness).tr()))
+print("Tr[rho W] = ", np.abs((rho_2 * witness).tr()))
+print("Tr[rho W] = ", np.abs((rho_2_pa * witness).tr()))
+print()
 
