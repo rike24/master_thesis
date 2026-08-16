@@ -166,6 +166,58 @@ if plot_error_bar:
 # 
 # ##################################################################################  
 
+# set parameters for computation
+compute_fock = True
+n_sigma = 100
+n_samples = 1000
+sigma = np.linspace(10**(-6), 0.25, n_sigma)
+
+# open and check saved thresholds 
+in_dir = os.path.join(cwd, "data", "measure", "fock")
+filenames = ["thresholds_fock7_spiral_3.npz"]
+
+psi_fock = qt.fock_dm(n_trunc, 7)
+psi_states = [psi_fock]
+
+data_raw = []
+exp_msmt = []
+
+for filename, psi in zip(filenames, psi_states):
+
+    # check thresholds of saved data
+    print(f"--- analyzing points for {filename.split('_')[1]} ---")
+    alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, filename))
+    for i in range(len(k)):
+        print("k = {0}, threshold = {1:.4f}".format(k[i], thresholds[i]))
+    #plot_point_selection(W, alpha, xvec)
+    print()
+
+    # compute raw data for bound plot (check bias)
+    data_file_raw = os.path.join(out_dir_data,  "robustness_raw_" +filename[11:-4]+".npz")
+    
+    if compute_fock:
+
+        data_dict_raw = {
+            "sigma": sigma,
+            "th": [],
+            "exp": [],
+            "k": k,
+            "thresholds": thresholds
+        }
+        
+        for s in sigma:
+
+            witness_msmt_th  = measure_witness_raw(psi, alpha, a, n_samples, sigma=s)
+            data_dict_raw["th"].append(witness_msmt_th)
+
+        # save intermediate data for robustness plot
+        np.savez(data_file_raw,  **data_dict_raw)
+    
+    else: # open saved data instead
+        data_dict_raw  = np.load(data_file_raw)
+    
+    data_raw.append(data_dict_raw)
+
 plot_fock = False
 
 if plot_fock:
