@@ -167,7 +167,8 @@ if plot_error_bar:
 # ##################################################################################  
 
 # set parameters for computation
-compute_thesis = True
+compute_thesis = False
+plot_thesis = True
 n_sigma = 100
 n_samples = 1000
 sigma = np.linspace(10**(-6), 0.25, n_sigma)
@@ -219,10 +220,9 @@ for filename, psi, state_name in zip(filenames, psi_states, state_names):
         data_dict_raw  = np.load(data_file_raw)
     
     data_raw.append(data_dict_raw)
+    
 
-plot_fock = False
-
-if plot_fock:
+if plot_thesis:
     
     out_dir_fock  = os.path.join(out_dir_figures, "fock")
     if not os.path.exists(out_dir_fock):
@@ -261,7 +261,7 @@ if plot_fock:
             min_value, max_value = plot_confidence_bands_copy(sigma, data_dict_raw["th"], color='k')
             #min_value, _ = plot_confidence_bands_copy(sigma, data_dict_raw["exp"], color='royalblue')
             plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=colors)
-            plt.hlines(y=exp_witness_msmt, xmin=sigma[0], xmax=sigma[-1], color='royalblue', linestyle='--', linewidth=2, label="exp")
+            #plt.hlines(y=exp_witness_msmt, xmin=sigma[0], xmax=sigma[-1], color='royalblue', linestyle='--', linewidth=2, label="exp")
         
         plt.xlabel(r"$\sigma_\alpha$", fontsize=14)
         plt.ylabel(r"$\mathrm{Tr}[\hat{\rho} \hat{W}]$", fontsize=14)
