@@ -48,7 +48,6 @@ filenames = [filename_gkp, filename_cat, filename_bin]
 # ##################################################################################  
 
 # set parameters for computation
-compute_data = False
 compute_raw_data = False
 n_sigma = 100
 n_samples = 1000
@@ -109,7 +108,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
 # 
 # ##################################################################################  
 
-plot_error_bar = True
+plot_error_bar = False
 
 if plot_error_bar:
     
@@ -160,22 +159,22 @@ if plot_error_bar:
         plt.savefig(os.path.join(out_dir_error_bar, "robustness_"+filename[11:-4]+".pdf"))
         #plt.show()
 
-    
+
 ####################################################################################
 # 
-#  Redo plots that mark upper and lower bound of confidence interval
+#  Plots with errorbars for displacement robustness
 # 
 # ##################################################################################  
 
-plot_bounds = False
+plot_fock = False
 
-if plot_bounds:
+if plot_fock:
     
-    out_dir_bounds  = os.path.join(out_dir_figures, "bounds")
-    if not os.path.exists(out_dir_bounds):
-        os.makedirs(out_dir_bounds)
+    out_dir_fock  = os.path.join(out_dir_figures, "fock")
+    if not os.path.exists(out_dir_fock):
+        os.makedirs(out_dir_fock)
     
-    for filename, data_dict_raw in zip(filenames, data_raw):
+    for filename, exp_witness_msmt, data_dict_raw in zip(filenames, exp_msmt, data_raw):
 
         # plot results and save to file
         colors = [
@@ -198,21 +197,24 @@ if plot_bounds:
         ]
 
         plt.figure()
+        #plt.errorbar(x=data_dict_th["sigma"], y=data_dict_th["mean"], yerr=data_dict_th["std"], marker='o')
         if "gkp" in filename:
-            _, max_value = plot_confidence_bands(sigma[0:40], data_dict_raw["th"][0:40], color='k')
-            min_value, _ = plot_confidence_bands(sigma[0:40], data_dict_raw["exp"][0:40], color='royalblue')
+            min_value, max_value = plot_confidence_bands_copy(sigma[0:40], data_dict_raw["th"][0:40], color='k')
+            #min_value, _ = plot_confidence_bands_copy(sigma[0:40], data_dict_raw["exp"][0:40], color='royalblue')
             plot_threshold_bounds(data_dict_raw["thresholds"][0:40], min_value, max_value, x=sigma[0:40], colors=colors)
+            plt.hlines(y=exp_witness_msmt, xmin=sigma[0], xmax=sigma[39], color='royalblue', linestyle='--', linewidth=2, label="exp")
         else:
-            _, max_value = plot_confidence_bands(sigma, data_dict_raw["th"], color='k')
-            min_value, _ = plot_confidence_bands(sigma, data_dict_raw["exp"], color='royalblue')
+            min_value, max_value = plot_confidence_bands_copy(sigma, data_dict_raw["th"], color='k')
+            #min_value, _ = plot_confidence_bands_copy(sigma, data_dict_raw["exp"], color='royalblue')
             plot_threshold_bounds(data_dict_raw["thresholds"], min_value, max_value, x=sigma, colors=colors)
+            plt.hlines(y=exp_witness_msmt, xmin=sigma[0], xmax=sigma[-1], color='royalblue', linestyle='--', linewidth=2, label="exp")
+        
         plt.xlabel(r"$\sigma_\alpha$", fontsize=14)
-        plt.ylabel(r"$\mathrm{Tr}[\hat{\rho} \hat{W}']$", fontsize=14)
+        plt.ylabel(r"$\mathrm{Tr}[\hat{\rho} \hat{W}]$", fontsize=14)
         #plt.title("Witness measurement", fontsize=14)
         plt.grid(True, axis='x', linestyle='--')
         plt.legend(ncol=2, loc='lower left')
-        plt.savefig(os.path.join(out_dir_bounds, "robustness_"+filename[11:-4]+".pdf"))
+        plt.savefig(os.path.join(out_dir_fock, "robustness_"+filename[11:-4]+".pdf"))
         #plt.show()
-   
 
 
