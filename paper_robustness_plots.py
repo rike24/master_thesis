@@ -224,9 +224,9 @@ for filename, psi, state_name in zip(filenames, psi_states, state_names):
 
 if plot_thesis:
     
-    out_dir_fock  = os.path.join(out_dir_figures, "fock")
-    if not os.path.exists(out_dir_fock):
-        os.makedirs(out_dir_fock)
+    out_dir_thesis  = os.path.join(out_dir_figures, "thesis")
+    if not os.path.exists(out_dir_thesis):
+        os.makedirs(out_dir_thesis)
     
     for filename, exp_witness_msmt, data_dict_raw in zip(filenames, exp_msmt, data_raw):
 
@@ -268,7 +268,7 @@ if plot_thesis:
         #plt.title("Witness measurement", fontsize=14)
         plt.grid(True, axis='x', linestyle='--')
         plt.legend(ncol=2, loc='lower left')
-        plt.savefig(os.path.join(out_dir_fock, "robustness_"+filename[11:-4]+".pdf"))
+        plt.savefig(os.path.join(out_dir_thesis, "robustness_"+filename[11:-4]+".pdf"))
         #plt.show()
 
 
