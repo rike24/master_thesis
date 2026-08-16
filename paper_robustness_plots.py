@@ -104,7 +104,7 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
 
 ####################################################################################
 # 
-#  Plots with errorbars for displacement robustness
+#  Plots for displacement robustness analysis, paper figures
 # 
 # ##################################################################################  
 
@@ -162,31 +162,32 @@ if plot_error_bar:
 
 ####################################################################################
 # 
-#  Plots with errorbars for displacement robustness
+#  Plots for displacement robustness analysis, Fock state n=7, cat alpha=3
 # 
 # ##################################################################################  
 
 # set parameters for computation
-compute_fock = True
+compute_thesis = True
 n_sigma = 100
 n_samples = 1000
 sigma = np.linspace(10**(-6), 0.25, n_sigma)
 
 # open and check saved thresholds 
-in_dir = os.path.join(cwd, "data", "measure", "fock")
-filenames = ["thresholds_fock7_spiral_3.npz"]
+in_dir = os.path.join(cwd, "data", "measure")
+state_names = ["fock", "cat3"]
+filenames = ["thresholds_fock7_spiral_3.npz", "thresholds_cat3_13.npz"]
 
 psi_fock = qt.fock_dm(n_trunc, 7)
-psi_states = [psi_fock]
+psi_cat = exp_cat_state(n_truncate=n_trunc, amplitude=3)
+psi_states = [psi_fock, psi_cat]
 
 data_raw = []
-exp_msmt = []
 
-for filename, psi in zip(filenames, psi_states):
+for filename, psi, state_name in zip(filenames, psi_states, state_names):
 
     # check thresholds of saved data
     print(f"--- analyzing points for {filename.split('_')[1]} ---")
-    alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, filename))
+    alpha, a, thresholds, k = open_thresholds(os.path.join(in_dir, state_name, filename))
     for i in range(len(k)):
         print("k = {0}, threshold = {1:.4f}".format(k[i], thresholds[i]))
     #plot_point_selection(W, alpha, xvec)
@@ -195,7 +196,7 @@ for filename, psi in zip(filenames, psi_states):
     # compute raw data for bound plot (check bias)
     data_file_raw = os.path.join(out_dir_data,  "robustness_raw_" +filename[11:-4]+".npz")
     
-    if compute_fock:
+    if compute_thesis:
 
         data_dict_raw = {
             "sigma": sigma,
@@ -209,6 +210,7 @@ for filename, psi in zip(filenames, psi_states):
 
             witness_msmt_th  = measure_witness_raw(psi, alpha, a, n_samples, sigma=s)
             data_dict_raw["th"].append(witness_msmt_th)
+            print(f"--- sigma = {s:.4f} ---")
 
         # save intermediate data for robustness plot
         np.savez(data_file_raw,  **data_dict_raw)
