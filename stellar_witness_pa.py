@@ -163,8 +163,8 @@ psi_1 = fock_1(n_trunc)
 psi_2 = fock_2(n_trunc)
 
     
-phase_space_limit = 3
-n_points = 1000
+phase_space_limit = 4.0
+n_points = 2000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 
 alpha_r1, a1 = select_alpha_fock(1, xvec)
@@ -199,27 +199,27 @@ print("Tr[rho W] = ", np.abs((rho_1 * witness).tr()))
 print()
 """
 
-print("phase averaged thresholds for fock 1")
-thresholds = compute_thresholds_pa(alpha_r1, a1, k_min=0, k_max=1, n_attempts=100)
-save_thresholds(os.path.join(out_dir, "thresholds_pa_fock1.npy"), alpha_r1, a1, thresholds, k_min=0, k_max=1)
-witness = disp_parity(a1, alpha_r1, n_trunc)
-rho_1_pa = phase_average(rho_1)
-#if witness.isherm: print("witness is hermitian")
-print("Tr[psi W]    = ", np.abs((psi_1 * witness).tr()))
-print("Tr[rho W]    = ", np.abs((rho_1 * witness).tr()))
-print("Tr[rho_pa W] = ", np.abs((rho_1_pa * witness).tr()))
-print()
-
-print("phase averaged thresholds for fock 2")
-thresholds = compute_thresholds_pa(alpha_r2, a2, k_min=0, k_max=2, n_attempts=100)
-save_thresholds(os.path.join(out_dir, "thresholds_pa_fock2.npy"), alpha_r2, a2, thresholds, k_min=0, k_max=2)
-witness = disp_parity(a2, alpha_r2, n_trunc)
-rho_2_pa = phase_average(rho_2)
-#if witness.isherm: print("witness is hermitian")
-print("Tr[psi W]    = ", np.abs((psi_2 * witness).tr()))
-print("Tr[rho W]    = ", np.abs((rho_2 * witness).tr()))
-print("Tr[rho_pa W] = ", np.abs((rho_2_pa * witness).tr()))
-print()
+#print("phase averaged thresholds for fock 1")
+#thresholds = compute_thresholds_pa(alpha_r1, a1, k_min=0, k_max=1, n_attempts=100)
+#save_thresholds(os.path.join(out_dir, "thresholds_pa_fock1.npy"), alpha_r1, a1, thresholds, k_min=0, k_max=1)
+#witness = disp_parity(a1, alpha_r1, n_trunc)
+#rho_1_pa = phase_average(rho_1)
+##if witness.isherm: print("witness is hermitian")
+#print("Tr[psi W]    = ", np.abs((psi_1 * witness).tr()))
+#print("Tr[rho W]    = ", np.abs((rho_1 * witness).tr()))
+#print("Tr[rho_pa W] = ", np.abs((rho_1_pa * witness).tr()))
+#print()
+#
+#print("phase averaged thresholds for fock 2")
+#thresholds = compute_thresholds_pa(alpha_r2, a2, k_min=0, k_max=2, n_attempts=100)
+#save_thresholds(os.path.join(out_dir, "thresholds_pa_fock2.npy"), alpha_r2, a2, thresholds, k_min=0, k_max=2)
+#witness = disp_parity(a2, alpha_r2, n_trunc)
+#rho_2_pa = phase_average(rho_2)
+##if witness.isherm: print("witness is hermitian")
+#print("Tr[psi W]    = ", np.abs((psi_2 * witness).tr()))
+#print("Tr[rho W]    = ", np.abs((rho_2 * witness).tr()))
+#print("Tr[rho_pa W] = ", np.abs((rho_2_pa * witness).tr()))
+#print()
 
 print("phase averaged thresholds for fock 7")
 alpha_r, a = select_alpha_fock(7, xvec)
