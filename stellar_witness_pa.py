@@ -184,6 +184,7 @@ if run_normal_fock:
         
     alpha_r1, a1 = select_alpha_fock(1, xvec)
 
+    
     alpha = np.array(
         [
             0,
