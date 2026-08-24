@@ -7,7 +7,25 @@ import matplotlib.pyplot as plt
 
 from stellar_witness import *
 
-# define functions to be tested
+# set mode to run
+run_normal_fock = False
+run_pa_fock = False
+
+n_trunc = 32    # even dimension
+g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
+
+# manage file handling
+cwd = os.getcwd()
+out_dir  = os.path.join(cwd, "data", "measure", "phase_average")
+if not os.path.exists(out_dir):
+    os.makedirs(out_dir)
+
+# #############################################################################################
+#
+#              define functions for phase-averaged witness
+#
+# #############################################################################################
+
 
 def dis_parity_pi_phase_average(k, a, alpha, opt_p, n_phases=100):
     """
@@ -146,91 +164,128 @@ def compute_thresholds_pa(alpha, a, k_min=0, k_max=3, n_attempts=100, output=Tru
     return threshold_k
 
 
-# run threshold optimization for fock 1 and 2 as in preprint
+# #############################################################################################
+#
+#              run threshold optimization for fock 1 and 2 as in preprint
+#
+# #############################################################################################
+
+if run_normal_fock:
+    
+    # read in data for the reconstructed density matrices and the corresponding fock states
+    rho_2 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock2.npy"), allow_pickle=True))
+    rho_1 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock1_61x61.npy"), allow_pickle=True))
+    psi_1 = fock_1(n_trunc)
+    psi_2 = fock_2(n_trunc)
+            
+    phase_space_limit = 4.0
+    n_points = 2000
+    xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+        
+    alpha_r1, a1 = select_alpha_fock(1, xvec)
+
+    alpha = np.array(
+        [
+            0,
+            2 * (-0.8798798798798799),
+            2 * (0.8798798798798799),
+            0.8798798798798799,
+            -0.8798798798798799,
+            0.8798798798798799j,
+            -0.8798798798798799j,
+        ]
+    )
+    a = np.array([1, 1, 1, -1, -1, -1, 0])
+    a = a / np.linalg.norm(a, 1)
+
+    print("conventional thresholds for fock 1")
+    compute_thresholds(alpha_r1, a1, k_max=1, n_attempts=200)
+    witness = disp_parity(a1, alpha_r1, n_trunc)
+    print("Tr[psi W] = ", np.abs((psi_1 * witness).tr()))
+    print("Tr[rho W] = ", np.abs((rho_1 * witness).tr()))
+    print()
+    print("conventional thresholds for fock 2")
+    compute_thresholds(alpha, a, k_max=2, n_attempts=200)
+    witness = disp_parity(a, alpha, n_trunc)
+    print("Tr[psi W] = ", np.abs((psi_1 * witness).tr()))
+    print("Tr[rho W] = ", np.abs((rho_1 * witness).tr()))
+    print()
+
+
+# #############################################################################################
+#
+#              analyzing the phase averaged witness operator for fock states
+#
+# #############################################################################################
+
+if run_pa_fock:
+    
+    # read in data for the reconstructed density matrices and the corresponding fock states
+    rho_2 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock2.npy"), allow_pickle=True))
+    rho_1 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock1_61x61.npy"), allow_pickle=True))
+    psi_1 = fock_1(n_trunc)
+    psi_2 = fock_2(n_trunc)
+            
+    phase_space_limit = 4.0
+    n_points = 2000
+    xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+        
+    alpha_r1, a1 = select_alpha_fock(1, xvec)
+    alpha_r2, a2 = select_alpha_fock(2, xvec)
+
+    print("phase averaged thresholds for fock 1")
+    thresholds = compute_thresholds_pa(alpha_r1, a1, k_min=0, k_max=1, n_attempts=100)
+    save_thresholds(os.path.join(out_dir, "thresholds_pa_fock1.npy"), alpha_r1, a1, thresholds, k_min=0, k_max=1)
+    witness = disp_parity(a1, alpha_r1, n_trunc)
+    rho_1_pa = phase_average(rho_1)
+    #if witness.isherm: print("witness is hermitian")
+    print("Tr[psi W]    = ", np.abs((psi_1 * witness).tr()))
+    print("Tr[rho W]    = ", np.abs((rho_1 * witness).tr()))
+    print("Tr[rho_pa W] = ", np.abs((rho_1_pa * witness).tr()))
+    print()
+
+    print("phase averaged thresholds for fock 2")
+    thresholds = compute_thresholds_pa(alpha_r2, a2, k_min=0, k_max=2, n_attempts=100)
+    save_thresholds(os.path.join(out_dir, "thresholds_pa_fock2.npy"), alpha_r2, a2, thresholds, k_min=0, k_max=2)
+    witness = disp_parity(a2, alpha_r2, n_trunc)
+    rho_2_pa = phase_average(rho_2)
+    #if witness.isherm: print("witness is hermitian")
+    print("Tr[psi W]    = ", np.abs((psi_2 * witness).tr()))
+    print("Tr[rho W]    = ", np.abs((rho_2 * witness).tr()))
+    print("Tr[rho_pa W] = ", np.abs((rho_2_pa * witness).tr()))
+    print()
+
+    print("phase averaged thresholds for fock 7")
+    alpha_r, a = select_alpha_fock(7, xvec)
+    #thresholds = compute_thresholds_pa(alpha_r, a, k_min=0, k_max=7, n_attempts=100)
+    #save_thresholds(os.path.join(out_dir, "thresholds_pa_fock7"), alpha_r, a, thresholds, k_min=0, k_max=7)
+    alpha_r, a, thresholds, k = open_thresholds(os.path.join(out_dir, "thresholds_pa_fock7.npz"))
+    witness = disp_parity(a, alpha_r, n_trunc)
+    psi = qt.fock(n_trunc, 7)
+    psi = qt.ket2dm(psi)
+
+    #if witness.isherm: print("witness is hermitian")
+    print("Tr[psi W]    = ", np.abs((psi * witness).tr()))
+    print()
+
+
+# #############################################################################################
+#
+#              analyzing the phase averaged witness operator for cat 3
+#
+# #############################################################################################
+
+# set parameters for hilbertspace and complex coordinate definition
 n_trunc = 32    # even dimension
 g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
 
-# manage file handling
-cwd = os.getcwd()
-out_dir  = os.path.join(cwd, "data", "measure", "phase_average")
-if not os.path.exists(out_dir):
-    os.makedirs(out_dir)
+# Create an exponential cat state
+psi = exp_cat_state(n_truncate=32, amplitude=3)
+psi = GKP(mu=0,  Delta=0.35, n_max=15, n_truncate=32)
 
-# read in data for the reconstructed density matrices and the corresponding fock states
-rho_2 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock2.npy"), allow_pickle=True))
-rho_1 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock1_61x61.npy"), allow_pickle=True))
-psi_1 = fock_1(n_trunc)
-psi_2 = fock_2(n_trunc)
-
-    
-phase_space_limit = 4.0
-n_points = 2000
-xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
-
-alpha_r1, a1 = select_alpha_fock(1, xvec)
-alpha_r2, a2 = select_alpha_fock(2, xvec)
-
-"""
-alpha = np.array(
-    [
-        0,
-        2 * (-0.8798798798798799),
-        2 * (0.8798798798798799),
-        0.8798798798798799,
-        -0.8798798798798799,
-        0.8798798798798799j,
-        -0.8798798798798799j,
-    ]
-)
-a = np.array([1, 1, 1, -1, -1, -1, 0])
-a = a / np.linalg.norm(a, 1)
-
-print("conventional thresholds for fock 1")
-compute_thresholds(alpha_r1, a1, k_max=1, n_attempts=200)
-witness = disp_parity(a1, alpha_r1, n_trunc)
-print("Tr[psi W] = ", np.abs((psi_1 * witness).tr()))
-print("Tr[rho W] = ", np.abs((rho_1 * witness).tr()))
-print()
-print("conventional thresholds for fock 2")
-compute_thresholds(alpha, a, k_max=2, n_attempts=200)
-witness = disp_parity(a, alpha, n_trunc)
-print("Tr[psi W] = ", np.abs((psi_1 * witness).tr()))
-print("Tr[rho W] = ", np.abs((rho_1 * witness).tr()))
-print()
-"""
-
-#print("phase averaged thresholds for fock 1")
-#thresholds = compute_thresholds_pa(alpha_r1, a1, k_min=0, k_max=1, n_attempts=100)
-#save_thresholds(os.path.join(out_dir, "thresholds_pa_fock1.npy"), alpha_r1, a1, thresholds, k_min=0, k_max=1)
-#witness = disp_parity(a1, alpha_r1, n_trunc)
-#rho_1_pa = phase_average(rho_1)
-##if witness.isherm: print("witness is hermitian")
-#print("Tr[psi W]    = ", np.abs((psi_1 * witness).tr()))
-#print("Tr[rho W]    = ", np.abs((rho_1 * witness).tr()))
-#print("Tr[rho_pa W] = ", np.abs((rho_1_pa * witness).tr()))
-#print()
-#
-#print("phase averaged thresholds for fock 2")
-#thresholds = compute_thresholds_pa(alpha_r2, a2, k_min=0, k_max=2, n_attempts=100)
-#save_thresholds(os.path.join(out_dir, "thresholds_pa_fock2.npy"), alpha_r2, a2, thresholds, k_min=0, k_max=2)
-#witness = disp_parity(a2, alpha_r2, n_trunc)
-#rho_2_pa = phase_average(rho_2)
-##if witness.isherm: print("witness is hermitian")
-#print("Tr[psi W]    = ", np.abs((psi_2 * witness).tr()))
-#print("Tr[rho W]    = ", np.abs((rho_2 * witness).tr()))
-#print("Tr[rho_pa W] = ", np.abs((rho_2_pa * witness).tr()))
-#print()
-
-print("phase averaged thresholds for fock 7")
-alpha_r, a = select_alpha_fock(7, xvec)
-#thresholds = compute_thresholds_pa(alpha_r, a, k_min=0, k_max=7, n_attempts=100)
-#save_thresholds(os.path.join(out_dir, "thresholds_pa_fock7"), alpha_r, a, thresholds, k_min=0, k_max=7)
-alpha_r, a, thresholds, k = open_thresholds(os.path.join(out_dir, "thresholds_pa_fock7.npz"))
-witness = disp_parity(a, alpha_r, n_trunc)
-psi = qt.fock(n_trunc, 7)
-psi = qt.ket2dm(psi)
-
-#if witness.isherm: print("witness is hermitian")
-print("Tr[psi W]    = ", np.abs((psi * witness).tr()))
-print()
+# Set up a 3D projection plot that looks pretty for title page
+fig = plt.figure(figsize=(8, 6), frameon=False)
+ax = fig.add_subplot(1, 1, 1, projection="3d")
+qt.plot_wigner(psi, fig=fig, ax=ax, projection="3d", cmap="RdBu", colorbar=True)
+plt.show()
 
