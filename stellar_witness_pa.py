@@ -5,11 +5,14 @@ import numpy as np
 import qutip as qt
 import matplotlib.pyplot as plt
 
+from scipy.signal import find_peaks
 from stellar_witness import *
 
 # set mode to run
 run_normal_fock = False
-run_pa_fock = False
+run_pa_fock     = False
+run_pa_cat      = True
+plot_wigner     = False
 
 n_trunc = 32    # even dimension
 g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
@@ -19,9 +22,7 @@ cwd = os.getcwd()
 out_dir  = os.path.join(cwd, "data", "measure", "phase_average")
 if not os.path.exists(out_dir):
     os.makedirs(out_dir)
-plot_dir  = os.path.join(cwd, "figures", "wigner_functions")
-if not os.path.exists(plot_dir):
-    os.makedirs(plot_dir)
+
 
 # #############################################################################################
 #
@@ -167,6 +168,65 @@ def compute_thresholds_pa(alpha, a, k_min=0, k_max=3, n_attempts=100, output=Tru
     return threshold_k
 
 
+def select_alpha_pa(psi_pa, xvec, central_minimum=True):
+    """
+    Select the minima and maxima of psi_pa along the positive x-axis.
+    
+    Parameters:
+    psi_pa (Qobj):     Phase-averaged quantum state matrix.
+    xvec (ndarray):    x-vector defining the Wigner-function range.
+    central_minimum (bool): 
+                       Whether to include the origin as a minimum
+                       with weight -1.
+    
+    Returns:
+    alpha (ndarray):   Sorted phase-space point selection.
+    a (ndarray):       Corresponding normalized weights.
+    """
+    
+    # Wigner function of psi_pa along the positive x-axis
+    xvec = np.linspace(0, xvec[-1], len(xvec) // 2 + 1)
+    W_x = np.asarray(qt.wigner(psi_pa, xvec, 0)).flatten()
+    
+    # Local maxima
+    max_idx, _ = find_peaks(W_x)
+
+    # Local minima
+    min_idx, _ = find_peaks(-W_x)
+    
+    alpha = []
+    a = []
+
+    # Add local maxima
+    for idx in max_idx:
+        alpha.append(xvec[idx])
+        a.append(np.sign(W_x[idx]))
+    
+    # Add local minima
+    for idx in min_idx:
+        alpha.append(xvec[idx])
+        a.append(np.sign(W_x[idx]))
+    
+    # Add central minimum if requested
+    if central_minimum:
+        alpha.append(0.0 + 0.0j)
+        a.append(-1)
+    
+    # Convert to arrays
+    alpha = np.asarray(alpha, dtype=complex)
+    a = np.asarray(a, dtype=float)
+    
+    # Sort alpha increasingly and apply the same ordering to a
+    sort_idx = np.argsort(alpha.real)
+    alpha = alpha[sort_idx]
+    a = a[sort_idx]
+    
+    # Normalize weights
+    a = a / np.linalg.norm(a, 1)
+    
+    return alpha, a
+
+
 # #############################################################################################
 #
 #              run threshold optimization for fock 1 and 2 as in preprint
@@ -282,15 +342,40 @@ if run_pa_fock:
 psi = exp_cat_state(n_truncate=32, amplitude=3)
 psi_pa = phase_average(psi)
 
-# Set up a 3D projection plot that looks pretty for title page
-fig = plt.figure(figsize=(8, 6), frameon=False)
-ax = fig.add_subplot(1, 1, 1)
-qt.plot_wigner(psi, fig=fig, ax=ax, cmap="RdBu", colorbar=True)
-plt.savefig(os.path.join(plot_dir, "wigner_cat_3.pdf"))
+phase_space_limit = 6
+n_points = 6000
+xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 
-fig = plt.figure(figsize=(8, 6), frameon=False)
-ax = fig.add_subplot(1, 1, 1)
-qt.plot_wigner(psi_pa, fig=fig, ax=ax, cmap="RdBu", colorbar=True)
-plt.savefig(os.path.join(plot_dir, "wigner_cat_3_pa.pdf"))
-plt.show()
+alpha, a = select_alpha_pa(psi_pa, xvec)
+
+if plot_wigner:
+    
+    # manage file handling
+    plot_dir  = os.path.join(cwd, "figures", "wigner_functions")
+    if not os.path.exists(plot_dir):
+        os.makedirs(plot_dir)
+        
+    # Plot wigner functions for presentation and report
+    fig = plt.figure(figsize=(8, 6), frameon=False)
+    ax = fig.add_subplot(1, 1, 1)
+    qt.plot_wigner(psi, fig=fig, ax=ax, cmap="RdBu", colorbar=True)
+    plt.savefig(os.path.join(plot_dir, "wigner_cat_3.pdf"))
+
+    fig = plt.figure(figsize=(8, 6), frameon=False)
+    ax = fig.add_subplot(1, 1, 1)
+    qt.plot_wigner(psi_pa, fig=fig, ax=ax, cmap="RdBu", colorbar=True)
+    ax.plot(np.real(alpha), np.imag(alpha), linestyle='', marker='x', color='k')
+    plt.savefig(os.path.join(plot_dir, "wigner_cat_3_pa.pdf"))
+    plt.show()
+
+if run_pa_cat:
+
+    print("phase averaged thresholds for cat 3")
+    witness = disp_parity(a, alpha, n_trunc)
+    print("Tr[psi W]    = ", np.abs((psi * witness).tr()))
+    print("Tr[psi_pa W] = ", np.abs((psi_pa * witness).tr()))
+    print()
+    thresholds = compute_thresholds_pa(alpha, a, k_min=0, k_max=4, n_attempts=100)
+    save_thresholds(os.path.join(out_dir, "thresholds_pa_cat3.npy"), alpha, a, thresholds, k_min=0, k_max=4)
+    
 
