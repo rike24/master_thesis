@@ -19,6 +19,9 @@ cwd = os.getcwd()
 out_dir  = os.path.join(cwd, "data", "measure", "phase_average")
 if not os.path.exists(out_dir):
     os.makedirs(out_dir)
+plot_dir  = os.path.join(cwd, "figures", "wigner_functions")
+if not os.path.exists(plot_dir):
+    os.makedirs(plot_dir)
 
 # #############################################################################################
 #
@@ -184,7 +187,6 @@ if run_normal_fock:
         
     alpha_r1, a1 = select_alpha_fock(1, xvec)
 
-    
     alpha = np.array(
         [
             0,
@@ -276,17 +278,19 @@ if run_pa_fock:
 #
 # #############################################################################################
 
-# set parameters for hilbertspace and complex coordinate definition
-n_trunc = 32    # even dimension
-g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
-
 # Create an exponential cat state
 psi = exp_cat_state(n_truncate=32, amplitude=3)
-psi = GKP(mu=0,  Delta=0.35, n_max=15, n_truncate=32)
+psi_pa = phase_average(psi)
 
 # Set up a 3D projection plot that looks pretty for title page
 fig = plt.figure(figsize=(8, 6), frameon=False)
-ax = fig.add_subplot(1, 1, 1, projection="3d")
-qt.plot_wigner(psi, fig=fig, ax=ax, projection="3d", cmap="RdBu", colorbar=True)
+ax = fig.add_subplot(1, 1, 1)
+qt.plot_wigner(psi, fig=fig, ax=ax, cmap="RdBu", colorbar=True)
+plt.savefig(os.path.join(plot_dir, "wigner_cat_3.pdf"))
+
+fig = plt.figure(figsize=(8, 6), frameon=False)
+ax = fig.add_subplot(1, 1, 1)
+qt.plot_wigner(psi_pa, fig=fig, ax=ax, cmap="RdBu", colorbar=True)
+plt.savefig(os.path.join(plot_dir, "wigner_cat_3_pa.pdf"))
 plt.show()
 
