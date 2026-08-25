@@ -12,7 +12,7 @@ from stellar_witness import *
 run_normal_fock = False
 run_pa_fock     = False
 run_pa_cat      = True
-plot_wigner     = False
+plot_wigner     = True
 
 n_trunc = 32    # even dimension
 g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2
@@ -347,6 +347,11 @@ n_points = 6000
 xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
 
 alpha, a = select_alpha_pa(psi_pa, xvec)
+indices = [0,1,2,3]
+alpha = alpha[indices]
+a = a[indices]
+a = a / np.linalg.norm(a, 1)
+
 
 if plot_wigner:
     
@@ -375,7 +380,7 @@ if run_pa_cat:
     print("Tr[psi W]    = ", np.abs((psi * witness).tr()))
     print("Tr[psi_pa W] = ", np.abs((psi_pa * witness).tr()))
     print()
-    thresholds = compute_thresholds_pa(alpha, a, k_min=0, k_max=4, n_attempts=100)
-    save_thresholds(os.path.join(out_dir, "thresholds_pa_cat3.npy"), alpha, a, thresholds, k_min=0, k_max=4)
+    thresholds = compute_thresholds_pa(alpha, a, k_min=0, k_max=2, n_attempts=100)
+    save_thresholds(os.path.join(out_dir, "thresholds_pa_cat3_1234.npy"), alpha, a, thresholds, k_min=0, k_max=2)
     
 
