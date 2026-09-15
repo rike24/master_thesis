@@ -11,8 +11,8 @@ from stellar_witness import *
 # set mode to run
 run_normal_fock = False
 run_pa_fock     = False
-run_pa_cat      = True
-plot_wigner     = True
+run_pa_cat      = False
+plot_wigner     = False
 
 n_trunc = 32    # even dimension
 g = np.sqrt(2)  # set unit scaling factor hbar = 2 / g**2

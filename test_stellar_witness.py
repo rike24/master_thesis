@@ -5,7 +5,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib import cm
 
-from stellar_witness import *
+from stellar_witness_pa import *
 
 
 
@@ -72,21 +72,38 @@ for matrix in matrices:
 # plot the eigenvalues
 plt.figure()
 plt.title("Eigenvalues of Phase Averaged Pi-Matrix")
-plt.xlabel("Number of Phases")
-plt.ylabel("Eigenvalue")
+plt.xlabel(r"$N_{\theta}$")
+plt.ylabel("maximum eigenvalue")
 plt.plot(n_phases, eigenvalues, 'o-')
-plt.show()
+
+plt.figure()
+plt.title("Eigenvalue difference of Phase Averaged Pi-Matrix")
+plt.xlabel(r"$N_{\theta}$")
+plt.ylabel(r"$|\lambda_{max}(N_{\theta}) - \lambda_{max}(N_{\theta}-1)|$")
+plt.yscale('log')
+plt.plot(n_phases[:-1], np.diff(eigenvalues), 'o-')
+
 
 # plot the difference of the norm for consecutive matrices
 norm_diffs = []
+norm_diffs_final = []
 for i in range(1, len(matrices)):
     norm_diffs.append(np.linalg.norm(matrices[i] - matrices[i-1]))
+    norm_diffs_final.append(np.linalg.norm(matrices[i-1] - matrices[-1]))
 
 plt.figure()
 plt.title("Difference of Norm for Consecutive Matrices")
-plt.xlabel("Number of Phases")
-plt.ylabel("Norm Difference")
+plt.xlabel(r"$N_{\theta}$")
+plt.ylabel(r"$||O^{PA}_k(N_{\theta}) - O^{PA}_k(N_{\theta}-1)||_2$")
+plt.yscale('log')
 plt.plot(n_phases[1:], norm_diffs, 'o-')
+
+plt.figure()
+plt.title("Difference of Norm for Matrices")
+plt.xlabel(r"$N_{\theta}$")
+plt.ylabel(r"$||O^{PA}_k(N_{\theta}) - O^{PA}_k(500)||_2$")
+plt.yscale('log')
+plt.plot(n_phases[:-1], norm_diffs_final, 'o-')
 
 plt.show()
 
