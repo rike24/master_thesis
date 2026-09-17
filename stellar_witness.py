@@ -748,7 +748,7 @@ def plot_threshold_bounds(thresholds, min_value, max_value, x, colors):
             upper,
             color=colors[i % len(colors)],
             alpha=0.25,
-            label=f"$k={i}$"
+            label=f"$k={i+1}$"
         )
 
         lower = upper
