@@ -108,13 +108,13 @@ for filename, psi, rho in zip(filenames, psi_states, rho_states):
 # 
 # ##################################################################################  
 
-plot_error_bar = False
+plot_paper = True
 
-if plot_error_bar:
+if plot_paper:
     
-    out_dir_error_bar  = os.path.join(out_dir_figures, "error_bar")
-    if not os.path.exists(out_dir_error_bar):
-        os.makedirs(out_dir_error_bar)
+    out_dir_paper  = os.path.join(out_dir_figures, "error_bar")
+    if not os.path.exists(out_dir_paper):
+        os.makedirs(out_dir_paper)
     
     for filename, exp_witness_msmt, data_dict_raw in zip(filenames, exp_msmt, data_raw):
 
@@ -156,7 +156,7 @@ if plot_error_bar:
         #plt.title("Witness measurement", fontsize=14)
         plt.grid(True, axis='x', linestyle='--')
         plt.legend(ncol=2, loc='lower left')
-        plt.savefig(os.path.join(out_dir_error_bar, "robustness_"+filename[11:-4]+".pdf"))
+        plt.savefig(os.path.join(out_dir_paper, "robustness_"+filename[11:-4]+".pdf"))
         #plt.show()
 
 
@@ -168,7 +168,7 @@ if plot_error_bar:
 
 # set parameters for computation
 compute_thesis = False
-plot_thesis = True
+plot_thesis = False
 n_sigma = 100
 n_samples = 1000
 sigma = np.linspace(10**(-6), 0.25, n_sigma)
