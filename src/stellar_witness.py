@@ -13,6 +13,8 @@ import scipy as sp
 import random as rnd
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+
+from scipy.signal import find_peaks
 from matplotlib import cm
 
 
@@ -380,10 +382,204 @@ def opt_wit(state, delta):
 
 ####################################################################################
 # 
-#  Section for constructing the phase averaged witness
+#  Section for constructing the numerical phase averaged witness
 # 
 # ##################################################################################
 
+def dis_parity_pi_phase_average(k, a, alpha, opt_p, n_phases=100):
+    """
+    Calculate the phase averaged optimization matrix for the eigenvalue problem of the witness operator,
+    for the threshold computation. Here we commpute the phase average numerically by sampling the phase space.
+        
+    Parameters:
+    k (int):                  matrix index, bra number state of projection.
+    a (ndarray, float):       Weights for the point selection.
+    alpha (ndarray, float):   Point selection in phase space.
+    opt_p (3xfloat, ndarray): list of real optimization parameters, [Re(gamma), Im(gamma), r], phi=0 added for consistency
+    n_phases (int):           number of phase samples for the numerical phase average.
+        
+    Returns:
+    (k+1, k+1) ndarray: matrix expression of the phase average of the pi matrix.
+    """
+    alpha_r = np.abs(alpha)
+    theta = np.linspace(0, 2 * np.pi, n_phases, endpoint=False)
+    opt_p_phase = np.append(np.asarray(opt_p), 0.0)  # add phi=0 for the phase average
+
+    pa_matrix = np.zeros((k + 1, k + 1), dtype=complex)
+    for j in range(n_phases):
+        pa_matrix += dis_parity_pi(k, a, alpha_r*np.exp(1.0j*theta[j]), opt_p_phase)
+    pa_matrix /= n_phases
+
+    # Remove tiny numerical non-Hermiticity
+    pa_matrix = 0.5 * (pa_matrix + pa_matrix.conj().T)
+    
+    return pa_matrix
+
+
+def eig_pi_pa(opt_p, k, a, alpha):
+    """
+    Calculate the maximum eigenvalue of the phase averaged optimization matrix for the eigenvalue problem of the witness operator,
+    for the threshold computation. 
+            
+    Parameters:
+    k (int):                  matrix index, bra number state of projection.
+    a (ndarray, float):       Weights for the point selection.
+    alpha (ndarray, float):   Point selection in phase space.
+    opt_p (3xfloat, ndarray): list of real optimization parameters, [Re(gamma), Im(gamma), r]
+            
+    Returns:
+    float: the maximum eigenvalue of the optimization matrix
+    """
+    max_eigenvalue = 0
+    
+    if k == 0:
+        max_eigenvalue = dis_parity_pi_phase_average(k, a, alpha, opt_p)[0][0]
+        
+    else:
+        max_eigenvalue = np.linalg.eigvalsh(dis_parity_pi_phase_average(k, a, alpha, opt_p))  
+        max_eigenvalue = np.max(max_eigenvalue)
+
+    return np.real(max_eigenvalue) * (-1)  # real part is important to avoid numeric curvature of complex part, prefactor -1 is important to convert the maximization problem to a minimization problem for the optimization algorithm.
+
+
+def find_threshold_pa(k, a, alpha, n_attempts=10):
+    """
+    Find the threshold k for the phase averaged witness operator.
+        
+    Parameters:
+    k (int):                  stellar rank threshold number.
+    n_truncate (int):         the truncation level of the Hilbert space, effectively the sum truncation for
+                              the phase symmetric witness operator.
+    opt_p (3xfloat, ndarray): list of real optimization parameters, [r, Re(gamma), Im(gamma)]
+    a (ndarray, float):       Weights for the point selection.
+    alpha (ndarray, float):   Radii of point selection.
+        
+    Returns:
+    float: the threshold k for the phase averaged witness operator.
+    """
+    best_threshold = None
+
+    for _ in range(n_attempts):
+
+        try:
+            initial_guess = [
+                rnd.uniform(-4, 4),
+                rnd.uniform(-4, 4),
+                rnd.uniform(0, 2)
+            ]
+
+            result = sp.optimize.minimize(
+                eig_pi_pa,
+                initial_guess,
+                args=(k, a, alpha),
+                method='Nelder-Mead',
+                options={
+                    'maxiter': 2000,
+                    'xatol': 1e-8,
+                    'fatol': 1e-8
+                }
+            )
+
+            if not np.all(np.isfinite(result.x)):
+                continue
+
+            threshold = -eig_pi_pa(result.x, k, a, alpha)
+
+            if not np.isfinite(threshold):
+                continue
+
+            if best_threshold is None or threshold > best_threshold:
+                best_threshold = threshold
+
+        except Exception:
+            continue
+
+    if best_threshold is None:
+        raise RuntimeError(
+            f"No successful optimization found for k={k}, a={a}, alpha={alpha}"
+        )
+
+    return best_threshold
+
+
+def compute_thresholds_pa(alpha, a, k_min=0, k_max=3, n_attempts=100, output=True):
+
+    threshold_k = []
+
+    for k in range(k_min, k_max + 1):
+
+        threshold = find_threshold_pa(
+            k,
+            a,
+            alpha,
+            n_attempts
+        )
+
+        if output:
+            print(f"k = {k}, threshold = {threshold}")
+
+        threshold_k.append(threshold)
+
+    return threshold_k
+
+
+def select_alpha_pa(psi_pa, xvec, central_minimum=True):
+    """
+    Select the minima and maxima of psi_pa along the positive x-axis.
+    
+    Parameters:
+    psi_pa (Qobj):     Phase-averaged quantum state matrix.
+    xvec (ndarray):    x-vector defining the Wigner-function range.
+    central_minimum (bool): 
+                       Whether to include the origin as a minimum
+                       with weight -1.
+    
+    Returns:
+    alpha (ndarray):   Sorted phase-space point selection.
+    a (ndarray):       Corresponding normalized weights.
+    """
+    
+    # Wigner function of psi_pa along the positive x-axis
+    xvec = np.linspace(0, xvec[-1], len(xvec) // 2 + 1)
+    W_x = np.asarray(qt.wigner(psi_pa, xvec, 0)).flatten()
+    
+    # Local maxima
+    max_idx, _ = find_peaks(W_x)
+
+    # Local minima
+    min_idx, _ = find_peaks(-W_x)
+    
+    alpha = []
+    a = []
+
+    # Add local maxima
+    for idx in max_idx:
+        alpha.append(xvec[idx])
+        a.append(np.sign(W_x[idx]))
+    
+    # Add local minima
+    for idx in min_idx:
+        alpha.append(xvec[idx])
+        a.append(np.sign(W_x[idx]))
+    
+    # Add central minimum if requested
+    if central_minimum:
+        alpha.append(0.0 + 0.0j)
+        a.append(-1)
+    
+    # Convert to arrays
+    alpha = np.asarray(alpha, dtype=complex)
+    a = np.asarray(a, dtype=float)
+    
+    # Sort alpha increasingly and apply the same ordering to a
+    sort_idx = np.argsort(alpha.real)
+    alpha = alpha[sort_idx]
+    a = a[sort_idx]
+    
+    # Normalize weights
+    a = a / np.linalg.norm(a, 1)
+    
+    return alpha, a
 
 
 ####################################################################################
