@@ -94,18 +94,20 @@ def compute_fock_pa(n_fock, n_trunc, xvec, out_dir, k_min=0, k_max=3, n_attempts
     #if witness.isherm: print("witness is hermitian")
     print("Tr[psi W]    = ", np.abs((psi * witness).tr()))
     print()
+    
 
 if run_pa_fock:
+
+    phase_space_limit = 4.0
+    n_points = 2000
+    xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
+
     """ 
     # read in data for the reconstructed density matrices and the corresponding fock states
     rho_2 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock2.npy"), allow_pickle=True))
     rho_1 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock1_61x61.npy"), allow_pickle=True))
     psi_1 = fock_1(n_trunc)
     psi_2 = fock_2(n_trunc)
-            
-    phase_space_limit = 4.0
-    n_points = 2000
-    xvec = np.linspace(-phase_space_limit, phase_space_limit, n_points)
         
     alpha_r1, a1 = select_alpha_fock(1, xvec)
     alpha_r2, a2 = select_alpha_fock(2, xvec)
@@ -131,6 +133,8 @@ if run_pa_fock:
     print("Tr[rho W]    = ", np.abs((rho_2 * witness).tr()))
     print("Tr[rho_pa W] = ", np.abs((rho_2_pa * witness).tr()))
     print() """
+
+    compute_fock_pa(3, n_trunc, xvec, out_dir, k_min=0, k_max=3, n_attempts=100)
 
     print("phase averaged thresholds for fock 7")
     alpha_r, a = select_alpha_fock(7, xvec)
