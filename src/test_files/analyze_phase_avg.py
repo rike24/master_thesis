@@ -2,11 +2,14 @@
 This file contains numerical analysis of the truncation for general squeezed coherent states.
 """
 
-import os
+import os, sys, inspect
 import numpy as np
 import qutip as qt
-import matplotlib.pyplot as plt
 from scipy.signal import find_peaks
+
+current_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
+parent_dir = os.path.dirname(current_dir)
+sys.path.insert(0, parent_dir) 
 
 from stellar_witness import *
 from phase_avg_witness import *

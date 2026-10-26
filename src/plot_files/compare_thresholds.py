@@ -1,9 +1,12 @@
-import os
+import os, sys, inspect
 import numpy as np
-import qutip as qt
 import pandas as pd
+import qutip as qt
 import matplotlib.pyplot as plt
-import matplotlib as mpl
+
+current_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
+parent_dir = os.path.dirname(current_dir)
+sys.path.insert(0, parent_dir) 
 
 from stellar_witness import *
 
