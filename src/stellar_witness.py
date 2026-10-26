@@ -544,10 +544,10 @@ def select_alpha_pa(psi_pa, xvec, central_minimum=True):
     W_x = np.asarray(qt.wigner(psi_pa, xvec, 0)).flatten()
     
     # Local maxima
-    max_idx, _ = find_peaks(W_x)
+    max_idx, _ = sp.signal.find_peaks(W_x)
 
     # Local minima
-    min_idx, _ = find_peaks(-W_x)
+    min_idx, _ = sp.signal.find_peaks(-W_x)
     
     alpha = []
     a = []
