@@ -14,7 +14,7 @@ import random as rnd
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 
-from scipy.signal import find_peaks
+
 from matplotlib import cm
 
 
