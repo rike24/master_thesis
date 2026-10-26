@@ -11,7 +11,7 @@ from stellar_witness import *
 
 # set mode to run
 run_normal_fock = False
-run_pa_fock     = False
+run_pa_fock     = True
 run_pa_cat      = False
 plot_wigner     = False
 
@@ -79,8 +79,24 @@ if run_normal_fock:
 #
 # #############################################################################################
 
-if run_pa_fock:
+def compute_fock_pa(n_fock, n_trunc, xvec, out_dir, k_min=0, k_max=3, n_attempts=100):
+
+    print("phase averaged thresholds for fock {}".format(n_fock))
+    alpha_r, a = select_alpha_fock(n_fock, xvec)
+    thresholds = compute_thresholds_pa(alpha_r, a, k_min=k_min, k_max=k_max, n_attempts=100)
+
+    save_thresholds(os.path.join(out_dir, "thresholds_pa_fock{}".format(n_fock)), alpha_r, a, thresholds, k_min=k_min, k_max=k_max)
+    alpha_r, a, thresholds, k = open_thresholds(os.path.join(out_dir, "thresholds_pa_fock{}.npz".format(n_fock)))
+    witness = disp_parity(a, alpha_r, n_trunc)
+    psi = qt.fock(n_trunc, n_fock)
+    psi = qt.ket2dm(psi)
     
+    #if witness.isherm: print("witness is hermitian")
+    print("Tr[psi W]    = ", np.abs((psi * witness).tr()))
+    print()
+
+if run_pa_fock:
+    """ 
     # read in data for the reconstructed density matrices and the corresponding fock states
     rho_2 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock2.npy"), allow_pickle=True))
     rho_1 = qt.Qobj(np.load(os.path.join(cwd, "data", "rho_reconstructed_fock1_61x61.npy"), allow_pickle=True))
@@ -103,7 +119,7 @@ if run_pa_fock:
     print("Tr[psi W]    = ", np.abs((psi_1 * witness).tr()))
     print("Tr[rho W]    = ", np.abs((rho_1 * witness).tr()))
     print("Tr[rho_pa W] = ", np.abs((rho_1_pa * witness).tr()))
-    print()
+    print() 
 
     print("phase averaged thresholds for fock 2")
     thresholds = compute_thresholds_pa(alpha_r2, a2, k_min=0, k_max=2, n_attempts=100)
@@ -114,7 +130,7 @@ if run_pa_fock:
     print("Tr[psi W]    = ", np.abs((psi_2 * witness).tr()))
     print("Tr[rho W]    = ", np.abs((rho_2 * witness).tr()))
     print("Tr[rho_pa W] = ", np.abs((rho_2_pa * witness).tr()))
-    print()
+    print() """
 
     print("phase averaged thresholds for fock 7")
     alpha_r, a = select_alpha_fock(7, xvec)
