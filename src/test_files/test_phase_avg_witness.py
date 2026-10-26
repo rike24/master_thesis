@@ -7,7 +7,7 @@ parent_dir = os.path.dirname(current_dir)
 sys.path.insert(0, parent_dir) 
 
 from stellar_witness import *
-from phase_avg_witness import *
+from gsc_pa_approach import *
 
 
 def test_witness_phase_avg_operator():
