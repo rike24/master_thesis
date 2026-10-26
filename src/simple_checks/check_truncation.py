@@ -3,7 +3,8 @@ Created on Wed Jul 08, 2026
 
 @author: marike@student.chalmers.se
 
-Script to check convergence of analytical expression. Part of master thesis work.
+Script to check convergence of analytical expression for phase average integral. 
+Part of master thesis work.
 """
 
 import os

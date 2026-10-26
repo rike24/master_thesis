@@ -1,3 +1,7 @@
+"""
+This file contains numerical analysis of the truncation for general squeezed coherent states.
+"""
+
 import os
 import numpy as np
 import qutip as qt

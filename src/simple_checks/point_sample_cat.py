@@ -1,4 +1,3 @@
-import numpy as np
 import qutip as qt
 import matplotlib as mpl
 import matplotlib.pyplot as plt
